@@ -6,6 +6,7 @@ providers, account numbers, types, and instructions are never hardcoded.
 
 from django.db import models
 
+from apps.core.slugs import generate_unique_slug
 from apps.core.templatetags.sphotik_tags import to_bn
 
 
@@ -14,7 +15,8 @@ class PaymentMethod(models.Model):
         'Identifier (slug)',
         max_length=50,
         unique=True,
-        help_text='Short unique key, e.g. bkash, nagad, rocket, upay, bank',
+        blank=True,
+        help_text='Auto-generated automatically from the name.',
     )
     name_bn = models.CharField('Name (Bangla)', max_length=80, help_text='e.g. বিকাশ, নগদ, রকেট')
     type_bn = models.CharField(
@@ -49,6 +51,13 @@ class PaymentMethod(models.Model):
         return f'{self.name_bn} ({self.account_number})'
 
     def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = generate_unique_slug(
+                self,
+                self.name_bn,
+                max_length=50,
+                fallback='payment',
+            )
         if not self.account_number_bn and self.account_number:
             self.account_number_bn = to_bn(self.account_number)
         if not self.instruction_bn and self.name_bn:

@@ -13,12 +13,13 @@ from apps.library.models import Book, BookRequest, Category, SavedBook
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('display_order', 'name_bn', 'name_en', 'slug')
-    prepopulated_fields = {'slug': ('name_en',)}
+    readonly_fields = ('slug',)
+    fields = ('name_bn', 'name_en', 'display_order', 'slug')
     ordering = ('display_order', 'id')
 
 
 @admin.register(Book)
-class BookAdmin(admin.ModelAdmin):
+class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     list_display = (
         'cover_preview',
         'title_bn',
@@ -33,7 +34,7 @@ class BookAdmin(admin.ModelAdmin):
     list_editable = ('available_copies', 'can_buy_new', 'is_featured')
     list_filter = ('category', 'can_buy_new', 'is_featured', 'cover_palette')
     search_fields = ('title_bn', 'author_bn', 'publisher_bn', 'slug')
-    prepopulated_fields = {'slug': ('title_bn',)}
+    readonly_fields = ('slug', 'created_at')
 
     def save_model(self, request, obj, form, change):
         if 'cover_image' in form.changed_data and obj.cover_image:

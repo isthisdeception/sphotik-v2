@@ -8,9 +8,17 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.core.slugs import generate_unique_slug
+
 
 class Category(models.Model):
-    slug = models.SlugField('Slug', max_length=80, unique=True)
+    slug = models.SlugField(
+        'Slug',
+        max_length=80,
+        unique=True,
+        blank=True,
+        help_text='Auto-generated from name when left blank.',
+    )
     name_bn = models.CharField('Name (Bangla)', max_length=100)
     name_en = models.CharField('Name (English)', max_length=100, blank=True)
     display_order = models.PositiveSmallIntegerField('Display order', default=0)
@@ -22,6 +30,17 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name_bn
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = generate_unique_slug(
+                self,
+                self.name_en,
+                self.name_bn,
+                max_length=80,
+                fallback='category',
+            )
+        super().save(*args, **kwargs)
 
 
 class Book(models.Model):
@@ -35,7 +54,13 @@ class Book(models.Model):
         PARCHMENT = 'cover-parchment', 'পুরোনো কাগজ'
         CHARCOAL = 'cover-charcoal', 'কাঠকয়লা'
 
-    slug = models.SlugField('Slug', max_length=160, unique=True)
+    slug = models.SlugField(
+        'Slug',
+        max_length=160,
+        unique=True,
+        blank=True,
+        help_text='Auto-generated from book title when left blank.',
+    )
     title_bn = models.CharField('Title (Bangla)', max_length=220)
     title_banglish = models.JSONField(
         'Banglish / English titles',
@@ -95,6 +120,22 @@ class Book(models.Model):
 
     def __str__(self):
         return f'{self.title_bn} — {self.author_bn}'
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            first_banglish = (
+                self.title_banglish[0]
+                if isinstance(self.title_banglish, list) and self.title_banglish
+                else ''
+            )
+            self.slug = generate_unique_slug(
+                self,
+                first_banglish,
+                self.title_bn,
+                max_length=160,
+                fallback='book',
+            )
+        super().save(*args, **kwargs)
 
     @property
     def sale_price(self) -> int:

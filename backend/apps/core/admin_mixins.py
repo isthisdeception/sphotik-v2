@@ -52,11 +52,21 @@ BILINGUAL_CHOICE_LABELS = {
         7: '7 Days (৭ দিন)',
         15: '15 Days (১৫ দিন)',
     },
-    # Book condition (Donations & Membership book items)
+    # Book condition & cover palette
     'condition_bn': {
         'নতুনের মতো': 'Like New (নতুনের মতো)',
         'ভালো': 'Good (ভালো)',
         'পড়ার যোগ্য': 'Readable (পড়ার যোগ্য)',
+    },
+    'cover_palette': {
+        'cover-forest': 'Deep Forest Green (গভীর বনসবুজ)',
+        'cover-terracotta': 'Terracotta (পোড়ামাটি)',
+        'cover-indigo': 'Slate Indigo (নীলচে স্লেট)',
+        'cover-ochre': 'Ochre (গেরুয়া)',
+        'cover-slate': 'Ash Green (ছাই-সবুজ)',
+        'cover-plum': 'Deep Plum (গাঢ় জাম)',
+        'cover-parchment': 'Old Parchment (পুরোনো কাগজ)',
+        'cover-charcoal': 'Charcoal (কাঠকয়লা)',
     },
 }
 

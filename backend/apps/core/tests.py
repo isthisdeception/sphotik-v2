@@ -70,3 +70,35 @@ class SphotikCoreStep1Tests(TestCase):
         self.assertContains(mem_resp, 'উপায়')
         self.assertContains(mem_resp, '০১৬১১-৯৯৮৮৭৭')
         self.assertNotContains(mem_resp, 'লুকানো মাধ্যম')
+
+    def test_auto_slug_generation_for_category_book_and_payment_method(self):
+        from apps.core.models import PaymentMethod
+        from apps.library.models import Book, Category
+
+        c1 = Category.objects.create(name_bn='ভ্রমণকাহিনি', name_en='Travelogue')
+        self.assertEqual(c1.slug, 'travelogue')
+
+        c2 = Category.objects.create(name_bn='ভ্রমণকাহিনি', name_en='Travelogue')
+        self.assertEqual(c2.slug, 'travelogue-2')
+
+        c3 = Category.objects.create(name_bn='রহস্য উপন্যাস')
+        self.assertTrue(bool(c3.slug))
+
+        b1 = Book.objects.create(
+            title_bn='পথের পাঁচালী',
+            author_bn='বিভূতিভূষণ বন্দ্যোপাধ্যায়',
+            category=c1,
+            mrp=350,
+        )
+        self.assertTrue(bool(b1.slug))
+
+        b2 = Book.objects.create(
+            title_bn='পথের পাঁচালী',
+            author_bn='বিভূতিভূষণ বন্দ্যোপাধ্যায়',
+            category=c1,
+            mrp=400,
+        )
+        self.assertEqual(b2.slug, f'{b1.slug}-2')
+
+        pm = PaymentMethod.objects.create(name_bn='সেলফিন', account_number='01700-111222')
+        self.assertTrue(bool(pm.slug))
