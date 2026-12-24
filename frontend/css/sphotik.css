@@ -1605,6 +1605,59 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Step 9: Profile Overview, 5-Step Loan Track & Account Sections
+   -------------------------------------------------------------------------- */
+.profile-metric-cell {
+  padding: 1.05rem 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .profile-metric-cell + .profile-metric-cell {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .profile-metric-cell + .profile-metric-cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.loan-stepper-track {
+  position: relative;
+}
+
+@media (min-width: 576px) {
+  .loan-stepper-track::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background-color: var(--border-strong);
+    z-index: 0;
+  }
+
+  .loan-step {
+    z-index: 1;
+  }
+}
+
+.held-book-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.held-book-row:last-child {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
    Step 1 Verification Swatch Helper
    -------------------------------------------------------------------------- */
 .token-swatch {

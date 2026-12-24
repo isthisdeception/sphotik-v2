@@ -13,15 +13,136 @@
   <link href="css/sphotik.css" rel="stylesheet">
 </head>
 <body>
+
   <div id="app-header"></div>
-  <main class="container sphotik-container py-5">
-    <p class="text-muted-ink mb-0">সদস্য প্রোফাইল পেজ — পরবর্তী ধাপে যুক্ত হবে।</p>
+
+  <main class="container sphotik-container py-4 py-md-5">
+
+    <!-- অতিথি হলে লগইন প্রম্পট -->
+    <section id="profileGuestPrompt" class="d-none">
+      <div class="sphotik-card p-5 text-center mx-auto" style="max-width: 520px;">
+        <i class="bi bi-person fs-1 text-brand d-block mb-2" aria-hidden="true"></i>
+        <h1 class="h4 mb-2">আপনার প্রোফাইল দেখতে লগইন করুন</h1>
+        <p class="small text-muted-ink mb-4">
+          বর্তমানে ধার নেওয়া বইয়ের অগ্রগতি, ফেরত পিকআপ অনুরোধ, ইতিহাস ও সংরক্ষিত বই দেখতে অ্যাকাউন্টে প্রবেশ করুন।
+        </p>
+        <a href="login.html?next=profile.html" class="btn btn-sphotik btn-pill px-4">
+          লগইন / অ্যাকাউন্ট তৈরি করুন
+        </a>
+      </div>
+    </section>
+
+    <!-- লগইন করা সদস্যের মূল প্রোফাইল কনটেন্ট -->
+    <div id="profileMainContent" class="d-none">
+
+      <!-- ১. সদস্য পরিচিতি ও সদস্যপদ সারাংশ কার্ড -->
+      <section id="profileOverviewSection" class="mb-4"></section>
+
+      <!-- ২. বর্তমানে ধার নেওয়া বই — ৫ ধাপের জার্নি কার্ড -->
+      <section id="profileActiveLoanSection" class="mb-5"></section>
+
+      <!-- ৩. পরিচ্ছন্ন সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
+      <section aria-label="প্রোফাইল বিভাগসমূহ">
+        <div class="nav nav-pills-sphotik mb-4" role="tablist">
+          <button type="button" class="nav-link active" data-profile-tab="history" role="tab" aria-selected="true">
+            ইতিহাস
+          </button>
+          <button type="button" class="nav-link" data-profile-tab="saved" role="tab" aria-selected="false">
+            সংরক্ষিত বই
+          </button>
+          <button type="button" class="nav-link" data-profile-tab="account" role="tab" aria-selected="false">
+            ঠিকানা ও তথ্য
+          </button>
+        </div>
+
+        <div id="profileTabHistory"></div>
+        <div id="profileTabSaved" class="d-none"></div>
+        <div id="profileTabAccount" class="d-none"></div>
+      </section>
+
+    </div>
+
   </main>
+
+  <!-- মডাল ১: বই ফেরত দেওয়ার (পিকআপ) অনুরোধ -->
+  <div class="modal fade" id="returnPickupModal" tabindex="-1" aria-labelledby="returnPickupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="returnPickupForm" class="modal-content" novalidate>
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" id="returnPickupModalLabel">বই ফেরত দেওয়ার অনুরোধ</h2>
+            <div class="small text-muted-ink">পিকআপের জন্য সুবিধাজনক তারিখ ও ঠিকানা নিশ্চিত করুন</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="pickupDateInput" class="form-label">পছন্দের পিকআপ তারিখ</label>
+            <input id="pickupDateInput" type="date" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="pickupSlotSelect" class="form-label">পিকআপ সময়</label>
+            <select id="pickupSlotSelect" class="form-select">
+              <option value="সকাল ১০টা – দুপুর ২টা">সকাল ১০টা – দুপুর ২টা</option>
+              <option value="দুপুর ২টা – সন্ধ্যা ৬টা">দুপুর ২টা – সন্ধ্যা ৬টা</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="pickupAddressSelect" class="form-label">পিকআপ ঠিকানা</label>
+            <select id="pickupAddressSelect" class="form-select"></select>
+          </div>
+          <div class="mb-0">
+            <label for="pickupNoteInput" class="form-label">অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</label>
+            <input id="pickupNoteInput" type="text" class="form-control" placeholder="যেমন: আসার আগে ফোন দেবেন">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বাতিল</button>
+          <button type="submit" class="btn btn-sphotik btn-sm">পিকআপ অনুরোধ নিশ্চিত করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- মডাল ২: সময় বাড়ানোর অনুরোধ (রিনিউ) -->
+  <div class="modal fade" id="renewLoanModal" tabindex="-1" aria-labelledby="renewLoanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="renewLoanForm" class="modal-content" novalidate>
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" id="renewLoanModalLabel">সময় বাড়ানোর অনুরোধ (রিনিউ)</h2>
+            <div class="small text-muted-ink">৩০ দিনের মধ্যে পড়া শেষ না হলে সময় বাড়ানো যাবে</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="renewDaysSelect" class="form-label">কত দিন সময় বাড়াতে চান?</label>
+            <select id="renewDaysSelect" class="form-select">
+              <option value="৭ দিন">৭ দিন অতিরিক্ত সময়</option>
+              <option value="১৫ দিন" selected>১৫ দিন অতিরিক্ত সময়</option>
+            </select>
+          </div>
+          <div class="mb-0">
+            <label for="renewNoteInput" class="form-label">সংক্ষিপ্ত মন্তব্য (ঐচ্ছিক)</label>
+            <textarea id="renewNoteInput" rows="2" class="form-control" placeholder="যেমন: এখনো একটি বই পড়া বাকি আছে"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বাতিল</button>
+          <button type="submit" class="btn btn-sphotik btn-sm">অনুরোধ পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="app-footer"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/mock-data.js"></script>
   <script src="js/store.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/pages/profile.js"></script>
 </body>
 </html>
