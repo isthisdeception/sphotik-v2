@@ -290,12 +290,162 @@ a:hover {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  min-width: 310px;
+  min-width: 320px;
   background-color: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  z-index: 1040;
+  z-index: 1050;
   overflow: hidden;
+}
+
+.sphotik-search-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+
+.sphotik-search-item:last-child {
+  border-bottom: 0;
+}
+
+.sphotik-search-item:hover,
+.sphotik-search-item:focus {
+  background-color: var(--bg-paper);
+  color: var(--ink);
+}
+
+.sphotik-search-thumb {
+  width: 32px;
+  height: 48px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sphotik-search-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  background-color: var(--bg-paper);
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--brand);
+}
+
+.sphotik-search-footer:hover {
+  background-color: var(--sage-tint);
+  color: var(--brand-dark);
+}
+
+.sphotik-cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+  border: 1px solid var(--bg-paper);
+}
+
+.sphotik-mobile-search {
+  border-top: 1px solid var(--border);
+  padding: 0.6rem 0;
+}
+
+.sphotik-mobile-search .sphotik-search-wrap {
+  max-width: 100%;
+}
+
+.sphotik-mobile-search .sphotik-search-dropdown {
+  min-width: 100%;
+}
+
+/* Editorial Toast Notifications */
+.sphotik-toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 1090;
+  max-width: 360px;
+  width: calc(100% - 2.5rem);
+}
+
+.sphotik-toast {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+
+.sphotik-toast-success {
+  background-color: var(--sage-tint);
+  border-color: var(--sage-border);
+  color: var(--brand-dark);
+}
+
+.sphotik-toast-warning {
+  background-color: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+
+.sphotik-toast-error {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+/* Footer Preview Switcher */
+.sphotik-preview-btn {
+  font-family: var(--font-sans-bn);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sphotik-preview-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.sphotik-preview-btn.is-active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.sphotik-footer-link {
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: inline-block;
+  padding: 0.18rem 0;
+}
+
+.sphotik-footer-link:hover {
+  color: var(--brand);
 }
 
 /* --------------------------------------------------------------------------
@@ -963,6 +1113,130 @@ a:hover {
   border-top: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Step 4: Homepage Editorial Sections
+   -------------------------------------------------------------------------- */
+.sphotik-hero-showcase {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.hero-book-pick {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.82;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-book-pick:hover,
+.hero-book-pick.is-active {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.hero-book-caption {
+  background-color: rgba(15, 48, 36, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+}
+
+.sphotik-category-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.sphotik-category-strip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.sphotik-category-strip::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.sphotik-category-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0.42rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sphotik-category-pill:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.sphotik-category-pill.is-primary {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.sphotik-category-pill.is-primary:hover {
+  background-color: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #FFFFFF;
+}
+
+.sphotik-step-num {
+  font-family: var(--font-serif-bn);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--brand);
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+
+.sphotik-step-col {
+  padding: 1.75rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .sphotik-step-col + .sphotik-step-col,
+  .sphotik-split-col + .sphotik-split-col {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sphotik-step-col + .sphotik-step-col,
+  .sphotik-split-col + .sphotik-split-col {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.book-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.book-card-link:hover .book-card-title {
+  color: var(--brand);
 }
 
 /* --------------------------------------------------------------------------

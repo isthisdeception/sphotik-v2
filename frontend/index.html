@@ -14,375 +14,138 @@
 </head>
 <body>
 
-  <!-- ধাপ ১: স্বাক্ষর ম্যাস্টহেড ও নকশা-পদ্ধতি যাচাইকরণ (ধাপ ৩-এ layout.js দিয়ে প্রতিস্থাপিত হবে) -->
-  <header class="sphotik-header">
-    <div class="container sphotik-container sphotik-masthead">
-      <div class="row align-items-center g-3">
-        <!-- বাম দিক: অনুসন্ধান ঘর -->
-        <div class="col-lg-4 order-2 order-lg-1">
-          <div class="sphotik-search-wrap mx-auto mx-lg-0">
-            <i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>
-            <input type="search" class="sphotik-search-input" placeholder="বই খুঁজুন..." aria-label="বই খুঁজুন">
-          </div>
-        </div>
+  <!-- শেয়ার্ড ম্যাস্টহেড, লাইভ সার্চ ও নেভিগেশন -->
+  <div id="app-header"></div>
 
-        <!-- মাঝখান: SPHOTIK ম্যাস্টহেড -->
-        <div class="col-lg-4 text-center order-1 order-lg-2">
-          <a href="index.html" class="sphotik-brand-link">
-            <span class="sphotik-brand-row">
-              <img src="assets/Sphotik dark@3x.png" alt="SPHOTIK প্রতীক" class="sphotik-logo-mark">
-              <span class="sphotik-wordmark">SPHOTIK</span>
-            </span>
-            <span class="sphotik-subtitle">সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ</span>
-          </a>
-        </div>
+  <main class="container sphotik-container py-4 py-md-5">
 
-        <!-- ডান দিক: প্রোফাইল, কার্ট ও WhatsApp বাটন -->
-        <div class="col-lg-4 order-3">
-          <div class="d-flex align-items-center justify-content-center justify-content-lg-end gap-2">
-            <button type="button" class="btn btn-icon" aria-label="কার্ট">
-              <i class="bi bi-bag"></i>
-            </button>
-            <button type="button" class="btn btn-icon" aria-label="প্রোফাইল">
-              <i class="bi bi-person"></i>
-            </button>
-            <a href="#whatsapp" class="btn btn-whatsapp">
-              <i class="bi bi-whatsapp"></i>
-              <span>WhatsApp করুন</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ন্যাভিগেশন বার -->
-    <nav class="sphotik-nav-bar" aria-label="প্রধান নেভিগেশন">
-      <div class="container sphotik-container">
-        <ul class="nav justify-content-center gap-1 flex-wrap">
-          <li class="nav-item"><a class="nav-link sphotik-nav-link active" href="catalog.html">লাইব্রেরি</a></li>
-          <li class="nav-item"><a class="nav-link sphotik-nav-link" href="membership.html">সদস্য হোন</a></li>
-          <li class="nav-item"><a class="nav-link sphotik-nav-link" href="donate.html">বই ডোনেট করুন</a></li>
-          <li class="nav-item"><a class="nav-link sphotik-nav-link" href="rules.html">নিয়মাবলি</a></li>
-          <li class="nav-item"><a class="nav-link sphotik-nav-link" href="request.html">বইয়ের অনুরোধ</a></li>
-          <li class="nav-item"><a class="nav-link sphotik-nav-link" href="login.html">লগইন</a></li>
-        </ul>
-      </div>
-    </nav>
-  </header>
-
-  <main class="container sphotik-container py-5">
-    <!-- ধাপ ১ যাচাইকরণ পরিচিতি -->
-    <section class="mb-5">
-      <div class="sphotik-notice d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
-        <div>
-          <strong>ধাপ ১ যাচাইকরণ পাতা:</strong> প্রজেক্ট কাঠামো, ফন্ট লোডিং, রঙের টোকেন এবং মুদ্রণ-ধারার সিএসএস নকশা-পদ্ধতি সঠিকভাবে কাজ করছে কি না তা এখানে পরখ করা হচ্ছে।
-        </div>
-        <span class="sphotik-badge badge-sage"><i class="bi bi-check2"></i> কাঠামো প্রস্তুত</span>
-      </div>
-    </section>
-
-    <!-- ১. মুদ্রণ ও ফন্ট যাচাই -->
-    <section class="mb-5">
-      <p class="eyebrow-label mb-2">০১ · মুদ্রণ ও ফন্ট ব্যবস্থা</p>
-      <div class="sphotik-card p-4 p-md-5">
-        <div class="row g-4 align-items-start">
+    <!-- ১. মিনিমাল এডিটোরিয়াল হিরো -->
+    <section class="mb-4 mb-md-5" aria-label="পরিচিতি">
+      <div class="sphotik-hero-panel p-4 p-md-5">
+        <div class="row g-4 g-lg-5 align-items-center">
           <div class="col-lg-7">
-            <h1 class="display-6 mb-3">বই ধার নিন। পড়ুন। ফেরত দিন।</h1>
-            <p class="text-muted-ink mb-3">
-              আপনার সংগ্রহে থাকা পুরোনো বই প্রদান করে অথবা লাইব্রেরি উন্নয়ন তহবিলে সর্বনিম্ন ৳৩০০ থেকে সর্বোচ্চ ৳৩,০০০ অবদান রেখে ৩ বছরের জন্য স্ফটিক পাঠাগারের সদস্য হোন। মাত্র ৳১ লাইব্রেরি সেবা ফি ও কুরিয়ার চার্জে ৩০ দিনের জন্য সর্বোচ্চ ৫টি বই একসাথে ধার নিতে পারবেন।
+            <p class="small mb-3" style="color: rgba(255,255,255,0.72); letter-spacing: 0.04em;">
+              সদস্যভিত্তিক বাংলা পাঠাগার · ৩ বছর মেয়াদ · সারাদেশে কুরিয়ার
             </p>
-            <p class="small text-muted-ink mb-0">
-              বাংলা সংখ্যা বিন্যাস যাচাই: ০ ১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ · মূল্য: ৳১,৫০০ · কুরিয়ার: ঢাকার ভেতরে ৳১৫০, ঢাকার বাইরে ৳২৩০।
+            <h1 class="display-5 text-white mb-3">বই ধার নিন। পড়ুন। ফেরত দিন।</h1>
+            <p class="mb-4" style="color: rgba(255,255,255,0.86); max-width: 540px;">
+              আপনার পুরোনো বই প্রদান করে অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে ৩ বছরের জন্য সদস্য হোন—মাত্র ৳১ সেবা ফিতে ৩০ দিনের জন্য বই ধার নিন।
             </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="membership.html" class="btn btn-paper btn-pill px-4">সদস্য হোন</a>
+              <a href="catalog.html" class="btn btn-paper-outline btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>
+            </div>
           </div>
+
           <div class="col-lg-5">
-            <div class="p-3 bg-paper rounded border">
-              <div class="small text-muted-ink mb-2">ব্যবহৃত ফন্ট পরিবার</div>
-              <div class="mb-2">
-                <span class="sphotik-wordmark fs-5 ps-0">SPHOTIK</span>
-                <div class="small text-muted-ink">ম্যাস্টহেড ওয়ার্ডমার্ক (Fraunces)</div>
-              </div>
-              <hr class="editorial-rule my-2">
-              <div class="mb-2">
-                <div class="font-serif-bn fs-5">বাংলা শিরোনাম ও প্রবন্ধ</div>
-                <div class="small text-muted-ink">শিরোনাম ফন্ট (Noto Serif Bengali)</div>
-              </div>
-              <hr class="editorial-rule my-2">
-              <div>
-                <div class="font-sans-bn">পরিচ্ছন্ন বাংলা পাঠ ও ইন্টারফেস লেখা</div>
-                <div class="small text-muted-ink">মূল পাঠ ফন্ট (Hind Siliguri)</div>
-              </div>
-            </div>
+            <div id="heroBooksGrid" class="sphotik-hero-showcase mb-3"></div>
+            <div id="heroBookCaption" class="hero-book-caption"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ২. ব্র্যান্ড অ্যাসেট ও রঙের টোকেন যাচাই -->
-    <section class="mb-5">
-      <p class="eyebrow-label mb-2">০২ · ব্র্যান্ড অ্যাসেট ও লোগো যাচাই</p>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="sphotik-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
-            <div class="small text-muted-ink">হালকা পৃষ্ঠে (আর্কাইভাল কাগজ / সাদা)</div>
-            <div class="d-flex align-items-center gap-4 flex-wrap">
-              <img src="assets/Sphotik dark@3x.png" alt="SPHOTIK ডার্ক আইকন" style="width: 48px; height: 48px; object-fit: contain;">
-              <img src="assets/Sphotik dark.png" alt="SPHOTIK ডার্ক লোগো" class="sphotik-lockup-img" style="height: 38px;">
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="sphotik-hero-panel p-4 h-100 d-flex flex-column justify-content-between gap-3">
-            <div class="small" style="color: rgba(255,255,255,0.78);">গাঢ় সবুজ পৃষ্ঠে (#154131)</div>
-            <div class="d-flex align-items-center gap-4 flex-wrap">
-              <img src="assets/Sphotik Light@3x.png" alt="SPHOTIK লাইট আইকন" style="width: 48px; height: 48px; object-fit: contain;">
-              <img src="assets/Sphotik light.png" alt="SPHOTIK লাইট লোগো" class="sphotik-lockup-img" style="height: 38px;">
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- ২. বিষয়ভিত্তিক দ্রুত নেভিগেশন স্ট্রিপ -->
+    <section class="mb-5" aria-label="বইয়ের বিষয়সমূহ">
+      <div id="homeCategoryStrip" class="sphotik-category-strip"></div>
     </section>
 
-    <!-- ৩. রঙের টোকেন যাচাই -->
-    <section class="mb-5">
-      <p class="eyebrow-label mb-2">০৩ · নির্ধারিত রঙের প্যালেট</p>
-      <div class="row g-3">
-        <div class="col-6 col-md-4 col-lg-2">
-          <div class="sphotik-card p-2">
-            <div class="token-swatch mb-2" style="background-color: #F7F6F2;"></div>
-            <div class="small fw-semibold">আর্কাইভাল কাগজ</div>
-            <div class="small text-muted-ink">#F7F6F2</div>
-          </div>
+    <!-- ৩. নির্বাচিত সংগ্রহ (৮টি বই) -->
+    <section class="mb-5" aria-labelledby="featuredHeading">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4 pb-2 border-bottom">
+        <div>
+          <p class="eyebrow-label mb-1">পাঠাগারের সংগ্রহ</p>
+          <h2 id="featuredHeading" class="h3 mb-0">নির্বাচিত সংগ্রহ</h2>
         </div>
-        <div class="col-6 col-md-4 col-lg-2">
-          <div class="sphotik-card p-2">
-            <div class="token-swatch mb-2" style="background-color: #FFFFFF;"></div>
-            <div class="small fw-semibold">কার্ড পৃষ্ঠ</div>
-            <div class="small text-muted-ink">#FFFFFF</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-          <div class="sphotik-card p-2">
-            <div class="token-swatch mb-2" style="background-color: #154131;"></div>
-            <div class="small fw-semibold">স্ফটিক সবুজ</div>
-            <div class="small text-muted-ink">#154131</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-          <div class="sphotik-card p-2">
-            <div class="token-swatch mb-2" style="background-color: #171717;"></div>
-            <div class="small fw-semibold">মূল কালি</div>
-            <div class="small text-muted-ink">#171717</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-          <div class="sphotik-card p-2">
-            <div class="token-swatch mb-2" style="background-color: #EDF2EE;"></div>
-            <div class="small fw-semibold">হালকা সেজ</div>
-            <div class="small text-muted-ink">#EDF2EE</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-2">
-          <div class="sphotik-card p-2">
-            <div class="token-swatch mb-2" style="background-color: #FDF6EC; border-color: #EBD4B2;"></div>
-            <div class="small fw-semibold" style="color: #9A5B13;">উষ্ণ অ্যাম্বার</div>
-            <div class="small text-muted-ink">#9A5B13 / #FDF6EC</div>
-          </div>
-        </div>
+        <a href="catalog.html" class="small fw-medium text-brand d-inline-flex align-items-center gap-1">
+          <span id="homeAllBooksCount">সব বই দেখুন</span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
       </div>
+
+      <div id="featuredBooksGrid" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4"></div>
     </section>
 
-    <!-- ৪. বাটন, ব্যাজ ও ফর্ম উপাদান -->
-    <section class="mb-5">
-      <p class="eyebrow-label mb-2">০৪ · বাটন, স্ট্যাটাস ব্যাজ ও ফর্ম</p>
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="sphotik-card p-4 h-100">
-            <h2 class="h5 mb-3">বাটন ও অবস্থা সূচক</h2>
-            <div class="d-flex flex-wrap gap-2 mb-4">
-              <button type="button" class="btn btn-sphotik">সদস্য হোন</button>
-              <button type="button" class="btn btn-sphotik-outline">লাইব্রেরি ঘুরে দেখুন</button>
-              <button type="button" class="btn btn-ghost">বইয়ের তালিকা দেখুন</button>
-              <button type="button" class="btn btn-whatsapp"><i class="bi bi-whatsapp"></i> WhatsApp করুন</button>
-            </div>
-            <div class="d-flex flex-wrap gap-2 mb-4">
-              <span class="sphotik-badge badge-sage"><span class="status-dot status-dot-available"></span> এখনই পাওয়া যাবে</span>
-              <span class="sphotik-badge badge-amber"><span class="status-dot status-dot-loaned"></span> যাচাইকরণ অপেক্ষমাণ</span>
-              <span class="sphotik-badge badge-neutral">নতুন কপি কেনা যাবে</span>
-            </div>
-            <div class="sphotik-notice-amber small">
-              <i class="bi bi-clock me-1"></i> জমা দেওয়ার শেষ তারিখ আর ১৪ দিন বাকি — প্রয়োজন হলে প্রোফাইল থেকে সময় বাড়ানোর অনুরোধ করতে পারবেন।
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="sphotik-card p-4 h-100">
-            <h2 class="h5 mb-3">ফর্ম উপাদান যাচাই</h2>
-            <div class="mb-3">
-              <label for="sampleBookInput" class="form-label">বই বা লেখকের নাম</label>
-              <input id="sampleBookInput" type="text" class="form-control" placeholder="যেমন: যদ্যপি আমার গুরু অথবা আহমদ ছফা">
-            </div>
-            <div class="row g-3">
-              <div class="col-sm-6">
-                <label for="sampleDistrict" class="form-label">জেলা নির্বাচন</label>
-                <select id="sampleDistrict" class="form-select">
-                  <option selected>ঢাকা</option>
-                  <option>চট্টগ্রাম</option>
-                  <option>রাজশাহী</option>
-                  <option>সিলেট</option>
-                </select>
-              </div>
-              <div class="col-sm-6 d-flex align-items-end">
-                <div class="form-check pb-2">
-                  <input class="form-check-input" type="checkbox" id="sampleCheck" checked>
-                  <label class="form-check-label small" for="sampleCheck">অফেরতযোগ্য নীতিমালায় সম্মত আছি</label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- ৪. কীভাবে কাজ করে (৩ ধাপের এডিটোরিয়াল স্ট্রিপ) -->
+    <section class="mb-5" aria-labelledby="howItWorksHeading">
+      <div class="mb-3">
+        <p class="eyebrow-label mb-1">সহজ প্রক্রিয়া</p>
+        <h2 id="howItWorksHeading" class="h3 mb-0">কীভাবে কাজ করে</h2>
       </div>
-    </section>
 
-    <!-- ৫. মিনিমালিস্ট বইয়ের প্রচ্ছদ (২:৩ অনুপাত) -->
-    <section class="mb-5">
-      <p class="eyebrow-label mb-2">০৫ · বাংলা মুদ্রণ-ধারার মিনিমালিস্ট বইয়ের প্রচ্ছদ (২:৩ অনুপাত)</p>
-      <div class="row g-3">
-        <div class="col-6 col-md-3">
-          <article class="book-card">
-            <div class="book-cover-frame mb-3">
-              <div class="book-cover-art cover-forest">
-                <div>
-                  <div class="book-cover-category">প্রবন্ধ ও স্মৃতিকথা</div>
-                  <h3 class="book-cover-title">যদ্যপি আমার গুরু</h3>
-                  <div class="book-cover-divider"></div>
-                  <div class="book-cover-author">আহমদ ছফা</div>
-                </div>
-                <div class="book-cover-imprint">SPHOTIK</div>
-              </div>
-            </div>
-            <div class="book-card-title">যদ্যপি আমার গুরু</div>
-            <div class="book-card-author">আহমদ ছফা</div>
-            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-              <span class="fw-semibold small">৳৩২০</span>
-              <span class="small text-brand"><span class="status-dot status-dot-available me-1"></span>পাওয়া যাবে</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="col-6 col-md-3">
-          <article class="book-card">
-            <div class="book-cover-frame mb-3">
-              <div class="book-cover-art cover-terracotta">
-                <div>
-                  <div class="book-cover-category">উপন্যাস</div>
-                  <h3 class="book-cover-title">চিলেকোঠার সেপাই</h3>
-                  <div class="book-cover-divider"></div>
-                  <div class="book-cover-author">আখতারুজ্জামান ইলিয়াস</div>
-                </div>
-                <div class="book-cover-imprint">SPHOTIK</div>
-              </div>
-            </div>
-            <div class="book-card-title">চিলেকোঠার সেপাই</div>
-            <div class="book-card-author">আখতারুজ্জামান ইলিয়াস</div>
-            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-              <span class="fw-semibold small">৳৫৫০</span>
-              <span class="small text-brand"><span class="status-dot status-dot-available me-1"></span>পাওয়া যাবে</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="col-6 col-md-3">
-          <article class="book-card">
-            <div class="book-cover-frame mb-3">
-              <div class="book-cover-art cover-parchment">
-                <div>
-                  <div class="book-cover-category">ধ্রুপদী উপন্যাস</div>
-                  <h3 class="book-cover-title">পুতুলনাচের ইতিকথা</h3>
-                  <div class="book-cover-divider"></div>
-                  <div class="book-cover-author">মানিক বন্দ্যোপাধ্যায়</div>
-                </div>
-                <div class="book-cover-imprint">SPHOTIK</div>
-              </div>
-            </div>
-            <div class="book-card-title">পুতুলনাচের ইতিকথা</div>
-            <div class="book-card-author">মানিক বন্দ্যোপাধ্যায়</div>
-            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-              <span class="fw-semibold small">৳৩৮০</span>
-              <span class="small" style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>ধারে আছে</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="col-6 col-md-3">
-          <article class="book-card">
-            <div class="book-cover-frame mb-3">
-              <div class="book-cover-art cover-indigo">
-                <div>
-                  <div class="book-cover-category">ইতিহাস ও মুক্তিযুদ্ধ</div>
-                  <h3 class="book-cover-title">একাত্তরের দিনগুলি</h3>
-                  <div class="book-cover-divider"></div>
-                  <div class="book-cover-author">জাহানারা ইমাম</div>
-                </div>
-                <div class="book-cover-imprint">SPHOTIK</div>
-              </div>
-            </div>
-            <div class="book-card-title">একাত্তরের দিনগুলি</div>
-            <div class="book-card-author">জাহানারা ইমাম</div>
-            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-              <span class="fw-semibold small">৳৪৫০</span>
-              <span class="small text-brand"><span class="status-dot status-dot-available me-1"></span>পাওয়া যাবে</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ৬. টেবিল নমুনা -->
-    <section>
-      <p class="eyebrow-label mb-2">০৬ · সূক্ষ্ম রেখাযুক্ত টেবিল বিন্যাস</p>
       <div class="sphotik-card overflow-hidden">
-        <div class="table-responsive">
-          <table class="table sphotik-table">
-            <thead>
-              <tr>
-                <th>নিয়ম</th>
-                <th>বিবরণ</th>
-                <th class="text-end">সীমা / ফি</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="fw-medium">সদস্যপদের মেয়াদ</td>
-                <td class="text-muted-ink">পুরোনো বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিল (অফেরতযোগ্য)</td>
-                <td class="text-end fw-semibold">৩ বছর</td>
-              </tr>
-              <tr>
-                <td class="fw-medium">বই ধার নেওয়ার সীমা</td>
-                <td class="text-muted-ink">সদস্যের অবদানের সমমূল্যের মধ্যে একসাথে ধার</td>
-                <td class="text-end fw-semibold">সর্বোচ্চ ৫টি · ৳৩,০০০</td>
-              </tr>
-              <tr>
-                <td class="fw-medium">সেবা ফি ও কুরিয়ার</td>
-                <td class="text-muted-ink">৩০ দিন সময়সীমা (নবায়নযোগ্য); সাথে নতুন কপি কিনলে অতিরিক্ত ডেলিভারি ৳০</td>
-                <td class="text-end fw-semibold">৳১ + ৳১৫০ / ৳২৩০</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="row g-0">
+          <div class="col-md-4 sphotik-step-col">
+            <div class="sphotik-step-num">০১</div>
+            <h3 class="h5 mb-2">সদস্য হোন</h3>
+            <p class="small text-muted-ink mb-0">
+              পুরোনো বই প্রদান বা ৳৩০০–৳৩,০০০ লাইব্রেরি উন্নয়ন তহবিল (৩ বছর মেয়াদ)। যত টাকার অবদান রাখবেন, ঠিক তত মূল্যের বই একসাথে ধার নিতে পারবেন।
+            </p>
+          </div>
+          <div class="col-md-4 sphotik-step-col">
+            <div class="sphotik-step-num">০২</div>
+            <h3 class="h5 mb-2">বই ধার নিন (বা নতুন কিনুন)</h3>
+            <p class="small text-muted-ink mb-0">
+              মাত্র ৳১ সেবা ফি + কুরিয়ার চার্জে ৩০ দিনের জন্য। চাইলে সাথে ডিসকাউন্টে নতুন কপি নিন—অতিরিক্ত ডেলিভারি চার্জ ৳০।
+            </p>
+          </div>
+          <div class="col-md-4 sphotik-step-col">
+            <div class="sphotik-step-num">০৩</div>
+            <h3 class="h5 mb-2">পড়ুন ও ফেরত দিন</h3>
+            <p class="small text-muted-ink mb-0">
+              পড়া শেষে প্রোফাইল থেকে এক ক্লিকে ফেরত পিকআপ অনুরোধ করুন, অথবা লাইব্রেরিকে জানিয়ে সময় বাড়ান।
+            </p>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- ৫. নীরব দ্বৈত অ্যাকশন স্ট্রিপ (দাতা তালিকা ও নিয়মাবলি) -->
+    <section aria-label="দাতা তালিকা ও নিয়মাবলি">
+      <div class="sphotik-card overflow-hidden">
+        <div class="row g-0">
+          <div class="col-md-6 sphotik-split-col p-4 p-md-5 d-flex flex-column justify-content-between">
+            <div>
+              <p class="eyebrow-label mb-1">পাঠকের অবদান</p>
+              <h2 class="h4 mb-2">দাতা তালিকা দেখুন</h2>
+              <p id="homeDonorSummary" class="small text-muted-ink mb-4">
+                দেশের নানা প্রান্তের পাঠকদের দেওয়া বইয়ে সমৃদ্ধ হচ্ছে স্ফটিক পাঠাগার।
+              </p>
+            </div>
+            <div>
+              <a href="donate.html" class="btn btn-sphotik-outline btn-sm btn-pill">
+                দাতা তালিকা দেখুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-md-6 sphotik-split-col p-4 p-md-5 d-flex flex-column justify-content-between">
+            <div>
+              <p class="eyebrow-label mb-1">স্বচ্ছ নীতিমালা</p>
+              <h2 class="h4 mb-2">সম্পূর্ণ নিয়মাবলি পড়ুন</h2>
+              <p class="small text-muted-ink mb-4">
+                সদস্যপদের মেয়াদ, ধারের সীমা, কুরিয়ার চার্জ, সময় বাড়ানো এবং বইয়ের যত্ন—সব নিয়ম এক পাতায় স্পষ্টভাবে লেখা আছে।
+              </p>
+            </div>
+            <div>
+              <a href="rules.html" class="btn btn-ghost btn-sm btn-pill">
+                নিয়মাবলি পড়ুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="sphotik-footer py-4">
-    <div class="container sphotik-container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted-ink">
-      <div>SPHOTIK · সদস্যভিত্তিক লাইব্রেরি, বাংলাদেশ</div>
-      <div>ধাপ ১ সম্পন্ন — ফন্ট, রঙ ও সিএসএস নকশা-পদ্ধতি যাচাইকরণ পাতা</div>
-    </div>
-  </footer>
+  <!-- শেয়ার্ড মিনিমাল ফুটার ও প্রিভিউ সুইচার -->
+  <div id="app-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/mock-data.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/home.js"></script>
 </body>
 </html>
