@@ -1372,6 +1372,155 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Step 6: Donor Leaderboard & Donated Books Modal
+   -------------------------------------------------------------------------- */
+.donor-rank-num {
+  font-family: var(--font-serif-bn);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-block;
+  min-width: 2rem;
+}
+
+.donor-rank-num.is-top {
+  color: var(--brand);
+}
+
+.donor-stat-cell {
+  padding: 1.15rem 1.35rem;
+}
+
+@media (min-width: 768px) {
+  .donor-stat-cell + .donor-stat-cell {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .donor-stat-cell + .donor-stat-cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.donor-mobile-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Step 7: Auth & Dual-Path Membership Styles
+   -------------------------------------------------------------------------- */
+.sphotik-auth-card {
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sphotik-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-auth-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.9rem 1rem;
+  font-family: var(--font-sans-bn);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sphotik-auth-tab:hover {
+  color: var(--ink);
+}
+
+.sphotik-auth-tab.is-active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.sphotik-term-cell {
+  padding: 0.95rem 1.1rem;
+}
+
+@media (min-width: 768px) {
+  .sphotik-term-cell + .sphotik-term-cell {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sphotik-term-cell + .sphotik-term-cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.amount-chip {
+  font-family: var(--font-sans-bn);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.amount-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.amount-chip.is-active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.mfs-option-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mfs-option-card:hover {
+  border-color: var(--brand);
+}
+
+.mfs-option-card.is-selected {
+  border-color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.donate-book-row {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.donate-photo-preview {
+  width: 54px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* --------------------------------------------------------------------------
    Step 1 Verification Swatch Helper
    -------------------------------------------------------------------------- */
 .token-swatch {

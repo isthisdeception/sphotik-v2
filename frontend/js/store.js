@@ -715,6 +715,28 @@
     return next.membershipApplication;
   }
 
+  function clearMembershipApplication() {
+    const next = deepClone(state);
+    next.membershipApplication = null;
+    saveState(next);
+    return next;
+  }
+
+  function simulateLogin(opts) {
+    const options = opts || {};
+    const target = normalizePersonaKey(options.targetPersona || 'pending');
+    const next = buildInitialState(target);
+    next.bookRequests = state.bookRequests || [];
+    if (options.clearApplication) {
+      next.membershipApplication = null;
+    }
+    if (options.name_bn) next.profile.name_bn = options.name_bn;
+    if (options.email) next.profile.email = options.email;
+    if (options.phone) next.profile.phone = options.phone;
+    saveState(next);
+    return next;
+  }
+
   function placeOrder(orderPayload) {
     const rules = getData().BUSINESS_RULES;
     const borrowBooks = getBorrowCartBooks();
@@ -922,6 +944,8 @@
     isBookSaved: isBookSaved,
     toggleSavedBook: toggleSavedBook,
     submitMembershipApplication: submitMembershipApplication,
+    clearMembershipApplication: clearMembershipApplication,
+    simulateLogin: simulateLogin,
     placeOrder: placeOrder,
     requestReturnPickup: requestReturnPickup,
     requestLoanRenewal: requestLoanRenewal,
