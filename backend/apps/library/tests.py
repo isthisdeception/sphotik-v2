@@ -116,3 +116,20 @@ class LibraryStep3Tests(TestCase):
         self.assertEqual(r_unsave.status_code, 200)
         self.assertFalse(r_unsave.json()['saved'])
         self.assertFalse(SavedBook.objects.filter(user=user, book=book).exists())
+
+    def test_book_request_submission_and_listing(self):
+        from apps.library.models import BookRequest
+
+        r_get = self.client.get(reverse('library:request_book'), {'title': 'jodyopi'})
+        self.assertEqual(r_get.status_code, 200)
+        self.assertContains(r_get, 'jodyopi')
+
+        before = BookRequest.objects.count()
+        r_post = self.client.post(reverse('library:request_book'), {
+            'title_bn': 'লালসালু',
+            'author_bn': 'সৈয়দ ওয়ালীউল্লাহ',
+            'publisher_bn': 'নওরোজ কিতাবিস্তান',
+            'note_bn': 'খুবই প্রিয় উপন্যাস।',
+        })
+        self.assertRedirects(r_post, reverse('library:request_book'))
+        self.assertEqual(BookRequest.objects.count(), before + 1)

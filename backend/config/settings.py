@@ -82,14 +82,31 @@ WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
 # --------------------------------------------------------------------------
-# Database (SQLite in dev; PostgreSQL switch ready for production)
+# Database (SQLite in dev; automatic PostgreSQL switch when DATABASE_URL is set)
 # --------------------------------------------------------------------------
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+if DATABASE_URL and DATABASE_URL.startswith(('postgres://', 'postgresql://')):
+    from urllib.parse import urlparse
+
+    _parsed = urlparse(DATABASE_URL)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed.path.lstrip('/'),
+            'USER': _parsed.username or '',
+            'PASSWORD': _parsed.password or '',
+            'HOST': _parsed.hostname or 'localhost',
+            'PORT': str(_parsed.port or 5432),
+            'CONN_MAX_AGE': 60,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # --------------------------------------------------------------------------
 # Authentication & Password Validation
@@ -161,3 +178,19 @@ SPHOTIK_RULES = {
     'COURIER_DHAKA_OUTSIDE_BDT': 230,
     'NEW_COPY_EXTRA_DELIVERY_BDT': 0,
 }
+
+# --------------------------------------------------------------------------
+# Production Security Hardening (active automatically when DJANGO_DEBUG=False)
+# --------------------------------------------------------------------------
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Media Storage Note: for multi-instance production hosting, configure
+    # django-storages (S3 / Cloudflare R2) in STORAGES['default'] for user/donor
+    # profile_image and book photo uploads.
+

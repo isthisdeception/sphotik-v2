@@ -5,12 +5,15 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.core import views as core_views
+
 admin.site.site_header = 'SPHOTIK Admin'
 admin.site.site_title = 'SPHOTIK Administration'
 admin.site.index_title = 'Library Management'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('rules/', core_views.rules_view, name='rules'),
     path('', include('apps.accounts.urls')),
     path('', include('apps.donations.urls')),
     path('', include('apps.memberships.urls')),

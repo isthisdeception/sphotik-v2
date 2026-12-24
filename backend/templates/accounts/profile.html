@@ -1,0 +1,638 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}আমার প্রোফাইল — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+
+  <!-- ১. সদস্য পরিচিতি, প্রোফাইল ছবি ও সদস্যপদ সারাংশ কার্ড -->
+  <section class="mb-4">
+    <div class="sphotik-card overflow-hidden">
+      <div class="p-4 border-bottom">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <!-- ৭২×৭২ সার্কুলার প্রোফাইল ছবি / বাংলা আদ্যক্ষর ফলব্যাক -->
+            <div class="position-relative">
+              {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='lg' %}
+            </div>
+            <div>
+              <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h1 class="h3 mb-0">{{ request.user.full_name_bn|default:request.user.username }}</h1>
+                {% if request.user.is_active_member %}
+                  <span class="sphotik-badge badge-sage"><i class="bi bi-check2-circle" aria-hidden="true"></i> সক্রিয় সদস্য</span>
+                {% elif request.user.membership_status == 'pending' %}
+                  <span class="sphotik-badge badge-amber"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>
+                {% else %}
+                  <span class="sphotik-badge badge-neutral">{{ request.user.get_membership_status_display }}</span>
+                {% endif %}
+              </div>
+              <div class="small text-muted-ink d-flex flex-wrap gap-3 mb-2">
+                {% if request.user.phone %}<span><i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ request.user.phone|to_bn }}</span>{% endif %}
+                {% if request.user.email %}<span><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ request.user.email }}</span>{% endif %}
+                {% if request.user.district_bn %}<span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ request.user.district_bn }}</span>{% endif %}
+              </div>
+
+              <!-- প্রোফাইল ছবি আপলোড / পরিবর্তন / মুছে ফেলা -->
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <form method="post" action="{% url 'accounts:profile_avatar' %}" enctype="multipart/form-data" id="avatarUploadForm" class="d-inline-flex align-items-center gap-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="upload">
+                  <label for="profileAvatarInput" class="btn btn-ghost btn-sm mb-0" style="cursor: pointer;">
+                    <i class="bi bi-camera" aria-hidden="true"></i>
+                    {% if request.user.profile_image %}ছবি পরিবর্তন করুন{% else %}প্রোফাইল ছবি যুক্ত করুন{% endif %}
+                  </label>
+                  <input id="profileAvatarInput" name="profile_image" type="file" accept="image/jpeg,image/png,image/webp" class="d-none">
+                </form>
+
+                {% if request.user.profile_image %}
+                  <form method="post" action="{% url 'accounts:profile_avatar' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small">ছবি মুছুন</button>
+                  </form>
+                {% endif %}
+
+                {% if has_donor_profile %}
+                  <span class="small text-muted-ink">· দাতা তালিকাতেও এই ছবিটি প্রদর্শিত হবে</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="align-self-start align-self-md-center">
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> লগআউট
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- সদস্যপদ মেটাডাটা স্ট্রিপ -->
+      <div class="row g-0 border-bottom bg-paper">
+        <div class="col-md-4 profile-metric-cell">
+          <div class="small text-muted-ink">সদস্যপদের ধরন</div>
+          <div class="fw-semibold small text-ink">
+            {% if request.user.membership_path %}{{ request.user.get_membership_path_display }}{% else %}এখনো আবেদন করা হয়নি{% endif %}
+          </div>
+        </div>
+        <div class="col-md-4 profile-metric-cell">
+          <div class="small text-muted-ink">মেয়াদ</div>
+          <div class="fw-semibold small text-ink">
+            {% if request.user.is_active_member and request.user.membership_started_at %}
+              শুরু: {{ request.user.membership_started_at|format_date_bn }} · শেষ: {{ request.user.membership_expires_at|format_date_bn }} (৩ বছর)
+            {% elif request.user.membership_status == 'pending' %}
+              যাচাইয়ের পর ৩ বছর মেয়াদ শুরু হবে
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-4 profile-metric-cell">
+          <div class="small text-muted-ink">ধার নেওয়ার সীমা</div>
+          <div class="fw-semibold small text-ink">
+            {% if request.user.is_active_member %}
+              {{ request.user.effective_borrow_limit|format_bdt }} পর্যন্ত · সর্বোচ্চ {{ request.user.max_borrow_books|to_bn }}টি বই
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ৩টি পরিচ্ছন্ন পরিসংখ্যান ঘর -->
+      <div class="row g-0">
+        <div class="col-md-4 profile-metric-cell">
+          <div class="small text-muted-ink mb-1">আজ পর্যন্ত মোট ধার নেওয়া বই</div>
+          <div class="h3 mb-0 text-ink">{{ lifetime_borrowed_count|to_bn }}টি</div>
+        </div>
+        <div class="col-md-4 profile-metric-cell">
+          <div class="small text-muted-ink mb-1">বর্তমানে আপনার কাছে আছে</div>
+          <div class="h3 mb-0 text-brand">{{ currently_held_count|to_bn }}টি</div>
+        </div>
+        <div class="col-md-4 profile-metric-cell">
+          <div class="small text-muted-ink mb-1">মোট কেনা নতুন বই</div>
+          <div class="h3 mb-0 text-ink">{{ total_purchased_count|to_bn }}টি</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ২. বর্তমানে ধার নেওয়া বই — ৫ ধাপের জার্নি কার্ড -->
+  <section class="mb-5">
+    {% if not request.user.is_active_member %}
+      <div class="sphotik-card p-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div>
+            {% if pending_app %}
+              <span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> অ্যাডমিন যাচাইকরণ অপেক্ষমাণ</span>
+              <h2 class="h5 mb-1">আপনার সদস্যপদের আবেদনটি পর্যালোচনাধীন রয়েছে</h2>
+              <p class="small text-muted-ink mb-0">
+                আবেদন নম্বর: {{ pending_app.application_code|to_bn }} · মাধ্যম: {{ pending_app.get_path_display }}। অ্যাডমিন অনুমোদনের পর থেকেই বই ধার নিতে পারবেন।
+              </p>
+            {% else %}
+              <h2 class="h5 mb-1">আপনার সদস্যপদ এখনো সক্রিয় হয়নি</h2>
+              <p class="small text-muted-ink mb-0">বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে ৩ বছরের সদস্যপদ নিন।</p>
+            {% endif %}
+          </div>
+          <a href="{% url 'memberships:membership' %}" class="btn btn-sphotik-outline btn-sm flex-shrink-0">
+            {% if pending_app %}আবেদনের বিবরণ দেখুন{% else %}সদস্য হোন{% endif %}
+          </a>
+        </div>
+      </div>
+
+    {% elif not active_loan %}
+      <div class="sphotik-card p-4 p-md-5 text-center">
+        <i class="bi bi-book fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
+        <h2 class="h5 mb-1">এই মুহূর্তে আপনার কাছে কোনো ধারের বই নেই</h2>
+        <p class="small text-muted-ink mb-3">লাইব্রেরি থেকে আপনার সীমার মধ্যে একসাথে সর্বোচ্চ ৫টি বই ধার নিতে পারবেন।</p>
+        <a href="{% url 'library:catalog' %}" class="btn btn-sphotik btn-sm btn-pill">লাইব্রেরি ঘুরে দেখুন</a>
+      </div>
+
+    {% else %}
+      <div class="sphotik-card p-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-2 pb-3 mb-4 border-bottom">
+          <div>
+            <p class="eyebrow-label mb-1">বর্তমানে ধার নেওয়া বই · {{ active_loan.order_code|to_bn }}</p>
+            <h2 class="h4 mb-1">{{ active_loan.get_status_display }}</h2>
+            <div class="small text-muted-ink">{{ active_loan.courier_tracking_info }}</div>
+          </div>
+          {% if active_loan.due_date %}
+            <div class="text-md-end">
+              <span class="sphotik-badge badge-amber">
+                <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                জমা দেওয়ার শেষ তারিখ: {{ active_loan.due_date|format_date_bn }}
+                {% if active_loan.days_remaining is not None %}
+                  {% if active_loan.days_remaining >= 0 %}
+                    · {{ active_loan.days_remaining|to_bn }} দিন বাকি
+                  {% else %}
+                    · সময় অতিক্রান্ত
+                  {% endif %}
+                {% endif %}
+              </span>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- ৫ ধাপের প্রগ্রেস স্টেপার -->
+        <div class="loan-stepper loan-stepper-track mb-4 pb-2">
+          {% for idx, label in loan_steps %}
+            <div class="loan-step {% if idx < active_loan.step_index %}is-done{% elif idx == active_loan.step_index %}is-current{% endif %}">
+              <span class="loan-step-dot">
+                {% if idx < active_loan.step_index %}
+                  <i class="bi bi-check2" aria-hidden="true"></i>
+                {% else %}
+                  {{ idx|to_bn }}
+                {% endif %}
+              </span>
+              <span>{{ label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if return_pickup %}
+          <div class="sphotik-notice small mb-3">
+            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+            <strong>ফেরত পিকআপ অনুরোধ গৃহীত (কুরিয়ার নির্ধারণ অপেক্ষমাণ)</strong>
+            · তারিখ: {{ return_pickup.preferred_date|format_date_bn }} ({{ return_pickup.time_slot_bn }})
+          </div>
+        {% endif %}
+
+        {% if has_pending_renewal %}
+          <div class="sphotik-notice-amber small mb-3">
+            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+            <strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে</strong> — লাইব্রেরি থেকে শীঘ্রই নতুন তারিখ জানিয়ে দেওয়া হবে।
+          </div>
+        {% endif %}
+
+        <!-- বর্তমানে হাতে থাকা বইয়ের তালিকা -->
+        <div class="border-top border-bottom mb-4">
+          {% for entry in active_loan.borrowed_books.all %}
+            <div class="held-book-row flex-wrap">
+              <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="cart-thumb">
+                  {% if entry.book %}
+                    {% include 'partials/book_cover.html' with book=entry.book size='sm' %}
+                  {% else %}
+                    <div class="book-cover-art book-cover-art-sm cover-forest"></div>
+                  {% endif %}
+                </div>
+                <div class="min-w-0">
+                  {% if entry.book %}
+                    <a href="{% url 'library:book_detail' entry.book.slug %}" class="fw-semibold text-ink d-block">{{ entry.title_bn_snapshot }}</a>
+                  {% else %}
+                    <div class="fw-semibold text-ink">{{ entry.title_bn_snapshot }}</div>
+                  {% endif %}
+                  <div class="small text-muted-ink">{{ entry.author_bn_snapshot }} · মূল দাম {{ entry.mrp_snapshot|format_bdt }}</div>
+                </div>
+              </div>
+              {% if entry.book and entry.book.can_buy_new %}
+                <button type="button" class="btn btn-sphotik-outline btn-sm" data-buy-book-id="{{ entry.book.id }}">
+                  নতুন কপি কিনুন ({{ entry.book.sale_price|format_bdt }})
+                </button>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- অ্যাকশন বার -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            {% if return_pickup %}
+              <button type="button" class="btn btn-sphotik btn-pill" disabled>
+                <i class="bi bi-check2" aria-hidden="true"></i> ফেরত পিকআপ অনুরোধ গৃহীত
+              </button>
+            {% else %}
+              <button type="button" class="btn btn-sphotik btn-pill" data-bs-toggle="modal" data-bs-target="#returnPickupModal">
+                <i class="bi bi-box-arrow-in-left" aria-hidden="true"></i> বই ফেরত দেওয়ার অনুরোধ করুন
+              </button>
+            {% endif %}
+
+            {% if has_pending_renewal %}
+              <button type="button" class="btn btn-sphotik-outline btn-pill" disabled>রিনিউ অনুরোধ পাঠানো হয়েছে</button>
+            {% else %}
+              <button type="button" class="btn btn-sphotik-outline btn-pill" data-bs-toggle="modal" data-bs-target="#renewLoanModal">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> সময় বাড়ানোর অনুরোধ (রিনিউ)
+              </button>
+            {% endif %}
+          </div>
+          <span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳০ ডেলিভারিতে পাবেন</span>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- ৩. সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
+  <section aria-label="প্রোফাইল বিভাগসমূহ">
+    <div class="nav nav-pills-sphotik mb-4" role="tablist">
+      <button type="button" class="nav-link {% if active_tab == 'history' %}active{% endif %}" data-profile-tab="history" role="tab">ইতিহাস</button>
+      <button type="button" class="nav-link {% if active_tab == 'saved' %}active{% endif %}" data-profile-tab="saved" role="tab">সংরক্ষিত বই</button>
+      <button type="button" class="nav-link {% if active_tab == 'account' %}active{% endif %}" data-profile-tab="account" role="tab">ঠিকানা ও তথ্য</button>
+    </div>
+
+    <!-- ট্যাব ১: ইতিহাস -->
+    <div id="profileTabHistory" class="{% if active_tab != 'history' %}d-none{% endif %} d-flex flex-column gap-4">
+      <div class="sphotik-card overflow-hidden">
+        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">পূর্ববর্তী ধারের ইতিহাস</h2>
+          <span class="small text-muted-ink">{{ past_loan_books|length|to_bn }}টি বই</span>
+        </div>
+        {% if past_loan_books %}
+          <div class="table-responsive">
+            <table class="table sphotik-table">
+              <thead><tr><th>তারিখ</th><th>বইয়ের নাম</th><th>ফেরতের তারিখ</th><th class="text-end">অবস্থা</th></tr></thead>
+              <tbody>
+                {% for item in past_loan_books %}
+                  <tr>
+                    <td class="small text-muted-ink text-nowrap">{{ item.order.ordered_at|format_date_bn }}</td>
+                    <td>
+                      {% if item.book %}
+                        <a href="{% url 'library:book_detail' item.book.slug %}" class="fw-medium text-ink d-block">{{ item.title_bn_snapshot }}</a>
+                      {% else %}
+                        <span class="fw-medium text-ink d-block">{{ item.title_bn_snapshot }}</span>
+                      {% endif %}
+                      <span class="small text-muted-ink">{{ item.author_bn_snapshot }}</span>
+                    </td>
+                    <td class="small text-muted-ink text-nowrap">
+                      {% if item.order.completed_at %}{{ item.order.completed_at|format_date_bn }}{% else %}—{% endif %}
+                    </td>
+                    <td class="text-end"><span class="sphotik-badge badge-sage">ফেরত সম্পন্ন</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center small text-muted-ink">এখনো কোনো পূর্ববর্তী ধারের ইতিহাস নেই।</div>
+        {% endif %}
+      </div>
+
+      <div class="sphotik-card overflow-hidden">
+        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">কেনা নতুন বইয়ের তালিকা</h2>
+          <span class="small text-muted-ink">{{ purchased_books|length|to_bn }}টি অর্ডার আইটেম</span>
+        </div>
+        {% if purchased_books %}
+          <div class="table-responsive">
+            <table class="table sphotik-table">
+              <thead><tr><th>তারিখ</th><th>কেনা নতুন বই</th><th>ডেলিভারি</th><th class="text-end">পরিশোধিত</th></tr></thead>
+              <tbody>
+                {% for p in purchased_books %}
+                  <tr>
+                    <td class="small text-muted-ink text-nowrap">{{ p.purchased_at|format_date_bn }}</td>
+                    <td>
+                      {% if p.book %}
+                        <a href="{% url 'library:book_detail' p.book.slug %}" class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
+                      {% else %}
+                        <span class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
+                      {% endif %}
+                      <span class="small text-muted-ink">{{ p.author_bn_snapshot }}</span>
+                    </td>
+                    <td class="small text-brand">ফ্রি (৳০)</td>
+                    <td class="text-end fw-semibold">{{ p.subtotal_bdt|format_bdt }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center small text-muted-ink">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ট্যাব ২: সংরক্ষিত বই -->
+    <div id="profileTabSaved" class="{% if active_tab != 'saved' %}d-none{% endif %}">
+      {% if saved_entries %}
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+          {% for entry in saved_entries %}
+            <div class="col" data-saved-card="{{ entry.book.id }}">
+              <article class="book-card">
+                <a href="{% url 'library:book_detail' entry.book.slug %}" class="book-card-link">
+                  <div class="book-cover-frame mb-3">
+                    {% include 'partials/book_cover.html' with book=entry.book size='md' %}
+                  </div>
+                  <h3 class="book-card-title">{{ entry.book.title_bn }}</h3>
+                  <div class="book-card-author">{{ entry.book.author_bn }}</div>
+                </a>
+                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+                  <span class="small fw-semibold">{{ entry.book.mrp|format_bdt }}</span>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small" data-unsave-url="{% url 'library:api_toggle_saved' entry.book.id %}" data-book-id="{{ entry.book.id }}">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i> সরান
+                  </button>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sphotik-card p-5 text-center">
+          <i class="bi bi-bookmark fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
+          <p class="fw-medium mb-1">কোনো বই সংরক্ষিত নেই</p>
+          <p class="small text-muted-ink mb-3">পছন্দের বইগুলো পরে পড়ার জন্য সংরক্ষণ করে রাখুন।</p>
+          <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-sm btn-pill">লাইব্রেরি দেখুন</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ট্যাব ৩: ঠিকানা ও তথ্য -->
+    <div id="profileTabAccount" class="{% if active_tab != 'account' %}d-none{% endif %}">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+          <div class="sphotik-card p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <h2 class="h6 mb-0">সংরক্ষিত ডেলিভারি ঠিকানা</h2>
+                <div class="small text-muted-ink">সর্বোচ্চ ৩টি ঠিকানা সংরক্ষণ করা যাবে ({{ addresses|length|to_bn }}/৩)</div>
+              </div>
+              {% if addresses|length < 3 %}
+                <button type="button" id="toggleProfAddrFormBtn" class="btn btn-sphotik-outline btn-sm">+ নতুন ঠিকানা</button>
+              {% endif %}
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+              {% for addr in addresses %}
+                <div class="p-3 border rounded bg-paper d-flex flex-column gap-1">
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <strong class="small text-ink">{{ addr.label_bn }}</strong>
+                      {% if addr.is_default %}<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">প্রধান ঠিকানা</span>{% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      {% if not addr.is_default %}
+                        <form method="post" action="{% url 'accounts:address_default' addr.id %}" class="d-inline">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-link btn-sm p-0 text-brand text-decoration-none small">প্রধান করুন</button>
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{% url 'accounts:address_delete' addr.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small">মুছুন</button>
+                      </form>
+                    </div>
+                  </div>
+                  <div class="small text-muted-ink">{{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}</div>
+                  <div class="small text-muted-ink">ফোন: {{ addr.phone|to_bn }}</div>
+                </div>
+              {% empty %}
+                <div class="small text-muted-ink">এখনো কোনো ডেলিভারি ঠিকানা সংরক্ষণ করা হয়নি।</div>
+              {% endfor %}
+            </div>
+
+            {% if addresses|length < 3 %}
+              <form method="post" action="{% url 'accounts:address_add' %}" id="profAddAddrForm" class="mt-3 pt-3 border-top d-none">
+                {% csrf_token %}
+                <div class="row g-2">
+                  <div class="col-sm-6">
+                    <label class="form-label small" for="profAddrLabel">ঠিকানার নাম</label>
+                    <input id="profAddrLabel" name="label_bn" type="text" class="form-control form-control-sm" placeholder="যেমন: বাসা বা অফিস" required>
+                  </div>
+                  <div class="col-sm-6">
+                    <label class="form-label small" for="profAddrDistrict">জেলা</label>
+                    <select id="profAddrDistrict" name="district_bn" class="form-select form-select-sm">
+                      {% for dist in districts %}<option value="{{ dist }}" {% if request.user.district_bn == dist %}selected{% endif %}>{{ dist }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label class="form-label small" for="profAddrArea">থানা / এলাকা</label>
+                    <input id="profAddrArea" name="area_bn" type="text" class="form-control form-control-sm" placeholder="যেমন: উত্তরা, মিরপুর" required>
+                  </div>
+                  <div class="col-sm-6">
+                    <label class="form-label small" for="profAddrPhone">ফোন নম্বর</label>
+                    <input id="profAddrPhone" name="phone" type="tel" class="form-control form-control-sm" value="{{ request.user.phone|default:'' }}" required>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small" for="profAddrLine">বিস্তারিত ঠিকানা</label>
+                    <input id="profAddrLine" name="address_line_bn" type="text" class="form-control form-control-sm" placeholder="বাড়ি, রোড, ফ্ল্যাট নম্বর" required>
+                  </div>
+                  <div class="col-12 pt-1">
+                    <button type="submit" class="btn btn-sphotik btn-sm">ঠিকানা সংরক্ষণ করুন</button>
+                  </div>
+                </div>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <form method="post" action="{% url 'accounts:profile_update' %}" class="sphotik-card p-4">
+            {% csrf_token %}
+            <h2 class="h6 mb-3">ব্যক্তিগত তথ্য হালনাগাদ</h2>
+            <div class="mb-3">
+              <label for="profEditName" class="form-label">পূর্ণ নাম</label>
+              <input id="profEditName" name="full_name_bn" type="text" class="form-control" value="{{ request.user.full_name_bn }}" required>
+            </div>
+            <div class="mb-3">
+              <label for="profEditPhone" class="form-label">মোবাইল নম্বর</label>
+              <input id="profEditPhone" name="phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}">
+            </div>
+            <div class="mb-3">
+              <label for="profEditDistrict" class="form-label">জেলা</label>
+              <select id="profEditDistrict" name="district_bn" class="form-select">
+                {% for dist in districts %}<option value="{{ dist }}" {% if request.user.district_bn == dist %}selected{% endif %}>{{ dist }}</option>{% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-sphotik btn-sm btn-pill px-4">তথ্য সংরক্ষণ করুন</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+{% if active_loan %}
+  <!-- মডাল ১: বই ফেরত দেওয়ার অনুরোধ -->
+  <div class="modal fade" id="returnPickupModal" tabindex="-1" aria-labelledby="returnPickupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="post" action="{% url 'circulation:request_return_pickup' active_loan.order_code %}" class="modal-content">
+        {% csrf_token %}
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" id="returnPickupModalLabel">বই ফেরত দেওয়ার অনুরোধ</h2>
+            <div class="small text-muted-ink">পিকআপের জন্য সুবিধাজনক তারিখ ও ঠিকানা নিশ্চিত করুন</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="pickupDateInput" class="form-label">পছন্দের পিকআপ তারিখ</label>
+            <input id="pickupDateInput" name="preferred_date" type="date" class="form-control" value="{{ default_pickup_date }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="pickupSlotSelect" class="form-label">পিকআপ সময়</label>
+            <select id="pickupSlotSelect" name="time_slot_bn" class="form-select">
+              <option value="সকাল ১০টা – দুপুর ২টা">সকাল ১০টা – দুপুর ২টা</option>
+              <option value="দুপুর ২টা – সন্ধ্যা ৬টা">দুপুর ২টা – সন্ধ্যা ৬টা</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="pickupAddressSelect" class="form-label">পিকআপ ঠিকানা</label>
+            <select id="pickupAddressSelect" name="pickup_address_bn" class="form-select">
+              {% for addr in addresses %}
+                <option value="{{ addr.label_bn }} — {{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}" {% if addr.is_default %}selected{% endif %}>
+                  {{ addr.label_bn }} — {{ addr.address_line_bn }}, {{ addr.area_bn }}
+                </option>
+              {% empty %}
+                <option value="{{ active_loan.delivery_address_summary }}">{{ active_loan.delivery_address_summary }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-0">
+            <label for="pickupNoteInput" class="form-label">অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</label>
+            <input id="pickupNoteInput" name="note_bn" type="text" class="form-control" placeholder="যেমন: আসার আগে ফোন দেবেন">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বাতিল</button>
+          <button type="submit" class="btn btn-sphotik btn-sm">পিকআপ অনুরোধ নিশ্চিত করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- মডাল ২: সময় বাড়ানোর অনুরোধ (রিনিউ) -->
+  <div class="modal fade" id="renewLoanModal" tabindex="-1" aria-labelledby="renewLoanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="post" action="{% url 'circulation:request_loan_renewal' active_loan.order_code %}" class="modal-content">
+        {% csrf_token %}
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" id="renewLoanModalLabel">সময় বাড়ানোর অনুরোধ (রিনিউ)</h2>
+            <div class="small text-muted-ink">৩০ দিনের মধ্যে পড়া শেষ না হলে সময় বাড়ানো যাবে</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="renewDaysSelect" class="form-label">কত দিন সময় বাড়াতে চান?</label>
+            <select id="renewDaysSelect" name="requested_extra_days" class="form-select">
+              <option value="7">৭ দিন অতিরিক্ত সময়</option>
+              <option value="15" selected>১৫ দিন অতিরিক্ত সময়</option>
+            </select>
+          </div>
+          <div class="mb-0">
+            <label for="renewNoteInput" class="form-label">সংক্ষিপ্ত মন্তব্য (ঐচ্ছিক)</label>
+            <textarea id="renewNoteInput" name="note_bn" rows="2" class="form-control" placeholder="যেমন: এখনো একটি বই পড়া বাকি আছে"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বাতিল</button>
+          <button type="submit" class="btn btn-sphotik btn-sm">অনুরোধ পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    // Auto-submit profile avatar immediately when user picks a photo
+    var avatarInput = document.getElementById('profileAvatarInput');
+    var avatarForm = document.getElementById('avatarUploadForm');
+    if (avatarInput && avatarForm) {
+      avatarInput.addEventListener('change', function () {
+        if (avatarInput.files && avatarInput.files[0]) {
+          avatarForm.submit();
+        }
+      });
+    }
+
+    // Section pills
+    var tabBtns = document.querySelectorAll('[data-profile-tab]');
+    var panels = {
+      history: document.getElementById('profileTabHistory'),
+      saved: document.getElementById('profileTabSaved'),
+      account: document.getElementById('profileTabAccount')
+    };
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-profile-tab');
+        tabBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        Object.keys(panels).forEach(function (k) {
+          if (panels[k]) panels[k].classList.toggle('d-none', k !== target);
+        });
+      });
+    });
+
+    // Toggle new address form
+    var addrBtn = document.getElementById('toggleProfAddrFormBtn');
+    var addrForm = document.getElementById('profAddAddrForm');
+    if (addrBtn && addrForm) {
+      addrBtn.addEventListener('click', function () {
+        var open = addrForm.classList.toggle('d-none') === false;
+        addrBtn.textContent = open ? 'ফর্ম বন্ধ করুন' : '+ নতুন ঠিকানা';
+      });
+    }
+
+    // Unsave book directly from Saved tab
+    function getCookie(name) {
+      var m = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[2]) : '';
+    }
+    document.querySelectorAll('[data-unsave-url]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.getAttribute('data-unsave-url');
+        var bookId = btn.getAttribute('data-book-id');
+        fetch(url, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok) {
+              var card = document.querySelector('[data-saved-card="' + bookId + '"]');
+              if (card) card.remove();
+              if (window.showToast) window.showToast(data.message_bn, 'info');
+            }
+          });
+      });
+    });
+  })();
+</script>
+{% endblock %}

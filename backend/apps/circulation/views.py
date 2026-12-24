@@ -14,7 +14,13 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.models import DeliveryAddress
-from apps.circulation.models import CartBorrowItem, CartBuyItem, LoanOrder
+from apps.circulation.models import (
+    CartBorrowItem,
+    CartBuyItem,
+    LoanOrder,
+    LoanRenewalRequest,
+    ReturnPickupRequest,
+)
 from apps.circulation.services import place_order
 from apps.circulation.validators import (
     get_active_loan_summary,
@@ -348,3 +354,65 @@ def checkout_success_view(request, order_code):
         user=request.user,
     )
     return render(request, 'circulation/checkout_success.html', {'order': order})
+
+
+@login_required
+@require_POST
+def request_return_pickup_view(request, order_code):
+    order = get_object_or_404(LoanOrder, order_code=order_code, user=request.user)
+    if order.status == LoanOrder.Status.COMPLETED:
+        messages.info(request, 'এই অর্ডারটি ইতিমধ্যেই সম্পন্ন হয়েছে।')
+        return redirect('accounts:profile')
+
+    preferred_date = (request.POST.get('preferred_date') or '').strip()
+    time_slot = (request.POST.get('time_slot_bn') or 'সকাল ১০টা – দুপুর ২টা').strip()
+    pickup_address = (request.POST.get('pickup_address_bn') or order.delivery_address_summary).strip()
+    note = (request.POST.get('note_bn') or '').strip()
+
+    if not preferred_date:
+        messages.warning(request, 'অনুগ্রহ করে পছন্দের পিকআপ তারিখ নির্বাচন করুন।')
+        return redirect('accounts:profile')
+
+    ReturnPickupRequest.objects.update_or_create(
+        order=order,
+        defaults={
+            'preferred_date': preferred_date,
+            'time_slot_bn': time_slot,
+            'pickup_address_bn': pickup_address,
+            'note_bn': note,
+            'status': ReturnPickupRequest.Status.REQUESTED,
+        },
+    )
+    order.status = LoanOrder.Status.RETURN_REQUESTED
+    order.save(update_fields=['status'])
+    messages.success(request, 'ফেরত পিকআপ অনুরোধ গৃহীত হয়েছে — কুরিয়ার নির্ধারণ অপেক্ষমাণ।')
+    return redirect('accounts:profile')
+
+
+@login_required
+@require_POST
+def request_loan_renewal_view(request, order_code):
+    order = get_object_or_404(LoanOrder, order_code=order_code, user=request.user)
+    if order.status == LoanOrder.Status.COMPLETED:
+        messages.info(request, 'এই অর্ডারটি ইতিমধ্যেই সম্পন্ন হয়েছে।')
+        return redirect('accounts:profile')
+
+    try:
+        extra_days = int(request.POST.get('requested_extra_days', 15))
+    except (ValueError, TypeError):
+        extra_days = 15
+    if extra_days not in (7, 15):
+        extra_days = 15
+
+    note = (request.POST.get('note_bn') or '').strip()
+    LoanRenewalRequest.objects.create(
+        order=order,
+        requested_extra_days=extra_days,
+        note_bn=note,
+        status=LoanRenewalRequest.Status.PENDING,
+    )
+    messages.success(
+        request,
+        f'সময় বাড়ানোর অনুরোধ ({to_bn(extra_days)} দিন) লাইব্রেরিতে পাঠানো হয়েছে।',
+    )
+    return redirect('accounts:profile')

@@ -1,5 +1,7 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
+from apps.core.images import process_book_photo
 from apps.library.models import Book, BookRequest, Category, SavedBook
 
 
@@ -13,6 +15,7 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
     list_display = (
+        'cover_preview',
         'title_bn',
         'author_bn',
         'category',
@@ -22,9 +25,28 @@ class BookAdmin(admin.ModelAdmin):
         'can_buy_new',
         'is_featured',
     )
+    list_editable = ('available_copies', 'can_buy_new', 'is_featured')
     list_filter = ('category', 'can_buy_new', 'is_featured', 'cover_palette')
     search_fields = ('title_bn', 'author_bn', 'publisher_bn', 'slug')
     prepopulated_fields = {'slug': ('title_bn',)}
+
+    def save_model(self, request, obj, form, change):
+        if 'cover_image' in form.changed_data and obj.cover_image:
+            processed = process_book_photo(obj.cover_image)
+            obj.cover_image.save(processed.name, processed, save=False)
+        super().save_model(request, obj, form, change)
+
+    @admin.display(description='Cover')
+    def cover_preview(self, obj):
+        url = obj.get_cover_url()
+        if url:
+            return format_html(
+                '<img src="{}" style="width:28px;height:42px;object-fit:cover;border-radius:3px;border:1px solid #E4E2DA;">',
+                url,
+            )
+        return format_html(
+            '<span style="display:inline-block;width:28px;height:42px;border-radius:3px;border:1px solid #E4E2DA;background:#154131;color:#F7F6F2;font-size:9px;line-height:42px;text-align:center;">SP</span>'
+        )
 
 
 @admin.register(SavedBook)
@@ -37,4 +59,5 @@ class SavedBookAdmin(admin.ModelAdmin):
 class BookRequestAdmin(admin.ModelAdmin):
     list_display = ('title_bn', 'author_bn', 'publisher_bn', 'status', 'user', 'created_at')
     list_filter = ('status',)
+    list_editable = ('status',)
     search_fields = ('title_bn', 'author_bn', 'publisher_bn')

@@ -171,3 +171,99 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'শেষ হয়ে গেছে')
         self.assertEqual(LoanOrder.objects.filter(user=active).count(), 0)
+
+    def test_return_pickup_and_loan_renewal_requests(self):
+        from apps.circulation.models import LoanRenewalRequest, ReturnPickupRequest
+
+        active = User.objects.get(email='rafiul@sphotik.com')
+        self.client.force_login(active)
+        guru = Book.objects.get(slug='jodyopi-amar-guru')
+        self._post_json('circulation:api_cart_borrow_add', {'book_id': guru.id})
+        addr = DeliveryAddress.objects.filter(user=active).first()
+        self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        order = LoanOrder.objects.get(user=active)
+
+        # Request renewal
+        r_ren = self.client.post(
+            reverse('circulation:request_loan_renewal', kwargs={'order_code': order.order_code}),
+            {'requested_extra_days': '15', 'note_bn': 'আরও কিছু দিন দরকার'},
+        )
+        self.assertRedirects(r_ren, reverse('accounts:profile'))
+        self.assertEqual(LoanRenewalRequest.objects.filter(order=order, requested_extra_days=15).count(), 1)
+
+        # Request return pickup -> transitions order to step 4 (return_requested)
+        r_ret = self.client.post(
+            reverse('circulation:request_return_pickup', kwargs={'order_code': order.order_code}),
+            {
+                'preferred_date': '2026-12-28',
+                'time_slot_bn': 'দুপুর ২টা – সন্ধ্যা ৬টা',
+                'pickup_address_bn': 'ধানমন্ডি, ঢাকা',
+            },
+        )
+        self.assertRedirects(r_ret, reverse('accounts:profile'))
+        order.refresh_from_db()
+        self.assertEqual(order.status, LoanOrder.Status.RETURN_REQUESTED)
+        self.assertEqual(order.step_index, 4)
+        self.assertTrue(ReturnPickupRequest.objects.filter(order=order).exists())
+
+    def test_admin_order_lifecycle_renewal_and_idempotent_stock_restore(self):
+        from apps.circulation.models import LoanRenewalRequest, ReturnPickupRequest
+        from apps.circulation.services import (
+            approve_renewal_request,
+            complete_order_and_restore_stock,
+            mark_order_delivered,
+            mark_order_dispatched,
+        )
+
+        active = User.objects.get(email='rafiul@sphotik.com')
+        self.client.force_login(active)
+        guru = Book.objects.get(slug='jodyopi-amar-guru')
+        orig_avail = guru.available_copies
+
+        self._post_json('circulation:api_cart_borrow_add', {'book_id': guru.id})
+        addr = DeliveryAddress.objects.filter(user=active).first()
+        self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        order = LoanOrder.objects.get(user=active)
+        guru.refresh_from_db()
+        self.assertEqual(guru.available_copies, orig_avail - 1)
+
+        # Dispatch -> Step 2
+        mark_order_dispatched(order, tracking_info='Steadfast #SF-1001')
+        order.refresh_from_db()
+        self.assertEqual(order.step_index, 2)
+
+        # Deliver -> Step 3 + 30-day due date
+        mark_order_delivered(order)
+        order.refresh_from_db()
+        self.assertEqual(order.step_index, 3)
+        base_due = order.due_date
+
+        # Approve +15 day renewal -> extends due_date by 15 days
+        ren = LoanRenewalRequest.objects.create(order=order, requested_extra_days=15)
+        approve_renewal_request(ren)
+        order.refresh_from_db()
+        ren.refresh_from_db()
+        self.assertEqual(ren.status, LoanRenewalRequest.Status.APPROVED)
+        self.assertEqual(order.due_date, base_due + timedelta(days=15))
+
+        # Request return + Complete -> restores stock idempotently (calling twice never over-increments)
+        ReturnPickupRequest.objects.create(
+            order=order, preferred_date=timezone.localdate(), pickup_address_bn='ঢাকা',
+        )
+        complete_order_and_restore_stock(order)
+        complete_order_and_restore_stock(order)
+        order.refresh_from_db()
+        guru.refresh_from_db()
+        self.assertEqual(order.step_index, 5)
+        self.assertEqual(guru.available_copies, orig_avail)
+        self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.PICKED_UP)

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}বইয়ের অনুরোধ — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+  <div class="request-shell">
+    <header class="mb-4 pb-3 border-bottom">
+      <p class="eyebrow-label mb-1">পাঠকের চাহিদা</p>
+      <h1 class="h2 mb-1">নতুন বইয়ের অনুরোধ</h1>
+      <p class="small text-muted-ink mb-0">
+        আপনার পছন্দের কোনো বই আমাদের সংগ্রহে না থাকলে এখানে জানিয়ে রাখুন। আমরা পর্যায়ক্রমে বইগুলো লাইব্রেরিতে যুক্ত করার চেষ্টা করি।
+      </p>
+    </header>
+
+    <form method="post" action="{% url 'library:request_book' %}" class="sphotik-card p-4 p-md-5 mb-5" novalidate>
+      {% csrf_token %}
+
+      {% if form_error %}
+        <div class="sphotik-notice-amber small mb-3">{{ form_error }}</div>
+      {% endif %}
+
+      <div class="mb-3">
+        <label for="reqBookTitle" class="form-label">বইয়ের নাম *</label>
+        <input
+          id="reqBookTitle"
+          name="title_bn"
+          type="text"
+          value="{{ prefill_title }}"
+          class="form-control"
+          placeholder="বাংলা, ইংরেজি বা বাংলিশে বইয়ের নাম লিখুন..."
+          autocomplete="off"
+          required
+        >
+        <div id="duplicateCheckBox" class="mt-2 d-none"></div>
+      </div>
+
+      <div class="mb-3">
+        <label for="reqBookAuthor" class="form-label">লেখকের নাম *</label>
+        <input id="reqBookAuthor" name="author_bn" type="text" class="form-control" placeholder="যেমন: সৈয়দ ওয়ালীউল্লাহ" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="reqBookPublisher" class="form-label">প্রকাশনী <span class="text-muted-ink small">(ঐচ্ছিক)</span></label>
+        <input id="reqBookPublisher" name="publisher_bn" type="text" class="form-control" placeholder="জানা থাকলে প্রকাশনীর নাম লিখুন">
+      </div>
+
+      <div class="mb-4">
+        <label for="reqBookNote" class="form-label">কেন পড়তে চান / মন্তব্য <span class="text-muted-ink small">(ঐচ্ছিক)</span></label>
+        <textarea id="reqBookNote" name="note_bn" rows="3" class="form-control" placeholder="বইটি সম্পর্কে সংক্ষেপে কিছু লিখতে পারেন..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-sphotik btn-pill px-4">
+        <i class="bi bi-send" aria-hidden="true"></i> অনুরোধ জমা দিন
+      </button>
+    </form>
+
+    <section aria-labelledby="submittedRequestsHeading">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 id="submittedRequestsHeading" class="h5 mb-0">
+          {% if request.user.is_authenticated %}আপনার জমা দেওয়া অনুরোধসমূহ{% else %}সাম্প্রতিক অনুরোধসমূহ{% endif %}
+        </h2>
+        <span class="small text-muted-ink">মোট {{ submitted_requests|length|to_bn }}টি অনুরোধ</span>
+      </div>
+
+      <div class="d-flex flex-column gap-2">
+        {% for req in submitted_requests %}
+          <article class="sphotik-card p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <div>
+                <h3 class="h6 mb-0">{{ req.title_bn }}</h3>
+                <div class="small text-muted-ink">
+                  {{ req.author_bn }}{% if req.publisher_bn %} · {{ req.publisher_bn }}{% endif %}
+                </div>
+              </div>
+              <span class="sphotik-badge badge-sage">{{ req.get_status_display }}</span>
+            </div>
+            {% if req.note_bn %}<p class="small text-muted-ink mb-2 mt-2">{{ req.note_bn }}</p>{% endif %}
+            <div class="small text-muted-ink" style="font-size: 0.76rem;">জমা: {{ req.created_at|format_date_bn }}</div>
+          </article>
+        {% empty %}
+          <div class="sphotik-card p-4 text-center small text-muted-ink">এখনো কোনো বইয়ের অনুরোধ জমা দেওয়া হয়নি।</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    var input = document.getElementById('reqBookTitle');
+    var box = document.getElementById('duplicateCheckBox');
+    if (!input || !box) return;
+    var timer = null;
+
+    function check() {
+      var q = (input.value || '').trim();
+      if (q.length < 2) { box.innerHTML = ''; box.classList.add('d-none'); return; }
+      fetch('/api/search/?q=' + encodeURIComponent(q) + '&limit=3', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var list = (data && data.results) || [];
+          if (!list.length) { box.innerHTML = ''; box.classList.add('d-none'); return; }
+          var links = list.map(function (b) {
+            return (
+              '<a href="' + esc(b.url) + '" class="d-flex align-items-center justify-content-between gap-2 py-2 border-top text-decoration-none">' +
+                '<span class="min-w-0">' +
+                  '<strong class="d-block small text-ink text-truncate">' + esc(b.title_bn) + '</strong>' +
+                  '<span class="small text-muted-ink">' + esc(b.author_bn) + ' · ' + esc(b.mrp_bn) + '</span>' +
+                '</span>' +
+                '<span class="small fw-medium text-brand flex-shrink-0">' + (b.is_available ? 'বইটি দেখুন' : 'ধারে আছে · দেখুন') + ' <i class="bi bi-arrow-right-short"></i></span>' +
+              '</a>'
+            );
+          }).join('');
+          box.innerHTML =
+            '<div class="sphotik-notice py-2 px-3">' +
+              '<div class="small fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>এই বইটি ইতিমধ্যেই স্ফটিক পাঠাগারের তালিকায় রয়েছে:</div>' +
+              links +
+            '</div>';
+          box.classList.remove('d-none');
+        }).catch(function () {});
+    }
+
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(check, 180); });
+    if ((input.value || '').trim().length >= 2) check();
+  })();
+</script>
+{% endblock %}

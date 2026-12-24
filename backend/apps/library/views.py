@@ -4,13 +4,14 @@ Homepage (/), Filterable Catalog (/catalog/), Book Detail (/books/<slug>/),
 Live Search API (/api/search/), and SavedBook Toggle API (/api/saved/toggle/<id>/).
 """
 
+from django.contrib import messages
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
-from apps.library.models import Book, Category, SavedBook
+from apps.library.models import Book, BookRequest, Category, SavedBook
 from apps.library.search import search_books
 
 HERO_SLUGS = ('jodyopi-amar-guru', 'chilekothar-sepai', 'ekattorer-dinguli')
@@ -196,4 +197,42 @@ def api_toggle_saved_view(request, book_id):
         'ok': True,
         'saved': True,
         'message_bn': 'বইটি সংরক্ষিত তালিকায় যুক্ত হয়েছে।',
+    })
+
+
+def book_request_view(request):
+    """Single-column book request form with live catalog duplicate detection."""
+    prefill_title = (request.GET.get('title') or '').strip()
+    form_error = ''
+
+    if request.method == 'POST':
+        title = (request.POST.get('title_bn') or '').strip()
+        author = (request.POST.get('author_bn') or '').strip()
+        publisher = (request.POST.get('publisher_bn') or '').strip()
+        note = (request.POST.get('note_bn') or '').strip()
+
+        if not title or not author:
+            form_error = 'অনুগ্রহ করে বইয়ের নাম এবং লেখকের নাম লিখুন।'
+            prefill_title = title
+        else:
+            BookRequest.objects.create(
+                user=request.user if request.user.is_authenticated else None,
+                title_bn=title,
+                author_bn=author,
+                publisher_bn=publisher,
+                note_bn=note,
+                status=BookRequest.Status.RECEIVED,
+            )
+            messages.success(request, 'আপনার বইয়ের অনুরোধটি সফলভাবে জমা হয়েছে।')
+            return redirect('library:request_book')
+
+    if request.user.is_authenticated:
+        submitted_requests = list(BookRequest.objects.filter(user=request.user)[:20])
+    else:
+        submitted_requests = list(BookRequest.objects.all()[:10])
+
+    return render(request, 'library/request.html', {
+        'prefill_title': prefill_title,
+        'form_error': form_error,
+        'submitted_requests': submitted_requests,
     })

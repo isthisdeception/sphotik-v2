@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}নিয়মাবলি — SPHOTIK{% endblock %}
+{% block body_attrs %}data-bs-spy="scroll" data-bs-target="#rulesTocNav" data-bs-offset="120" tabindex="0"{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+
+  <header class="mb-4 pb-4 border-bottom">
+    <p class="eyebrow-label mb-1">একীভূত পাঠাগার বিধিমালা</p>
+    <h1 class="h2 mb-2">স্ফটিক পাঠাগারের সম্পূর্ণ নিয়মাবলি</h1>
+    <p class="small text-muted-ink mb-0" style="max-width: 660px;">
+      সদস্যপদ, বই প্রদান, লাইব্রেরি উন্নয়ন তহবিল, ধার নেওয়ার সীমা, কুরিয়ার চার্জ, নতুন বই কেনা ও ফেরত দেওয়ার সব নিয়ম এখানে সহজ ও স্পষ্টভাবে সাজানো আছে।
+    </p>
+  </header>
+
+  <div class="row g-4 align-items-start">
+    <aside class="col-lg-4" aria-label="নিয়মাবলির সূচিপত্র">
+      <div class="sphotik-card p-3 rules-toc-sticky">
+        <div class="eyebrow-label px-2 mb-2">অধ্যায়সমূহ</div>
+        <nav id="rulesTocNav" class="nav flex-column rules-toc-nav">
+          <a class="nav-link active" href="#chapter-1">০১. সদস্যপদ ও মেয়াদ (৩ বছর)</a>
+          <a class="nav-link" href="#chapter-2">০২. বই প্রদান ও লাইব্রেরি উন্নয়ন তহবিল</a>
+          <a class="nav-link" href="#chapter-3">০৩. বই ধার নেওয়া, সীমা ও ৩০ দিন সময়সীমা</a>
+          <a class="nav-link" href="#chapter-4">০৪. সেবা ফি (৳১) ও কুরিয়ার চার্জ</a>
+          <a class="nav-link" href="#chapter-5">০৫. ধারের সাথে ডিসকাউন্টে নতুন বই কেনা</a>
+          <a class="nav-link" href="#chapter-6">০৬. বই ফেরত, সময় বাড়ানো ও বইয়ের যত্ন</a>
+          <a class="nav-link" href="#chapter-7">০৭. গোপনীয়তা, শর্তাবলি ও যোগাযোগ</a>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="col-lg-8">
+      <article class="sphotik-card p-4 p-md-5">
+        <section id="chapter-1" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০১</p>
+          <h2 class="h4 mb-3">সদস্যপদ ও মেয়াদ (৩ বছর)</h2>
+          <p class="text-muted-ink">স্ফটিক একটি সদস্যভিত্তিক পাঠাগার। এখান থেকে বই ধার নিতে হলে একজন পাঠককে অবশ্যই সক্রিয় সদস্য হতে হবে।</p>
+          <ul class="text-muted-ink mb-0">
+            <li><strong class="text-ink">লগইন বাধ্যতামূলক:</strong> সদস্যপদের আবেদন ফর্ম পূরণ করার আগে অ্যাকাউন্ট তৈরি করে লগইন করতে হবে।</li>
+            <li><strong class="text-ink">অ্যাডমিন যাচাইকরণ:</strong> আবেদন জমা দেওয়ার পর আমাদের টিম বই বা পেমেন্ট তথ্য যাচাই করে সদস্যপদ সক্রিয় করবে।</li>
+            <li><strong class="text-ink">৩ বছর মেয়াদ:</strong> প্রতিবার সদস্যপদের মেয়াদ ৩ বছর। মেয়াদ শেষে সহজেই পুনরায় সদস্যপদ নবায়ন করা যাবে।</li>
+            <li><strong class="text-ink">অফেরতযোগ্য নীতিমালা:</strong> সদস্যপদের জন্য প্রদত্ত বই অথবা লাইব্রেরি উন্নয়ন তহবিলের অবদান সম্পূর্ণভাবে অফেরতযোগ্য—এগুলো পাঠাগারের স্থায়ী সংগ্রহ ও পরিচালনায় ব্যয় হয়।</li>
+          </ul>
+        </section>
+
+        <section id="chapter-2" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০২</p>
+          <h2 class="h4 mb-3">বই প্রদান ও লাইব্রেরি উন্নয়ন তহবিল</h2>
+          <p class="text-muted-ink">পাঠকের সুবিধা অনুযায়ী দুটি উপায়ের যেকোনো একটিতে সদস্য হওয়া যায়:</p>
+          <ul class="text-muted-ink mb-0">
+            <li><strong class="text-ink">বিকল্প ১ — পুরোনো বই প্রদানের মাধ্যমে:</strong> আপনার সংগ্রহে থাকা ভালো ও পড়ার উপযোগী পুরোনো বই লাইব্রেরিতে প্রদান করুন। আপনি যত টাকার মূল্যের বই প্রদান করবেন, ঠিক তত মূল্যের বই একসাথে ধার নিতে পারবেন (সর্বোচ্চ ৳৩,০০০ ও ৫টি বই সীমার মধ্যে)।</li>
+            <li><strong class="text-ink">বিকল্প ২ — লাইব্রেরি উন্নয়ন তহবিলের মাধ্যমে:</strong> যাঁর কাছে দেওয়ার মতো বই নেই, তিনি সর্বনিম্ন <strong class="text-ink">৳৩০০</strong> থেকে সর্বোচ্চ <strong class="text-ink">৳৩,০০০</strong> পর্যন্ত লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে সদস্য হতে পারবেন। যত টাকা অবদান রাখবেন, ঠিক তত মূল্যের বই একসাথে ধার নিতে পারবেন।</li>
+            <li><strong class="text-ink">বইয়ের মানদণ্ড:</strong> ছেঁড়া, পাতা-হারানো বা পাইরেটেড/ফটোকপি বই সাধারণত গ্রহণ করা হয় না; মূল মুদ্রিত ও পড়ার উপযোগী বই পাঠানোর অনুরোধ রইল।</li>
+          </ul>
+        </section>
+
+        <section id="chapter-3" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০৩</p>
+          <h2 class="h4 mb-3">বই ধার নেওয়া, সীমা ও ৩০ দিন সময়সীমা</h2>
+          <ul class="text-muted-ink mb-0">
+            <li><strong class="text-ink">একসাথে সর্বোচ্চ সীমা:</strong> একজন সক্রিয় সদস্য একসাথে সর্বোচ্চ <strong class="text-ink">৫টি বই</strong> এবং সর্বোচ্চ <strong class="text-ink">৳৩,০০০ মূল্যের</strong> বই (নিজস্ব সদস্যপদ সীমার মধ্যে) ধার নিতে পারবেন।</li>
+            <li><strong class="text-ink">পড়ার সময়সীমা (৩০ দিন):</strong> বই হাতে পাওয়ার পর থেকে ৩০ দিন পর্যন্ত নিজের কাছে রেখে পড়তে পারবেন।</li>
+            <li><strong class="text-ink">সীমা পুনরুদ্ধার:</strong> ধার নেওয়া বইগুলো সঠিকভাবে লাইব্রেরিতে ফেরত পৌঁছানোর পরপরই আপনার সম্পূর্ণ ধারের সীমা আবার উন্মুক্ত হয়ে যাবে।</li>
+          </ul>
+        </section>
+
+        <section id="chapter-4" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০৪</p>
+          <h2 class="h4 mb-3">সেবা ফি (৳১) ও কুরিয়ার চার্জ</h2>
+          <p class="text-muted-ink">পাঠাগারটি অলাভজনক পাঠ-আন্দোলনের চেতনায় পরিচালিত হয়, তাই কোনো মাসিক চাঁদা বা জটিল ভাড়া নেই।</p>
+          <ul class="text-muted-ink mb-0">
+            <li><strong class="text-ink">লাইব্রেরি সেবা ফি:</strong> প্রতিবার বই ধার নেওয়ার অর্ডারে মাত্র <strong class="text-ink">৳১</strong>।</li>
+            <li><strong class="text-ink">ঢাকার ভেতরে কুরিয়ার (যাওয়া-আসা):</strong> মোট <strong class="text-ink">৳১৫০</strong> — বই পাঠানো এবং পড়া শেষে ফেরত আনা উভয়ই এতে অন্তর্ভুক্ত।</li>
+            <li><strong class="text-ink">ঢাকার বাইরে কুরিয়ার (যাওয়া-আসা):</strong> মোট <strong class="text-ink">৳২৩০</strong> — দেশের যেকোনো জেলায় বই পৌঁছানো ও ফেরত আনা উভয়ই অন্তর্ভুক্ত।</li>
+            <li><strong class="text-ink">পেমেন্ট মাধ্যম:</strong> ক্যাশ অন ডেলিভারি অথবা অগ্রিম মোবাইল ব্যাংকিং (বিকাশ, নগদ, রকেট)-এর মাধ্যমে পরিশোধ করা যাবে।</li>
+          </ul>
+        </section>
+
+        <section id="chapter-5" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০৫</p>
+          <h2 class="h4 mb-3">ধারের সাথে ডিসকাউন্টে নতুন বই কেনা</h2>
+          <ul class="text-muted-ink mb-0">
+            <li><strong class="text-ink">সক্রিয় সদস্যের বিশেষ সুবিধা:</strong> যেকোনো সক্রিয় সদস্য বই ধার নেওয়ার সময় লাইব্রেরির তালিকাভুক্ত যেকোনো বইয়ের একদম <strong class="text-ink">নতুন কপি</strong> অ্যাডমিন নির্ধারিত বিশেষ ডিসকাউন্টে কিনতে পারবেন।</li>
+            <li><strong class="text-ink">অতিরিক্ত ডেলিভারি চার্জ ৳০:</strong> কেনা নতুন বইগুলো আপনার ধার নেওয়া বইয়ের প্যাকেটের সাথেই পাঠানো হবে—এর জন্য কোনো বাড়তি ডেলিভারি চার্জ লাগবে না।</li>
+            <li><strong class="text-ink">স্থায়ী মালিকানা:</strong> কেনা নতুন কপিগুলো আপনার ব্যক্তিগত সংগ্রহের জন্য; এগুলো ফেরত দেওয়ার প্রয়োজন নেই এবং আপনার ধারের সীমা থেকেও এর মূল্য কাটা হবে না।</li>
+          </ul>
+        </section>
+
+        <section id="chapter-6" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০৬</p>
+          <h2 class="h4 mb-3">বই ফেরত, সময় বাড়ানো ও বইয়ের যত্ন</h2>
+          <ul class="text-muted-ink mb-0">
+            <li><strong class="text-ink">সহজ ফেরত পিকআপ:</strong> পড়া শেষ হলে <a href="{% url 'accounts:profile' %}" class="text-brand fw-medium">আমার প্রোফাইল</a> থেকে এক ক্লিকে <em>বই ফেরত দেওয়ার অনুরোধ করুন</em> বাটনে চাপ দিয়ে পছন্দের তারিখ ও সময় জানান—আমাদের কুরিয়ার আপনার ঠিকানা থেকে বই সংগ্রহ করে নেবে।</li>
+            <li><strong class="text-ink">সময় বাড়ানো (রিনিউ):</strong> ৩০ দিনের মধ্যে পড়া শেষ না হলে নির্ধারিত তারিখের আগে প্রোফাইল থেকে অথবা হোয়াটসঅ্যাপে লাইব্রেরিকে জানিয়ে সময় বাড়িয়ে নিতে পারবেন।</li>
+            <li><strong class="text-ink">বইয়ের যত্ন:</strong> প্রতিটি বই অনেক পাঠকের হাতে ঘুরে ফিরে পড়ার জন্য। অনুগ্রহ করে বইয়ে কলম বা হাইলাইটার দিয়ে দাগ দেবেন না, পাতা ভাঁজ করবেন না এবং পানি বা আর্দ্রতা থেকে নিরাপদ রাখবেন।</li>
+            <li><strong class="text-ink">বই হারিয়ে গেলে বা নষ্ট হলে:</strong> অসাবধানতাবশত কোনো বই হারিয়ে গেলে বা পড়ার অনুপযোগী হয়ে পড়লে পাঠককে একই বইয়ের একটি নতুন কপি অথবা বইটির প্রকৃত মূল্য পরিশোধ করতে হবে।</li>
+          </ul>
+        </section>
+
+        <section id="chapter-7" class="rules-chapter">
+          <p class="eyebrow-label mb-1">অধ্যায় ০৭</p>
+          <h2 class="h4 mb-3">গোপনীয়তা, শর্তাবলি ও যোগাযোগ</h2>
+          <ul class="text-muted-ink mb-4">
+            <li><strong class="text-ink">তথ্যের গোপনীয়তা:</strong> সদস্যদের নাম, ফোন নম্বর ও ডেলিভারি ঠিকানা কেবল বই আদান-প্রদান ও কুরিয়ার সেবার কাজেই ব্যবহৃত হয় এবং কোনো তৃতীয় পক্ষের সাথে বাণিজ্যিকভাবে ভাগাভাগি করা হয় না।</li>
+            <li><strong class="text-ink">নিয়মাবলি হালনাগাদ:</strong> পাঠাগারের সুষ্ঠু পরিচালনার স্বার্থে প্রয়োজনে নিয়মাবলি পরিমার্জন করা হতে পারে, যা এই পাতায় সর্বদা হালনাগাদ থাকবে।</li>
+            <li><strong class="text-ink">সরাসরি যোগাযোগ:</strong> যেকোনো প্রশ্ন, বইয়ের খোঁজ বা জরুরি সহায়তার জন্য ইমেইল করুন <a href="mailto:{{ SPHOTIK_CONTACT_EMAIL }}" class="text-brand">{{ SPHOTIK_CONTACT_EMAIL }}</a>-এ অথবা উপরের <strong>WhatsApp করুন</strong> বাটনে বার্তা পাঠান।</li>
+          </ul>
+
+          <div class="p-3 bg-paper border rounded d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div class="small text-muted-ink">নিয়মাবলি পড়া শেষ? আজই স্ফটিক-এর পাঠক পরিবারে যুক্ত হোন।</div>
+            <div class="d-flex gap-2 flex-shrink-0">
+              <a href="{% url 'memberships:membership' %}" class="btn btn-sphotik btn-sm btn-pill">সদস্য হোন</a>
+              <a href="{% url 'library:catalog' %}" class="btn btn-ghost btn-sm btn-pill">লাইব্রেরি দেখুন</a>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

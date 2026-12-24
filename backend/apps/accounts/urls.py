@@ -9,4 +9,10 @@ urlpatterns = [
     path('signup/', views.signup_view, name='signup'),
     path('logout/', views.logout_view, name='logout'),
     path('auth/google/', views.google_auth_placeholder_view, name='google_auth'),
+    path('profile/', views.profile_view, name='profile'),
+    path('profile/avatar/', views.profile_avatar_view, name='profile_avatar'),
+    path('profile/update/', views.profile_update_info_view, name='profile_update'),
+    path('profile/addresses/add/', views.profile_address_add_view, name='address_add'),
+    path('profile/addresses/<int:addr_id>/default/', views.profile_address_default_view, name='address_default'),
+    path('profile/addresses/<int:addr_id>/delete/', views.profile_address_delete_view, name='address_delete'),
 ]

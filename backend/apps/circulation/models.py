@@ -284,3 +284,61 @@ class PurchasedBookItem(models.Model):
 
     def __str__(self):
         return f'{self.title_bn_snapshot} × {self.quantity} (৳{self.subtotal_bdt})'
+
+
+class ReturnPickupRequest(models.Model):
+    class Status(models.TextChoices):
+        REQUESTED = 'requested', 'পিকআপ অনুরোধ গৃহীত (কুরিয়ার নির্ধারণ অপেক্ষমাণ)'
+        SCHEDULED = 'scheduled', 'কুরিয়ার নির্ধারিত হয়েছে'
+        PICKED_UP = 'picked_up', 'বই সংগ্রহ সম্পন্ন'
+
+    order = models.OneToOneField(
+        LoanOrder,
+        on_delete=models.CASCADE,
+        related_name='return_pickup',
+        verbose_name='Loan order',
+    )
+    preferred_date = models.DateField('Preferred pickup date')
+    time_slot_bn = models.CharField('Time slot', max_length=60, default='সকাল ১০টা – দুপুর ২টা')
+    pickup_address_bn = models.CharField('Pickup address', max_length=300)
+    note_bn = models.CharField('Note', max_length=255, blank=True)
+    status = models.CharField('Status', max_length=20, choices=Status.choices, default=Status.REQUESTED)
+    created_at = models.DateTimeField('Requested at', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Return pickup request'
+        verbose_name_plural = 'Return pickup requests'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Return {self.order.order_code} ({self.preferred_date})'
+
+
+class LoanRenewalRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'পর্যালোচনাধীন'
+        APPROVED = 'approved', 'অনুমোদিত'
+        REJECTED = 'rejected', 'বাতিল'
+
+    order = models.ForeignKey(
+        LoanOrder,
+        on_delete=models.CASCADE,
+        related_name='renewal_requests',
+        verbose_name='Loan order',
+    )
+    requested_extra_days = models.PositiveSmallIntegerField(
+        'Extra days requested',
+        choices=((7, '৭ দিন'), (15, '১৫ দিন')),
+        default=15,
+    )
+    note_bn = models.TextField('Note', blank=True)
+    status = models.CharField('Status', max_length=20, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField('Requested at', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Loan renewal request'
+        verbose_name_plural = 'Loan renewal requests'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Renew {self.order.order_code} (+{self.requested_extra_days}d)'

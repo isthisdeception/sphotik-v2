@@ -122,3 +122,51 @@ class AccountsStep2Tests(TestCase):
                 user=user, label_bn='চতুর্থ', district_bn='সিলেট', area_bn='জিন্দাবাজার',
                 address_line_bn='রোড ১', phone='01711111114',
             )
+
+    def test_profile_avatar_upload_remove_and_donor_sync(self):
+        from datetime import date
+        from apps.donations.models import Donor
+
+        with override_settings(MEDIA_ROOT=self.temp_media):
+            user = User.objects.create_user(
+                email='prof@sphotik.com',
+                phone='01799000111',
+                password='password123',
+                full_name_bn='আরিফা ইসলাম',
+                district_bn='ঢাকা',
+            )
+            donor = Donor.objects.create(
+                user=user,
+                display_name_bn='আরিফা ইসলাম',
+                district_bn='ঢাকা',
+                joined_date=date(2025, 1, 1),
+            )
+
+            # Guest redirected to login
+            r_guest = self.client.get(reverse('accounts:profile'))
+            self.assertEqual(r_guest.status_code, 302)
+            self.assertIn('/login/', r_guest.url)
+
+            self.client.force_login(user)
+            r_prof = self.client.get(reverse('accounts:profile'))
+            self.assertEqual(r_prof.status_code, 200)
+            self.assertContains(r_prof, 'আরিফা ইসলাম')
+
+            # Upload profile photo -> processed to WebP & visible on linked Donor!
+            r_up = self.client.post(reverse('accounts:profile_avatar'), {
+                'action': 'upload',
+                'profile_image': make_test_image(width=500, height=700, fmt='PNG'),
+            })
+            self.assertRedirects(r_up, reverse('accounts:profile'))
+            user.refresh_from_db()
+            donor.refresh_from_db()
+            self.assertTrue(user.profile_image.name.endswith('.webp'))
+            self.assertEqual(donor.resolved_avatar_url, user.profile_image.url)
+
+            # Remove profile photo -> resets back to monogram
+            r_rm = self.client.post(reverse('accounts:profile_avatar'), {'action': 'remove'})
+            self.assertRedirects(r_rm, reverse('accounts:profile'))
+            user.refresh_from_db()
+            donor.refresh_from_db()
+            self.assertFalse(bool(user.profile_image))
+            self.assertEqual(donor.resolved_avatar_url, '')

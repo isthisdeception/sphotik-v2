@@ -200,3 +200,89 @@ def place_order(user, payload: dict) -> LoanOrder:
     cart.buy_items.all().delete()
 
     return order
+
+
+@transaction.atomic
+def mark_order_dispatched(order: LoanOrder, tracking_info: str = '') -> LoanOrder:
+    """Transition a received loan order to dispatched (Step 2 of 5-step journey)."""
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    if locked.status == LoanOrder.Status.COMPLETED:
+        return locked
+    locked.status = LoanOrder.Status.DISPATCHED
+    if tracking_info:
+        locked.courier_tracking_info = tracking_info
+    elif locked.courier_tracking_info == 'কুরিয়ার বুকিং প্রক্রিয়াধীন':
+        locked.courier_tracking_info = f'কুরিয়ারে পাঠানো হয়েছে · {locked.order_code}'
+    locked.save(update_fields=['status', 'courier_tracking_info'])
+    return locked
+
+
+@transaction.atomic
+def mark_order_delivered(order: LoanOrder) -> LoanOrder:
+    """Mark order delivered to reader and start the 30-day reading countdown."""
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    if locked.status == LoanOrder.Status.COMPLETED:
+        return locked
+    now = timezone.now()
+    loan_days = settings.SPHOTIK_RULES.get('LOAN_DAYS', 30)
+    locked.status = LoanOrder.Status.DELIVERED
+    locked.delivered_at = now
+    locked.due_date = timezone.localdate() + timedelta(days=loan_days)
+    locked.save(update_fields=['status', 'delivered_at', 'due_date'])
+    return locked
+
+
+@transaction.atomic
+def complete_order_and_restore_stock(order: LoanOrder) -> LoanOrder:
+    """
+    Idempotently mark a returned order Completed and atomically restore
+    available_copies (capped at total_copies) for every borrowed book.
+    """
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    if locked.status == LoanOrder.Status.COMPLETED:
+        return locked
+
+    book_ids = sorted(
+        entry.book_id
+        for entry in locked.borrowed_books.all()
+        if entry.book_id
+    )
+    if book_ids:
+        books_map = {
+            b.id: b
+            for b in Book.objects.select_for_update().filter(id__in=book_ids).order_by('id')
+        }
+        for book_id in book_ids:
+            book = books_map.get(book_id)
+            if book:
+                book.available_copies = min(book.total_copies, book.available_copies + 1)
+                book.save(update_fields=['available_copies'])
+
+    locked.status = LoanOrder.Status.COMPLETED
+    locked.completed_at = timezone.now()
+    locked.save(update_fields=['status', 'completed_at'])
+
+    from apps.circulation.models import ReturnPickupRequest
+    ReturnPickupRequest.objects.filter(order=locked).update(
+        status=ReturnPickupRequest.Status.PICKED_UP
+    )
+    return locked
+
+
+@transaction.atomic
+def approve_renewal_request(renewal) -> object:
+    """Approve a pending LoanRenewalRequest and extend the order's due_date."""
+    from apps.circulation.models import LoanRenewalRequest
+
+    locked_req = LoanRenewalRequest.objects.select_for_update().select_related('order').get(pk=renewal.pk)
+    if locked_req.status == LoanRenewalRequest.Status.APPROVED:
+        return locked_req
+
+    order = LoanOrder.objects.select_for_update().get(pk=locked_req.order_id)
+    base_date = order.due_date or timezone.localdate()
+    order.due_date = base_date + timedelta(days=locked_req.requested_extra_days)
+    order.save(update_fields=['due_date'])
+
+    locked_req.status = LoanRenewalRequest.Status.APPROVED
+    locked_req.save(update_fields=['status'])
+    return locked_req

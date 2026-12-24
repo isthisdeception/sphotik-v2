@@ -29,3 +29,12 @@ class SphotikCoreStep1Tests(TestCase):
         self.assertContains(response, 'সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ')
         self.assertContains(response, 'বই ধার নিন। পড়ুন। ফেরত দিন।')
         self.assertNotContains(response, 'বাং / EN')
+
+    def test_unified_rules_page_renders_all_7_chapters(self):
+        response = self.client.get(reverse('rules'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-bs-spy="scroll"')
+        for i in range(1, 8):
+            self.assertContains(response, f'id="chapter-{i}"')
+        self.assertContains(response, 'অফেরতযোগ্য')
+        self.assertContains(response, '৳১')
