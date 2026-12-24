@@ -5,12 +5,13 @@ saved addresses, saved books, and sample book requests.
 (Extended automatically in Step 5 & Step 8 when Donor and LoanOrder models land.)
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.accounts.models import DeliveryAddress, User
+from apps.donations.models import DonatedBook, Donor
 from apps.library.models import Book, BookRequest, Category, SavedBook
 
 CATEGORIES_SEED = [
@@ -307,6 +308,133 @@ BOOKS_SEED = [
     },
 ]
 
+DONORS_SEED = [
+    {
+        'name': 'তানভীর আহমেদ চৌধুরী', 'district': 'ঢাকা', 'joined': date(2024, 3, 14),
+        'books': [
+            ('চিলেকোঠার সেপাই', 'আখতারুজ্জামান ইলিয়াস', 550, 'নতুনের মতো', date(2024, 3, 14), 'cover-terracotta'),
+            ('খোয়াবনামা', 'আখতারুজ্জামান ইলিয়াস', 620, 'ভালো', date(2024, 3, 14), 'cover-charcoal'),
+            ('যদ্যপি আমার গুরু', 'আহমদ ছফা', 320, 'নতুনের মতো', date(2024, 3, 14), 'cover-forest'),
+            ('গাভী বিত্তান্ত', 'আহমদ ছফা', 260, 'ভালো', date(2024, 8, 19), 'cover-slate'),
+            ('একাত্তরের দিনগুলি', 'জাহানারা ইমাম', 450, 'নতুনের মতো', date(2024, 8, 19), 'cover-indigo'),
+            ('পুতুলনাচের ইতিকথা', 'মানিক বন্দ্যোপাধ্যায়', 380, 'ভালো', date(2024, 8, 19), 'cover-parchment'),
+            ('সেপিয়েন্স (অনুবাদ)', 'ইউভাল নোয়া হারারি', 680, 'নতুনের মতো', date(2025, 1, 5), 'cover-indigo'),
+            ('আরণ্যক', 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', 360, 'ভালো', date(2025, 1, 5), 'cover-forest'),
+            ('তিতাস একটি নদীর নাম', 'অদ্বৈত মল্লবর্মণ', 420, 'ভালো', date(2025, 1, 5), 'cover-ochre'),
+        ],
+    },
+    {
+        'name': 'নুসরাত জাহান মিম', 'district': 'চট্টগ্রাম', 'joined': date(2024, 5, 22),
+        'books': [
+            ('গল্পগুচ্ছ', 'রবীন্দ্রনাথ ঠাকুর', 780, 'নতুনের মতো', date(2024, 5, 22), 'cover-ochre'),
+            ('শেষের কবিতা', 'রবীন্দ্রনাথ ঠাকুর', 240, 'ভালো', date(2024, 5, 22), 'cover-parchment'),
+            ('বনলতা সেন', 'জীবনানন্দ দাশ', 220, 'নতুনের মতো', date(2024, 5, 22), 'cover-parchment'),
+            ('সাঁঝবাতির রূপকথারা', 'জয় গোস্বামী', 300, 'ভালো', date(2024, 11, 11), 'cover-plum'),
+            ('অপেক্ষা', 'হুমায়ূন আহমেদ', 340, 'নতুনের মতো', date(2024, 11, 11), 'cover-plum'),
+            ('নন্দিত নরকে', 'হুমায়ূন আহমেদ', 250, 'ভালো', date(2024, 11, 11), 'cover-slate'),
+            ('কবি', 'তারাশঙ্কর বন্দ্যোপাধ্যায়', 350, 'ভালো', date(2024, 11, 11), 'cover-terracotta'),
+            ('দ্যা অ্যালকেমিস্ট (অনুবাদ)', 'পাউলো কোয়েলহো', 310, 'নতুনের মতো', date(2024, 11, 11), 'cover-ochre'),
+        ],
+    },
+    {
+        'name': 'মাহমুদুল হাসান সিদ্দিকী', 'district': 'রাজশাহী', 'joined': date(2024, 6, 8),
+        'books': [
+            ('১৯৮৪ (অনুবাদ)', 'জর্জ অরওয়েল', 440, 'নতুনের মতো', date(2024, 6, 8), 'cover-charcoal'),
+            ('অ্যানিম্যাল ফার্ম (অনুবাদ)', 'জর্জ অরওয়েল', 220, 'ভালো', date(2024, 6, 8), 'cover-slate'),
+            ('কসমস (অনুবাদ)', 'কার্ল সাগান', 590, 'নতুনের মতো', date(2024, 6, 8), 'cover-indigo'),
+            ('অসমাপ্ত আত্মজীবনী', 'শেখ মুজিবুর রহমান', 500, 'নতুনের মতো', date(2024, 10, 18), 'cover-forest'),
+            ('বাঙালির ইতিহাস (আদিপর্ব)', 'নীহাররঞ্জন রায়', 850, 'ভালো', date(2024, 10, 18), 'cover-terracotta'),
+            ('পদ্মানদীর মাঝি', 'মানিক বন্দ্যোপাধ্যায়', 280, 'ভালো', date(2024, 10, 18), 'cover-indigo'),
+            ('লালসালু', 'সৈয়দ ওয়ালীউল্লাহ', 230, 'পড়ার যোগ্য', date(2024, 10, 18), 'cover-ochre'),
+        ],
+    },
+    {
+        'name': 'ফারজানা আক্তার', 'district': 'সিলেট', 'joined': date(2024, 7, 19),
+        'books': [
+            ('শঙ্খনীল কারাগার', 'হুমায়ূন আহমেদ', 260, 'ভালো', date(2024, 7, 19), 'cover-slate'),
+            ('জোছনা ও জননীর গল্প', 'হুমায়ূন আহমেদ', 650, 'নতুনের মতো', date(2024, 7, 19), 'cover-forest'),
+            ('পথের পাঁচালী', 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', 380, 'ভালো', date(2024, 7, 19), 'cover-ochre'),
+            ('অপরাজিত', 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', 480, 'ভালো', date(2024, 12, 12), 'cover-forest'),
+            ('দৃষ্টিপ্রদীপ', 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', 290, 'পড়ার যোগ্য', date(2024, 12, 12), 'cover-parchment'),
+            ('আদর্শ হিন্দু হোটেল', 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', 270, 'ভালো', date(2024, 12, 12), 'cover-terracotta'),
+        ],
+    },
+    {
+        'name': 'সাদমান সাকিব', 'district': 'ঢাকা', 'joined': date(2024, 9, 3),
+        'books': [
+            ('যদ্যপি আমার গুরু', 'আহমদ ছফা', 320, 'নতুনের মতো', date(2024, 9, 3), 'cover-forest'),
+            ('বাঙালি মুসলমানের মন', 'আহমদ ছফা', 360, 'নতুনের মতো', date(2024, 9, 3), 'cover-charcoal'),
+            ('অর্ধেক নারী অর্ধেক ঈশ্বরী', 'আহমদ ছফা', 340, 'ভালো', date(2024, 9, 3), 'cover-plum'),
+            ('পুষ্প বৃক্ষ এবং বিহঙ্গ পুরাণ', 'আহমদ ছফা', 240, 'ভালো', date(2024, 9, 3), 'cover-forest'),
+            ('ওঙ্কার', 'আহমদ ছফা', 200, 'ভালো', date(2024, 9, 3), 'cover-terracotta'),
+            ('চাঁদের অমাবস্যা', 'সৈয়দ ওয়ালীউল্লাহ', 260, 'নতুনের মতো', date(2024, 9, 3), 'cover-indigo'),
+        ],
+    },
+    {
+        'name': 'রুবাইয়াত করিম', 'district': 'খুলনা', 'joined': date(2024, 9, 27),
+        'books': [
+            ('হাজার বছর ধরে', 'জহির রায়হান', 220, 'ভালো', date(2024, 9, 27), 'cover-ochre'),
+            ('আরেক ফাল্গুন', 'জহির রায়হান', 200, 'ভালো', date(2024, 9, 27), 'cover-terracotta'),
+            ('বরফ গলা নদী', 'জহির রায়হান', 240, 'নতুনের মতো', date(2024, 9, 27), 'cover-indigo'),
+            ('একাত্তরের দিনগুলি', 'জাহানারা ইমাম', 450, 'ভালো', date(2024, 9, 27), 'cover-indigo'),
+            ('মা', 'আনিসুল হক', 350, 'নতুনের মতো', date(2024, 9, 27), 'cover-charcoal'),
+        ],
+    },
+    {
+        'name': 'আশরাফুল ইসলাম', 'district': 'কুমিল্লা', 'joined': date(2024, 10, 15),
+        'books': [
+            ('সেই সময়', 'সুনীল গঙ্গোপাধ্যায়', 720, 'ভালো', date(2024, 10, 15), 'cover-terracotta'),
+            ('প্রথম আলো', 'সুনীল গঙ্গোপাধ্যায়', 780, 'নতুনের মতো', date(2024, 10, 15), 'cover-ochre'),
+            ('পূর্ব-পশ্চিম', 'সুনীল গঙ্গোপাধ্যায়', 820, 'ভালো', date(2024, 10, 15), 'cover-slate'),
+            ('কাকাবাবু সমগ্র (১ম খণ্ড)', 'সুনীল গঙ্গোপাধ্যায়', 540, 'ভালো', date(2024, 10, 15), 'cover-forest'),
+            ('অরণ্যের দিনরাত্রি', 'সুনীল গঙ্গোপাধ্যায়', 260, 'ভালো', date(2024, 10, 15), 'cover-parchment'),
+        ],
+    },
+    {
+        'name': 'সুমাইয়া রহমান', 'district': 'বগুড়া', 'joined': date(2024, 11, 4),
+        'books': [
+            ('সাতকাহন', 'সমরেশ মজুমদার', 680, 'নতুনের মতো', date(2024, 11, 4), 'cover-plum'),
+            ('উত্তরাধিকার', 'সমরেশ মজুমদার', 450, 'ভালো', date(2024, 11, 4), 'cover-indigo'),
+            ('কালবেলা', 'সমরেশ মজুমদার', 480, 'ভালো', date(2024, 11, 4), 'cover-charcoal'),
+            ('কালপুরুষ', 'সমরেশ মজুমদার', 520, 'ভালো', date(2024, 11, 4), 'cover-slate'),
+        ],
+    },
+    {
+        'name': 'নাফিস ইকবাল', 'district': 'বরিশাল', 'joined': date(2024, 11, 29),
+        'books': [
+            ('বনলতা সেন', 'জীবনানন্দ দাশ', 220, 'নতুনের মতো', date(2024, 11, 29), 'cover-parchment'),
+            ('রূপসী বাংলা', 'জীবনানন্দ দাশ', 240, 'নতুনের মতো', date(2024, 11, 29), 'cover-forest'),
+            ('ধূসর পাণ্ডুলিপি', 'জীবনানন্দ দাশ', 250, 'ভালো', date(2024, 11, 29), 'cover-slate'),
+            ('মাল্যবান', 'জীবনানন্দ দাশ', 310, 'ভালো', date(2024, 11, 29), 'cover-ochre'),
+        ],
+    },
+    {
+        'name': 'মেহেদী হাসান রনি', 'district': 'ময়মনসিংহ', 'joined': date(2024, 12, 14),
+        'books': [
+            ('দেশে বিদেশে', 'সৈয়দ মুজতবা আলী', 420, 'নতুনের মতো', date(2024, 12, 14), 'cover-ochre'),
+            ('শবনম', 'সৈয়দ মুজতবা আলী', 320, 'ভালো', date(2024, 12, 14), 'cover-plum'),
+            ('চাচা কাহিনী', 'সৈয়দ মুজতবা আলী', 300, 'ভালো', date(2024, 12, 14), 'cover-terracotta'),
+            ('পঞ্চতন্ত্র', 'সৈয়দ মুজতবা আলী', 350, 'ভালো', date(2024, 12, 14), 'cover-forest'),
+        ],
+    },
+    {
+        'name': 'অর্পিতা সেনগুপ্ত', 'district': 'গাজীপুর', 'joined': date(2025, 1, 9),
+        'books': [
+            ('চোখের বালি', 'রবীন্দ্রনাথ ঠাকুর', 340, 'নতুনের মতো', date(2025, 1, 9), 'cover-parchment'),
+            ('গোরা', 'রবীন্দ্রনাথ ঠাকুর', 480, 'ভালো', date(2025, 1, 9), 'cover-indigo'),
+            ('ঘরে-বাইরে', 'রবীন্দ্রনাথ ঠাকুর', 320, 'ভালো', date(2025, 1, 9), 'cover-terracotta'),
+        ],
+    },
+    {
+        'name': 'ইমরান হোসেন নাবিল', 'district': 'চট্টগ্রাম', 'joined': date(2025, 1, 24),
+        'books': [
+            ('সোফির জগৎ (অনুবাদ)', 'ইয়স্তাইন গার্ডার', 640, 'নতুনের মতো', date(2025, 1, 24), 'cover-indigo'),
+            ('দ্যা অ্যালকেমিস্ট (অনুবাদ)', 'পাউলো কোয়েলহো', 310, 'নতুনের মতো', date(2025, 1, 24), 'cover-ochre'),
+            ('কাইট রানার (অনুবাদ)', 'খালেদ হোসেইনি', 420, 'ভালো', date(2025, 1, 24), 'cover-slate'),
+        ],
+    },
+]
+
 
 class Command(BaseCommand):
     help = 'Seed SPHOTIK database idempotently with categories, 20 books, and demo accounts.'
@@ -419,9 +547,32 @@ class Command(BaseCommand):
             },
         )
 
+        # Seed 12 Donors & their Donated Books idempotently
+        title_to_book = {b.title_bn: b for b in Book.objects.all()}
+        for d_data in DONORS_SEED:
+            donor, _ = Donor.objects.get_or_create(
+                display_name_bn=d_data['name'],
+                district_bn=d_data['district'],
+                defaults={'joined_date': d_data['joined'], 'is_public': True},
+            )
+            for title_bn, author_bn, mrp, cond, d_date, palette in d_data['books']:
+                DonatedBook.objects.get_or_create(
+                    donor=donor,
+                    title_bn=title_bn,
+                    author_bn=author_bn,
+                    defaults={
+                        'mrp': mrp,
+                        'condition_bn': cond,
+                        'donated_date': d_date,
+                        'cover_palette': palette,
+                        'linked_book': title_to_book.get(title_bn),
+                    },
+                )
+
         self.stdout.write(
             self.style.SUCCESS(
                 f'Seeded {Category.objects.count()} categories, {Book.objects.count()} books, '
+                f'{Donor.objects.count()} donors ({DonatedBook.objects.count()} donated books), '
                 f'and {User.objects.count()} users successfully.'
             )
         )
