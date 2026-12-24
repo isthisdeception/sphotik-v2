@@ -110,9 +110,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # --------------------------------------------------------------------------
-# Localization (100% Bangla UI · Asia/Dhaka)
+# Localization (English Django Admin; Public Site UI is 100% Bangla)
 # --------------------------------------------------------------------------
-LANGUAGE_CODE = 'bn'
+LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Dhaka'
 USE_I18N = True
 USE_TZ = True

@@ -15,12 +15,22 @@ DEFAULT_NAV_CATEGORIES = [
 ]
 
 
+def _get_nav_categories():
+    try:
+        from apps.library.models import Category
+
+        cats = list(Category.objects.values('slug', 'name_bn'))
+        return cats if cats else DEFAULT_NAV_CATEGORIES
+    except Exception:
+        return DEFAULT_NAV_CATEGORIES
+
+
 def sphotik_globals(request):
     """Provide brand links, nav categories, and cart count to base.html on every page."""
     return {
         'SPHOTIK_WHATSAPP_URL': f'https://wa.me/{settings.SPHOTIK_WHATSAPP_NUMBER}',
         'SPHOTIK_CONTACT_EMAIL': settings.SPHOTIK_CONTACT_EMAIL,
         'SPHOTIK_RULES': settings.SPHOTIK_RULES,
-        'nav_categories': DEFAULT_NAV_CATEGORIES,
+        'nav_categories': _get_nav_categories(),
         'nav_cart_count': 0,
     }

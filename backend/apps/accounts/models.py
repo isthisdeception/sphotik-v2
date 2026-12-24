@@ -88,39 +88,39 @@ class User(AbstractBaseUser, PermissionsMixin):
         DONATE = 'donate', 'বই প্রদান'
         FUND = 'fund', 'লাইব্রেরি উন্নয়ন তহবিল'
 
-    username = models.CharField('ব্যবহারকারী আইডি', max_length=150, unique=True)
-    email = models.EmailField('ইমেইল', unique=True, null=True, blank=True)
-    phone = models.CharField('মোবাইল নম্বর', max_length=20, unique=True, null=True, blank=True)
-    full_name_bn = models.CharField('পূর্ণ নাম', max_length=150, blank=True)
-    district_bn = models.CharField('জেলা', max_length=60, choices=DISTRICT_CHOICES, blank=True, default='ঢাকা')
+    username = models.CharField('Username', max_length=150, unique=True)
+    email = models.EmailField('Email', unique=True, null=True, blank=True)
+    phone = models.CharField('Phone', max_length=20, unique=True, null=True, blank=True)
+    full_name_bn = models.CharField('Full name (Bangla)', max_length=150, blank=True)
+    district_bn = models.CharField('District', max_length=60, choices=DISTRICT_CHOICES, blank=True, default='ঢাকা')
 
     profile_image = models.ImageField(
-        'প্রোফাইল ছবি',
+        'Profile image',
         upload_to='avatars/members/',
         blank=True,
         null=True,
     )
 
     membership_status = models.CharField(
-        'সদস্যপদ অবস্থা',
+        'Membership status',
         max_length=20,
         choices=MembershipStatus.choices,
         default=MembershipStatus.NONE,
     )
     membership_path = models.CharField(
-        'সদস্যপদের ধরন',
+        'Membership path',
         max_length=20,
         choices=MembershipPath.choices,
         blank=True,
         default=MembershipPath.EMPTY,
     )
-    borrow_limit_bdt = models.PositiveIntegerField('ধার নেওয়ার সীমা (৳)', default=0)
-    membership_started_at = models.DateTimeField('সদস্যপদ শুরুর তারিখ', null=True, blank=True)
-    membership_expires_at = models.DateTimeField('সদস্যপদ মেয়াদ শেষ', null=True, blank=True)
+    borrow_limit_bdt = models.PositiveIntegerField('Borrow limit (BDT)', default=0)
+    membership_started_at = models.DateTimeField('Membership started at', null=True, blank=True)
+    membership_expires_at = models.DateTimeField('Membership expires at', null=True, blank=True)
 
-    is_active = models.BooleanField('সক্রিয় অ্যাকাউন্ট', default=True)
-    is_staff = models.BooleanField('অ্যাডমিন প্রবেশাধিকার', default=False)
-    date_joined = models.DateTimeField('যোগদানের তারিখ', default=timezone.now)
+    is_active = models.BooleanField('Active', default=True)
+    is_staff = models.BooleanField('Staff status', default=False)
+    date_joined = models.DateTimeField('Date joined', default=timezone.now)
 
     objects = UserManager()
 
@@ -128,8 +128,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ['email']
 
     class Meta:
-        verbose_name = 'পাঠক / সদস্য'
-        verbose_name_plural = 'পাঠক ও সদস্যবৃন্দ'
+        verbose_name = 'User'
+        verbose_name_plural = 'Users'
         ordering = ['-date_joined']
 
     def __str__(self):
@@ -186,20 +186,20 @@ class DeliveryAddress(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='addresses',
-        verbose_name='পাঠক',
+        verbose_name='User',
     )
-    label_bn = models.CharField('ঠিকানার নাম', max_length=60, default='বাসা')
-    division_bn = models.CharField('বিভাগ', max_length=40, choices=DIVISION_CHOICES, default='ঢাকা')
-    district_bn = models.CharField('জেলা', max_length=60, choices=DISTRICT_CHOICES, default='ঢাকা')
-    area_bn = models.CharField('থানা / এলাকা', max_length=100)
-    address_line_bn = models.CharField('বিস্তারিত ঠিকানা', max_length=255)
-    phone = models.CharField('ফোন নম্বর', max_length=20)
-    is_default = models.BooleanField('প্রধান ঠিকানা', default=False)
+    label_bn = models.CharField('Label', max_length=60, default='বাসা')
+    division_bn = models.CharField('Division', max_length=40, choices=DIVISION_CHOICES, default='ঢাকা')
+    district_bn = models.CharField('District', max_length=60, choices=DISTRICT_CHOICES, default='ঢাকা')
+    area_bn = models.CharField('Area / Thana', max_length=100)
+    address_line_bn = models.CharField('Address line', max_length=255)
+    phone = models.CharField('Phone', max_length=20)
+    is_default = models.BooleanField('Default address', default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'ডেলিভারি ঠিকানা'
-        verbose_name_plural = 'ডেলিভারি ঠিকানাসমূহ'
+        verbose_name = 'Delivery address'
+        verbose_name_plural = 'Delivery addresses'
         ordering = ['-is_default', '-created_at']
 
     def __str__(self):

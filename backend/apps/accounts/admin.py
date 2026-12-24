@@ -28,9 +28,9 @@ class UserAdmin(BaseUserAdmin):
     inlines = [DeliveryAddressInline]
 
     fieldsets = (
-        ('অ্যাকাউন্ট তথ্য', {'fields': ('username', 'password', 'email', 'phone')}),
-        ('পাঠক পরিচিতি ও ছবি', {'fields': ('full_name_bn', 'district_bn', 'profile_image')}),
-        ('সদস্যপদ তথ্য', {
+        ('Account Credentials', {'fields': ('username', 'password', 'email', 'phone')}),
+        ('Reader Profile & Photo', {'fields': ('full_name_bn', 'district_bn', 'profile_image')}),
+        ('Membership', {
             'fields': (
                 'membership_status',
                 'membership_path',
@@ -39,8 +39,8 @@ class UserAdmin(BaseUserAdmin):
                 'membership_expires_at',
             ),
         }),
-        ('অনুমতি', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('সময়কাল', {'fields': ('last_login', 'date_joined')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Important Dates', {'fields': ('last_login', 'date_joined')}),
     )
 
     add_fieldsets = (
@@ -50,7 +50,7 @@ class UserAdmin(BaseUserAdmin):
         }),
     )
 
-    @admin.display(description='ছবি')
+    @admin.display(description='Avatar')
     def avatar_preview(self, obj):
         url = obj.get_avatar_url()
         if url:

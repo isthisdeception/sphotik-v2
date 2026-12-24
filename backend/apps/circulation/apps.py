@@ -4,4 +4,4 @@ from django.apps import AppConfig
 class CirculationConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'apps.circulation'
-    verbose_name = 'ধার ও ক্রয় পরিচালনা'
+    verbose_name = 'Circulation & Orders'
