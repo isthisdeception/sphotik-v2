@@ -1240,6 +1240,138 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Step 5: Catalog & Book Detail Editorial Refinements
+   -------------------------------------------------------------------------- */
+.sphotik-catalog-search {
+  position: relative;
+}
+
+.sphotik-catalog-search .form-control {
+  padding-left: 2.55rem;
+  padding-right: 2.5rem;
+  height: 46px;
+}
+
+.sphotik-catalog-search-icon {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.sphotik-catalog-clear-btn {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sphotik-catalog-clear-btn:hover {
+  background-color: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.sphotik-filter-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.sphotik-filter-group + .sphotik-filter-group {
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+
+.sphotik-breadcrumb {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sphotik-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--border-strong);
+  content: "/";
+}
+
+.sphotik-breadcrumb a {
+  color: var(--muted);
+}
+
+.sphotik-breadcrumb a:hover {
+  color: var(--brand);
+}
+
+.book-cover-lg .book-cover-art {
+  padding: 1.65rem 1.35rem 1.35rem 1.75rem;
+  border-left-width: 7px;
+}
+
+.book-cover-lg .book-cover-title {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+}
+
+.book-cover-lg .book-cover-author {
+  font-size: 0.95rem;
+}
+
+.book-cover-lg .book-cover-category {
+  font-size: 0.78rem;
+}
+
+.book-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.book-meta-table tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.book-meta-table tr:last-child {
+  border-bottom: 0;
+}
+
+.book-meta-table th {
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0.55rem 0.5rem 0.55rem 0;
+  width: 38%;
+}
+
+.book-meta-table td {
+  color: var(--ink);
+  font-weight: 500;
+  padding: 0.55rem 0;
+}
+
+.book-action-box {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.book-action-box-borrow {
+  border-color: var(--sage-border);
+}
+
+/* --------------------------------------------------------------------------
    Step 1 Verification Swatch Helper
    -------------------------------------------------------------------------- */
 .token-swatch {
