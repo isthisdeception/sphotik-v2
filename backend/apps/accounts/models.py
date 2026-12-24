@@ -66,6 +66,7 @@ class UserManager(BaseUserManager):
     def create_superuser(self, username, email=None, password=None, **extra_fields):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
+        extra_fields.setdefault('email_verified', True)
         extra_fields.setdefault('full_name_bn', 'অ্যাডমিন')
         if extra_fields.get('is_staff') is not True:
             raise ValueError('Superuser must have is_staff=True.')
@@ -75,7 +76,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """Custom Sphotik reader/member model supporting email or phone login + profile_image."""
+    """Custom Sphotik reader/member model supporting email/phone login, Google OAuth, and email verification."""
 
     class MembershipStatus(models.TextChoices):
         NONE = 'none', 'সদস্য নন'
@@ -88,8 +89,22 @@ class User(AbstractBaseUser, PermissionsMixin):
         DONATE = 'donate', 'বই প্রদান'
         FUND = 'fund', 'লাইব্রেরি উন্নয়ন তহবিল'
 
+    class AuthProvider(models.TextChoices):
+        MANUAL = 'manual', 'Manual'
+        GOOGLE = 'google', 'Google'
+        BOTH = 'both', 'Manual + Google'
+
     username = models.CharField('Username', max_length=150, unique=True)
     email = models.EmailField('Email', unique=True, null=True, blank=True)
+    email_verified = models.BooleanField('Email verified', default=False)
+    email_verified_at = models.DateTimeField('Email verified at', null=True, blank=True)
+    google_sub = models.CharField('Google account ID', max_length=128, unique=True, null=True, blank=True)
+    auth_provider = models.CharField(
+        'Auth provider',
+        max_length=20,
+        choices=AuthProvider.choices,
+        default=AuthProvider.MANUAL,
+    )
     phone = models.CharField('Phone', max_length=20, unique=True, null=True, blank=True)
     full_name_bn = models.CharField('Full name (Bangla)', max_length=150, blank=True)
     district_bn = models.CharField('District', max_length=60, choices=DISTRICT_CHOICES, blank=True, default='ঢাকা')

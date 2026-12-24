@@ -2,11 +2,16 @@ from django.contrib import admin
 from django.db.models import Count, Sum
 from django.utils.html import format_html
 
+from apps.core.admin_mixins import (
+    BilingualChoicesAdminMixin,
+    bilingual_label,
+    make_bilingual_filter,
+)
 from apps.core.images import process_avatar_image, process_book_photo
 from apps.donations.models import DonatedBook, Donor
 
 
-class DonatedBookInline(admin.TabularInline):
+class DonatedBookInline(BilingualChoicesAdminMixin, admin.TabularInline):
     model = DonatedBook
     extra = 1
     fields = ('title_bn', 'author_bn', 'mrp', 'condition_bn', 'donated_date', 'cover_palette', 'cover_image', 'linked_book')
@@ -75,8 +80,15 @@ class DonorAdmin(admin.ModelAdmin):
         return getattr(obj, '_total_val', 0) or 0
 
 
+DonatedConditionFilter = make_bilingual_filter('condition_bn', 'Condition', 'DonatedBook')
+
+
 @admin.register(DonatedBook)
-class DonatedBookAdmin(admin.ModelAdmin):
-    list_display = ('title_bn', 'author_bn', 'donor', 'mrp', 'condition_bn', 'donated_date')
-    list_filter = ('condition_bn', 'donor__district_bn')
+class DonatedBookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
+    list_display = ('title_bn', 'author_bn', 'donor', 'mrp', 'condition_display', 'donated_date')
+    list_filter = (DonatedConditionFilter, 'donor__district_bn')
     search_fields = ('title_bn', 'author_bn', 'donor__display_name_bn')
+
+    @admin.display(description='Condition', ordering='condition_bn')
+    def condition_display(self, obj):
+        return bilingual_label('DonatedBook', 'condition_bn', obj.condition_bn)

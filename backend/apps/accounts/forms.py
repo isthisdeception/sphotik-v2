@@ -1,4 +1,4 @@
-"""100% Bangla Login & Registration Forms for SPHOTIK."""
+"""100% Bangla Login & Manual Registration Forms (with Email Verification) for SPHOTIK."""
 
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
@@ -18,7 +18,7 @@ class BanglaLoginForm(forms.Form):
         error_messages={'required': 'অনুগ্রহ করে ইমেইল অথবা মোবাইল নম্বর লিখুন।'},
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'যেমন: ০১৭১২-XXXXXX বা name@email.com',
+            'placeholder': 'যেমন: name@email.com বা ০১৭১২-XXXXXX',
             'autocomplete': 'username',
         }),
     )
@@ -35,6 +35,7 @@ class BanglaLoginForm(forms.Form):
     def __init__(self, request=None, *args, **kwargs):
         self.request = request
         self.user_cache = None
+        self.unverified_user = None
         super().__init__(*args, **kwargs)
 
     def clean(self):
@@ -46,6 +47,11 @@ class BanglaLoginForm(forms.Form):
             user = authenticate(self.request, username=identifier, password=password)
             if user is None:
                 raise ValidationError('ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।')
+            if user.email and not user.email_verified and not user.is_staff:
+                self.unverified_user = user
+                raise ValidationError(
+                    'লগইন করার আগে আপনার ইমেইল ভেরিফাই করুন। ইনবক্সে পাঠানো লিংকে ক্লিক করুন অথবা নিচ থেকে নতুন লিংক পাঠান।'
+                )
             self.user_cache = user
         return cleaned
 
@@ -64,13 +70,27 @@ class BanglaSignupForm(forms.Form):
             'autocomplete': 'name',
         }),
     )
-    identifier = forms.CharField(
-        label='ইমেইল অথবা মোবাইল নম্বর',
+    email = forms.EmailField(
+        label='ইমেইল ঠিকানা',
         max_length=150,
-        error_messages={'required': 'ইমেইল অথবা মোবাইল নম্বর আবশ্যক।'},
+        error_messages={
+            'required': 'ইমেইল ঠিকানা আবশ্যক (ভেরিফিকেশনের জন্য)।',
+            'invalid': 'অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।',
+        },
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'name@email.com',
+            'autocomplete': 'email',
+        }),
+    )
+    phone = forms.CharField(
+        label='মোবাইল নম্বর (ঐচ্ছিক)',
+        max_length=25,
+        required=False,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'যেমন: ০১৭১২-XXXXXX বা name@email.com',
+            'placeholder': '০১৭XX-XXXXXX',
+            'autocomplete': 'tel',
         }),
     )
     password = forms.CharField(
@@ -95,29 +115,26 @@ class BanglaSignupForm(forms.Form):
         }),
     )
 
-    def clean_identifier(self):
-        raw = (self.cleaned_data.get('identifier') or '').strip()
-        if '@' in raw:
-            email = raw.lower()
-            try:
-                validate_email(email)
-            except ValidationError as exc:
-                raise ValidationError('অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।') from exc
-            if User.objects.filter(email__iexact=email).exists():
-                raise ValidationError('এই ইমেইল দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
-            self._parsed_email = email
-            self._parsed_phone = None
-            return email
+    def clean_email(self):
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        try:
+            validate_email(email)
+        except ValidationError as exc:
+            raise ValidationError('অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।') from exc
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError('এই ইমেইল দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
+        return email
 
-        if is_valid_bd_phone(raw):
-            phone = normalize_bd_phone(raw)
-            if User.objects.filter(phone=phone).exists():
-                raise ValidationError('এই মোবাইল নম্বর দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
-            self._parsed_email = None
-            self._parsed_phone = phone
-            return phone
-
-        raise ValidationError('সঠিক ইমেইল অথবা ১১ অঙ্কের বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: ০১৭XXXXXXXX)।')
+    def clean_phone(self):
+        raw = (self.cleaned_data.get('phone') or '').strip()
+        if not raw:
+            return None
+        if not is_valid_bd_phone(raw):
+            raise ValidationError('সঠিক ১১ অঙ্কের বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: ০১৭XXXXXXXX)।')
+        norm = normalize_bd_phone(raw)
+        if User.objects.filter(phone=norm).exists():
+            raise ValidationError('এই মোবাইল নম্বর দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
+        return norm
 
     def clean_profile_image(self):
         uploaded = self.cleaned_data.get('profile_image')
@@ -127,14 +144,18 @@ class BanglaSignupForm(forms.Form):
 
     def save(self):
         full_name = self.cleaned_data['full_name_bn'].strip()
+        email = self.cleaned_data['email']
+        phone = self.cleaned_data.get('phone')
         password = self.cleaned_data['password']
         avatar_file = self.cleaned_data.get('profile_image')
 
         user = User.objects.create_user(
-            email=getattr(self, '_parsed_email', None),
-            phone=getattr(self, '_parsed_phone', None),
+            email=email,
+            phone=phone,
             password=password,
             full_name_bn=full_name,
+            email_verified=False,
+            auth_provider=User.AuthProvider.MANUAL,
         )
         if avatar_file:
             user.profile_image.save(avatar_file.name, avatar_file, save=True)

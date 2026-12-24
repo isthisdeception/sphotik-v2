@@ -1,10 +1,15 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.html import format_html
 
 from apps.accounts.models import ActiveMember, DeliveryAddress, User
+from apps.core.admin_mixins import (
+    BilingualChoicesAdminMixin,
+    bilingual_label,
+    make_bilingual_filter,
+)
 
 
 class DeliveryAddressInline(admin.TabularInline):
@@ -12,14 +17,20 @@ class DeliveryAddressInline(admin.TabularInline):
     extra = 0
 
 
+MembershipStatusFilter = make_bilingual_filter('membership_status', 'Membership status', 'User')
+MembershipPathFilter = make_bilingual_filter('membership_path', 'Membership path', 'User')
+AuthProviderFilter = make_bilingual_filter('auth_provider', 'Auth provider', 'User')
+
+
 @admin.register(ActiveMember)
-class ActiveMemberAdmin(admin.ModelAdmin):
+class ActiveMemberAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     list_display = (
         'avatar_preview',
         'member_name_display',
         'phone',
-        'district_bn',
-        'membership_path',
+        'email',
+        'email_verified',
+        'membership_path_display',
         'currently_held_display',
         'borrow_limit_bdt',
         'max_borrow_books_limit',
@@ -27,7 +38,7 @@ class ActiveMemberAdmin(admin.ModelAdmin):
     )
     list_display_links = ('avatar_preview', 'member_name_display')
     list_editable = ('borrow_limit_bdt', 'max_borrow_books_limit')
-    list_filter = ('membership_path', 'district_bn', 'membership_expires_at')
+    list_filter = (MembershipPathFilter, 'email_verified', 'district_bn', 'membership_expires_at')
     search_fields = ('full_name_bn', 'phone', 'email', 'username')
     ordering = ('-membership_started_at', '-date_joined')
     inlines = [DeliveryAddressInline]
@@ -45,8 +56,16 @@ class ActiveMemberAdmin(admin.ModelAdmin):
                 'membership_expires_at',
             ),
         }),
-        ('Member Profile & Contact', {
-            'fields': ('full_name_bn', 'phone', 'email', 'district_bn', 'profile_image'),
+        ('Member Profile & Verification', {
+            'fields': (
+                'full_name_bn',
+                'phone',
+                'email',
+                'email_verified',
+                'auth_provider',
+                'district_bn',
+                'profile_image',
+            ),
         }),
     )
 
@@ -85,6 +104,10 @@ class ActiveMemberAdmin(admin.ModelAdmin):
     def member_name_display(self, obj):
         return obj.full_name_bn or obj.username
 
+    @admin.display(description='Path', ordering='membership_path')
+    def membership_path_display(self, obj):
+        return bilingual_label('User', 'membership_path', obj.membership_path)
+
     @admin.display(description='Currently Holding')
     def currently_held_display(self, obj):
         held = getattr(obj, '_held_books', 0)
@@ -97,26 +120,47 @@ class ActiveMemberAdmin(admin.ModelAdmin):
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BilingualChoicesAdminMixin, BaseUserAdmin):
     list_display = (
         'avatar_preview',
         'full_name_bn',
         'phone',
         'email',
-        'district_bn',
-        'membership_status',
+        'email_verified',
+        'auth_provider_display',
+        'membership_status_display',
         'borrow_limit_bdt',
         'max_borrow_books_limit',
         'is_staff',
     )
     list_editable = ('borrow_limit_bdt', 'max_borrow_books_limit')
-    list_filter = ('membership_status', 'membership_path', 'district_bn', 'is_staff')
+    list_filter = (
+        MembershipStatusFilter,
+        MembershipPathFilter,
+        AuthProviderFilter,
+        'email_verified',
+        'district_bn',
+        'is_staff',
+    )
     search_fields = ('full_name_bn', 'phone', 'email', 'username')
     ordering = ('-date_joined',)
+    readonly_fields = ('email_verified_at', 'google_sub')
     inlines = [DeliveryAddressInline]
+    actions = ('action_verify_emails',)
 
     fieldsets = (
-        ('Account Credentials', {'fields': ('username', 'password', 'email', 'phone')}),
+        ('Account Credentials & Auth', {
+            'fields': (
+                'username',
+                'password',
+                'email',
+                'email_verified',
+                'email_verified_at',
+                'auth_provider',
+                'google_sub',
+                'phone',
+            ),
+        }),
         ('Reader Profile & Photo', {'fields': ('full_name_bn', 'district_bn', 'profile_image')}),
         ('Membership & Per-Member Borrow Limits', {
             'fields': (
@@ -148,6 +192,22 @@ class UserAdmin(BaseUserAdmin):
                 url,
             )
         return '—'
+
+    @admin.display(description='Membership Status', ordering='membership_status')
+    def membership_status_display(self, obj):
+        return bilingual_label('User', 'membership_status', obj.membership_status)
+
+    @admin.display(description='Auth', ordering='auth_provider')
+    def auth_provider_display(self, obj):
+        return bilingual_label('User', 'auth_provider', obj.auth_provider)
+
+    @admin.action(description='Mark selected users as Email Verified')
+    def action_verify_emails(self, request, queryset):
+        updated = queryset.filter(email_verified=False).update(
+            email_verified=True,
+            email_verified_at=timezone.now(),
+        )
+        self.message_user(request, f'Verified email for {updated} user(s).', level=messages.SUCCESS)
 
 
 @admin.register(DeliveryAddress)

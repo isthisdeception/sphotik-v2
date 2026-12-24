@@ -22,6 +22,10 @@ from apps.circulation.services import (
     mark_order_delivered,
     mark_order_dispatched,
 )
+from apps.core.admin_mixins import (
+    BilingualChoicesAdminMixin,
+    make_bilingual_filter,
+)
 
 STAGE_META = {
     LoanOrder.Status.RECEIVED: ('1/6 · Confirmed', '#475569', '#F1F5F9'),
@@ -191,7 +195,7 @@ class PurchasedBookItemInline(admin.TabularInline):
     fields = ('book', 'title_bn_snapshot', 'unit_sale_price_bdt', 'quantity', 'subtotal_bdt', 'delivery_fee_bdt')
 
 
-class ReturnPickupRequestInline(admin.StackedInline):
+class ReturnPickupRequestInline(BilingualChoicesAdminMixin, admin.StackedInline):
     model = ReturnPickupRequest
     extra = 0
     max_num = 1
@@ -201,7 +205,7 @@ class ReturnPickupRequestInline(admin.StackedInline):
     fields = ('status', 'preferred_date', 'time_slot_bn', 'pickup_address_bn', 'note_bn', 'created_at')
 
 
-class LoanRenewalRequestInline(admin.TabularInline):
+class LoanRenewalRequestInline(BilingualChoicesAdminMixin, admin.TabularInline):
     model = LoanRenewalRequest
     extra = 0
     verbose_name = 'Renewal request'
@@ -210,8 +214,12 @@ class LoanRenewalRequestInline(admin.TabularInline):
     fields = ('requested_extra_days', 'status', 'note_bn', 'created_at')
 
 
+PaymentMethodFilter = make_bilingual_filter('payment_method', 'Payment method', 'LoanOrder')
+CourierZoneFilter = make_bilingual_filter('courier_zone', 'Courier zone', 'LoanOrder')
+
+
 @admin.register(LoanOrder)
-class LoanOrderAdmin(admin.ModelAdmin):
+class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     list_display = (
         'order_code',
         'member_display',
@@ -228,8 +236,8 @@ class LoanOrderAdmin(admin.ModelAdmin):
         WorkflowAttentionFilter,
         OrderTimeFilter,
         OrderTypeFilter,
-        'payment_method',
-        'courier_zone',
+        PaymentMethodFilter,
+        CourierZoneFilter,
     )
     date_hierarchy = 'ordered_at'
     search_fields = (
@@ -271,8 +279,8 @@ class LoanOrderAdmin(admin.ModelAdmin):
             ),
             'description': (
                 'When member requests return, enter return courier details and set Journey stage '
-                'to "ফেরত কুরিয়ার নির্ধারিত হয়েছে". When books arrive back at library, mark '
-                '"লাইব্রেরিতে ফেরত সম্পন্ন" to restore book stock automatically.'
+                'to "5 · Return Courier Set (ফেরত কুরিয়ার নির্ধারিত)". When books arrive back at library, mark '
+                '"6 · Returned to Library (লাইব্রেরিতে ফেরত সম্পন্ন)" to restore book stock automatically.'
             ),
         }),
         ('Delivery Address & Payment Summary', {

@@ -166,6 +166,27 @@ MESSAGE_STORAGE = 'django.contrib.messages.storage.cookie.CookieStorage'
 SPHOTIK_WHATSAPP_NUMBER = os.getenv('SPHOTIK_WHATSAPP_NUMBER', '8801711000000')
 SPHOTIK_CONTACT_EMAIL = os.getenv('SPHOTIK_CONTACT_EMAIL', 'hello@sphotik.com')
 
+# --------------------------------------------------------------------------
+# Google OAuth 2.0 & Email Verification Settings
+# --------------------------------------------------------------------------
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET', '').strip()
+GOOGLE_REDIRECT_URI = os.getenv('GOOGLE_REDIRECT_URI', '').strip()
+
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes', 'on')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'SPHOTIK <no-reply@sphotik.com>')
+EMAIL_VERIFICATION_MAX_AGE_SECONDS = int(os.getenv('EMAIL_VERIFICATION_MAX_AGE_SECONDS', str(60 * 60 * 24)))
+
 SPHOTIK_RULES = {
     'MAX_BORROW_BOOKS': 5,
     'MAX_BORROW_VALUE_BDT': 3000,

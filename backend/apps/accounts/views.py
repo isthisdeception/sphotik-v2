@@ -1,7 +1,9 @@
-"""Authentication views for SPHOTIK (/login/, /signup/, /logout/, /auth/google/)."""
+"""Authentication views for SPHOTIK (/login/, /signup/, /logout/, /auth/google/, /verify-email/)."""
 
+import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -11,8 +13,17 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.accounts.email_verification import send_verification_email, verify_email_token
 from apps.accounts.forms import BanglaLoginForm, BanglaSignupForm
-from apps.accounts.models import DeliveryAddress, normalize_bd_phone
+from apps.accounts.google_oauth import (
+    GoogleOAuthError,
+    build_google_auth_url,
+    exchange_code_for_userinfo,
+    get_google_redirect_uri,
+    get_or_create_google_user,
+    is_google_oauth_configured,
+)
+from apps.accounts.models import DeliveryAddress, User, normalize_bd_phone
 from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS
 from apps.core.images import process_avatar_image
 
@@ -34,6 +45,7 @@ def login_view(request):
 
     login_form = BanglaLoginForm(request=request)
     signup_form = BanglaSignupForm()
+    unverified_email = ''
 
     if request.method == 'POST' and not request.user.is_authenticated:
         login_form = BanglaLoginForm(request=request, data=request.POST)
@@ -41,6 +53,10 @@ def login_view(request):
             login(request, login_form.get_user())
             messages.success(request, 'সফলভাবে লগইন সম্পন্ন হয়েছে।')
             return redirect(next_url)
+        if login_form.unverified_user:
+            unverified_email = login_form.unverified_user.email or ''
+            request.session['pending_verification_email'] = unverified_email
+            request.session['pending_verification_next'] = next_url
         active_tab = 'login'
 
     return render(request, 'accounts/login.html', {
@@ -48,6 +64,8 @@ def login_view(request):
         'signup_form': signup_form,
         'active_tab': active_tab,
         'next_url': next_url,
+        'unverified_email': unverified_email,
+        'google_oauth_enabled': is_google_oauth_configured(),
     })
 
 
@@ -60,16 +78,75 @@ def signup_view(request):
         signup_form = BanglaSignupForm(data=request.POST, files=request.FILES)
         if signup_form.is_valid():
             user = signup_form.save()
-            login(request, user, backend='apps.accounts.backends.EmailOrPhoneBackend')
-            messages.success(request, 'আপনার নতুন অ্যাকাউন্ট তৈরি হয়েছে। স্ফটিকে স্বাগতম!')
-            return redirect(next_url)
+            verify_url = send_verification_email(request, user)
+            request.session['pending_verification_email'] = user.email
+            request.session['pending_verification_next'] = next_url
+            if settings.DEBUG and 'console' in settings.EMAIL_BACKEND.lower():
+                request.session['debug_verification_url'] = verify_url
+            messages.success(
+                request,
+                'অ্যাকাউন্ট তৈরি হয়েছে! লগইন করতে আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করুন।',
+            )
+            return redirect('accounts:verify_email_sent')
 
     return render(request, 'accounts/login.html', {
         'login_form': login_form,
         'signup_form': signup_form,
         'active_tab': 'signup',
         'next_url': next_url,
+        'unverified_email': '',
+        'google_oauth_enabled': is_google_oauth_configured(),
     })
+
+
+def verify_email_sent_view(request):
+    email = request.session.get('pending_verification_email', '')
+    debug_url = request.session.get('debug_verification_url', '') if settings.DEBUG else ''
+    return render(request, 'accounts/verify_email_sent.html', {
+        'pending_email': email,
+        'debug_verification_url': debug_url,
+    })
+
+
+@require_POST
+def resend_verification_email_view(request):
+    email = (request.POST.get('email') or request.session.get('pending_verification_email') or '').strip().lower()
+    if not email:
+        messages.warning(request, 'অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন।')
+        return redirect('accounts:verify_email_sent')
+
+    user = User.objects.filter(email__iexact=email).first()
+    if user and not user.email_verified:
+        verify_url = send_verification_email(request, user)
+        request.session['pending_verification_email'] = user.email
+        if settings.DEBUG and 'console' in settings.EMAIL_BACKEND.lower():
+            request.session['debug_verification_url'] = verify_url
+        messages.success(request, 'নতুন ভেরিফিকেশন লিংক আপনার ইমেইলে পাঠানো হয়েছে।')
+    elif user and user.email_verified:
+        messages.info(request, 'এই ইমেইলটি ইতিমধ্যেই ভেরিফাই করা আছে। এখন লগইন করুন।')
+        return redirect('accounts:login')
+    else:
+        # Avoid leaking whether email exists
+        messages.info(request, 'এই ইমেইলে কোনো আনভেরিফাইড অ্যাকাউন্ট থাকলে নতুন লিংক পাঠানো হয়েছে।')
+
+    return redirect('accounts:verify_email_sent')
+
+
+def verify_email_confirm_view(request, token):
+    user, error_bn = verify_email_token(token)
+    if error_bn or user is None:
+        messages.warning(request, error_bn or 'ভেরিফিকেশন লিংকটি কার্যকর নয়।')
+        return redirect('accounts:verify_email_sent')
+
+    next_url = request.session.pop('pending_verification_next', '/') or '/'
+    request.session.pop('pending_verification_email', None)
+    request.session.pop('debug_verification_url', None)
+
+    login(request, user, backend='apps.accounts.backends.EmailOrPhoneBackend')
+    messages.success(request, 'আপনার ইমেইল সফলভাবে ভেরিফাই হয়েছে! স্ফটিকে স্বাগতম।')
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = '/'
+    return redirect(next_url)
 
 
 @require_POST
@@ -80,16 +157,55 @@ def logout_view(request):
     return redirect('library:home')
 
 
-def google_auth_placeholder_view(request):
-    """django-allauth ready hook for Google OAuth without breaking local development."""
-    messages.info(
-        request,
-        'Google লগইন প্রোডাকশন সেটআপে যুক্ত করা হবে। আপাতত ইমেইল অথবা মোবাইল নম্বর দিয়ে লগইন করুন।',
-    )
-    next_url = request.GET.get('next', '')
-    if next_url:
-        return redirect(f'/login/?next={next_url}')
-    return redirect('accounts:login')
+def google_auth_start_view(request):
+    """Redirect user to Google OAuth 2.0 consent screen."""
+    next_url = _get_safe_next_url(request, default='/')
+    if not is_google_oauth_configured():
+        callback_uri = get_google_redirect_uri(request)
+        messages.info(
+            request,
+            f'Google লগইন চালু করতে .env ফাইলে GOOGLE_CLIENT_ID এবং GOOGLE_CLIENT_SECRET যুক্ত করুন (Callback URL: {callback_uri})।',
+        )
+        return redirect(f'/login/?next={next_url}' if next_url != '/' else 'accounts:login')
+
+    state = secrets.token_urlsafe(32)
+    request.session['google_oauth_state'] = state
+    request.session['google_oauth_next'] = next_url
+    return redirect(build_google_auth_url(request, state))
+
+
+def google_auth_callback_view(request):
+    """Handle Google OAuth 2.0 callback, verify state, exchange code, and log in user."""
+    expected_state = request.session.pop('google_oauth_state', None)
+    next_url = request.session.pop('google_oauth_next', '/') or '/'
+
+    if request.GET.get('error'):
+        messages.warning(request, 'Google লগইন বাতিল করা হয়েছে।')
+        return redirect('accounts:login')
+
+    received_state = request.GET.get('state', '')
+    code = request.GET.get('code', '')
+    if not expected_state or not received_state or not secrets.compare_digest(expected_state, received_state):
+        messages.warning(request, 'নিরাপত্তা যাচাই (OAuth state) ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।')
+        return redirect('accounts:login')
+
+    if not code:
+        messages.warning(request, 'Google থেকে অনুমোদন কোড পাওয়া যায়নি।')
+        return redirect('accounts:login')
+
+    try:
+        redirect_uri = get_google_redirect_uri(request)
+        userinfo = exchange_code_for_userinfo(code, redirect_uri)
+        user = get_or_create_google_user(userinfo)
+    except GoogleOAuthError as exc:
+        messages.warning(request, str(exc))
+        return redirect('accounts:login')
+
+    login(request, user, backend='apps.accounts.backends.EmailOrPhoneBackend')
+    messages.success(request, 'Google অ্যাকাউন্ট দিয়ে সফলভাবে লগইন সম্পন্ন হয়েছে।')
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = '/'
+    return redirect(next_url)
 
 
 @login_required

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}ইমেইল ভেরিফিকেশন — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-5">
+  <div class="mx-auto" style="max-width: 520px;">
+    <div class="sphotik-card p-4 p-md-5 text-center">
+      <i class="bi bi-envelope-check fs-1 text-brand d-block mb-3" aria-hidden="true"></i>
+      <p class="eyebrow-label mb-1">ইমেইল ভেরিফিকেশন</p>
+      <h1 class="h3 mb-2">আপনার ইমেইল চেক করুন</h1>
+      <p class="small text-muted-ink mb-4">
+        {% if pending_email %}
+          <strong>{{ pending_email }}</strong> ঠিকানায় একটি ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে আপনার অ্যাকাউন্ট সক্রিয় করুন।
+        {% else %}
+          আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করে অ্যাকাউন্ট সক্রিয় করুন।
+        {% endif %}
+      </p>
+
+      {% if debug_verification_url %}
+        <div class="sphotik-notice small text-start mb-4">
+          <strong class="d-block mb-1">লোকাল ডেভেলপমেন্ট প্রিভিউ (Console Email):</strong>
+          <a href="{{ debug_verification_url }}" class="text-brand text-break">{{ debug_verification_url }}</a>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'accounts:resend_verification' %}" class="mb-3">
+        {% csrf_token %}
+        {% if not pending_email %}
+          <div class="mb-2 text-start">
+            <label for="resendEmailInput" class="form-label small">ইমেইল ঠিকানা</label>
+            <input id="resendEmailInput" name="email" type="email" class="form-control" placeholder="name@email.com" required>
+          </div>
+        {% else %}
+          <input type="hidden" name="email" value="{{ pending_email }}">
+        {% endif %}
+        <button type="submit" class="btn btn-sphotik btn-pill px-4">ভেরিফিকেশন লিংক আবার পাঠান</button>
+      </form>
+
+      <a href="{% url 'accounts:login' %}" class="small text-muted-ink text-decoration-underline">লগইন পেজে ফিরে যান</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

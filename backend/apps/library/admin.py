@@ -1,6 +1,11 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from apps.core.admin_mixins import (
+    BilingualChoicesAdminMixin,
+    bilingual_label,
+    make_bilingual_filter,
+)
 from apps.core.images import process_book_photo
 from apps.library.models import Book, BookRequest, Category, SavedBook
 
@@ -55,9 +60,12 @@ class SavedBookAdmin(admin.ModelAdmin):
     search_fields = ('user__full_name_bn', 'book__title_bn')
 
 
+BookRequestStatusFilter = make_bilingual_filter('status', 'Status', 'BookRequest')
+
+
 @admin.register(BookRequest)
-class BookRequestAdmin(admin.ModelAdmin):
+class BookRequestAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     list_display = ('title_bn', 'author_bn', 'publisher_bn', 'status', 'user', 'created_at')
-    list_filter = ('status',)
+    list_filter = (BookRequestStatusFilter,)
     list_editable = ('status',)
     search_fields = ('title_bn', 'author_bn', 'publisher_bn')

@@ -50,21 +50,76 @@ class AccountsStep2Tests(TestCase):
         with self.assertRaises(ValidationError):
             process_avatar_image(huge, max_mb=2)
 
-    def test_signup_with_bangla_phone_and_profile_image(self):
-        with override_settings(MEDIA_ROOT=self.temp_media):
+    def test_manual_registration_sends_verification_email_and_verifies(self):
+        from django.core import mail
+
+        with override_settings(
+            MEDIA_ROOT=self.temp_media,
+            EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        ):
             img = make_test_image(width=600, height=600, fmt='JPEG')
             resp = self.client.post(reverse('accounts:signup'), {
                 'full_name_bn': 'রাফিউল ইসলাম',
-                'identifier': '০১৭১২-৪৫৮৯২০',
+                'email': 'newreader@sphotik.com',
+                'phone': '০১৭১২-৪৫৮৯২০',
                 'password': 'secret123',
                 'profile_image': img,
                 'next': '/',
             })
-            self.assertRedirects(resp, '/')
-            user = User.objects.get(phone='01712458920')
-            self.assertEqual(user.full_name_bn, 'রাফিউল ইসলাম')
+            self.assertRedirects(resp, reverse('accounts:verify_email_sent'))
+            user = User.objects.get(email='newreader@sphotik.com')
+            self.assertEqual(user.phone, '01712458920')
+            self.assertFalse(user.email_verified)
             self.assertTrue(bool(user.profile_image))
             self.assertTrue(user.profile_image.name.endswith('.webp'))
+            self.assertEqual(len(mail.outbox), 1)
+
+            # Login blocked before email verification
+            r_unverified = self.client.post(reverse('accounts:login'), {
+                'identifier': 'newreader@sphotik.com',
+                'password': 'secret123',
+                'next': '/',
+            })
+            self.assertEqual(r_unverified.status_code, 200)
+            self.assertContains(r_unverified, 'ভেরিফাই')
+
+            # Extract verification link from email and click it -> verifies & logs user in
+            import re
+            match = re.search(r'/verify-email/[^\s]+/', mail.outbox[0].body)
+            self.assertIsNotNone(match)
+            r_verify = self.client.get(match.group(0))
+            self.assertRedirects(r_verify, '/')
+            user.refresh_from_db()
+            self.assertTrue(user.email_verified)
+            self.assertIsNotNone(user.email_verified_at)
+
+    def test_google_oauth_callback_creates_verified_user_and_logs_in(self):
+        from unittest.mock import patch
+
+        with override_settings(
+            GOOGLE_CLIENT_ID='test-client-id',
+            GOOGLE_CLIENT_SECRET='test-client-secret',
+        ):
+            start_resp = self.client.get(reverse('accounts:google_auth') + '?next=/profile/')
+            self.assertEqual(start_resp.status_code, 302)
+            self.assertIn('accounts.google.com/o/oauth2/v2/auth', start_resp.url)
+            state = self.client.session['google_oauth_state']
+
+            mock_userinfo = {
+                'sub': 'google-sub-123456',
+                'email': 'google.reader@gmail.com',
+                'name': 'সুমাইয়া আক্তার',
+                'email_verified': True,
+            }
+            with patch('apps.accounts.views.exchange_code_for_userinfo', return_value=mock_userinfo):
+                cb_resp = self.client.get(
+                    reverse('accounts:google_callback') + f'?state={state}&code=mock-auth-code'
+                )
+            self.assertRedirects(cb_resp, '/profile/')
+            user = User.objects.get(email='google.reader@gmail.com')
+            self.assertTrue(user.email_verified)
+            self.assertEqual(user.google_sub, 'google-sub-123456')
+            self.assertEqual(user.auth_provider, User.AuthProvider.GOOGLE)
 
     def test_login_by_email_and_bangla_phone(self):
         User.objects.create_user(
@@ -72,6 +127,7 @@ class AccountsStep2Tests(TestCase):
             phone='01819672310',
             password='password123',
             full_name_bn='তাসনিম জাহান',
+            email_verified=True,
         )
         # Login by email
         r1 = self.client.post(reverse('accounts:login'), {
@@ -91,7 +147,7 @@ class AccountsStep2Tests(TestCase):
         self.assertRedirects(r2, '/')
 
     def test_open_redirect_protection_on_next(self):
-        User.objects.create_user(email='safe@sphotik.com', password='password123')
+        User.objects.create_user(email='safe@sphotik.com', password='password123', email_verified=True)
         resp = self.client.post(reverse('accounts:login'), {
             'identifier': 'safe@sphotik.com',
             'password': 'password123',
@@ -211,6 +267,8 @@ class AccountsStep2Tests(TestCase):
         self.assertContains(resp, 'মাহমুদ হাসান')
         self.assertNotContains(resp, 'অপেক্ষমাণ পাঠক')
 
-        # Member detail edit page also renders cleanly
+        # Member detail edit page also renders cleanly with English (Bangla) dropdown choices
         change_url = reverse('admin:accounts_activemember_change', args=[active.pk])
-        self.assertEqual(self.client.get(change_url).status_code, 200)
+        change_resp = self.client.get(change_url)
+        self.assertEqual(change_resp.status_code, 200)
+        self.assertContains(change_resp, 'Active Member (সক্রিয় সদস্য)')
