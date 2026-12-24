@@ -1,0 +1,163 @@
+"""
+SPHOTIK (স্ফটিক) — Django Settings
+Environment-driven settings for local development and production deployment.
+"""
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load .env if present (git-ignored)
+load_dotenv(BASE_DIR / '.env')
+
+SECRET_KEY = os.getenv(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-sphotik-local-dev-key-change-in-production'
+)
+
+DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes', 'on')
+
+ALLOWED_HOSTS = [
+    h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', 'http://127.0.0.1:8000,http://localhost:8000').split(',')
+    if o.strip()
+]
+
+# --------------------------------------------------------------------------
+# Applications
+# --------------------------------------------------------------------------
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    # Sphotik modular apps
+    'apps.core',
+    'apps.accounts',
+    'apps.library',
+    'apps.donations',
+    'apps.memberships',
+    'apps.circulation',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+ROOT_URLCONF = 'config.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.debug',
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+                'apps.core.context_processors.sphotik_globals',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'config.wsgi.application'
+ASGI_APPLICATION = 'config.asgi.application'
+
+# --------------------------------------------------------------------------
+# Database (SQLite in dev; PostgreSQL switch ready for production)
+# --------------------------------------------------------------------------
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
+
+# --------------------------------------------------------------------------
+# Authentication & Password Validation
+# --------------------------------------------------------------------------
+AUTH_USER_MODEL = 'accounts.User'
+
+AUTHENTICATION_BACKENDS = [
+    'apps.accounts.backends.EmailOrPhoneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 6}},
+]
+
+# --------------------------------------------------------------------------
+# Localization (100% Bangla UI · Asia/Dhaka)
+# --------------------------------------------------------------------------
+LANGUAGE_CODE = 'bn'
+TIME_ZONE = 'Asia/Dhaka'
+USE_I18N = True
+USE_TZ = True
+
+# --------------------------------------------------------------------------
+# Static & Media Files (WhiteNoise-ready + User/Donor Profile Image Uploads)
+# --------------------------------------------------------------------------
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if DEBUG
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+MESSAGE_STORAGE = 'django.contrib.messages.storage.cookie.CookieStorage'
+
+# --------------------------------------------------------------------------
+# Sphotik Locked Business Constants
+# --------------------------------------------------------------------------
+SPHOTIK_WHATSAPP_NUMBER = os.getenv('SPHOTIK_WHATSAPP_NUMBER', '8801711000000')
+SPHOTIK_CONTACT_EMAIL = os.getenv('SPHOTIK_CONTACT_EMAIL', 'hello@sphotik.com')
+
+SPHOTIK_RULES = {
+    'MAX_BORROW_BOOKS': 5,
+    'MAX_BORROW_VALUE_BDT': 3000,
+    'MIN_FUND_BDT': 300,
+    'MAX_FUND_BDT': 3000,
+    'MEMBERSHIP_YEARS': 3,
+    'LOAN_DAYS': 30,
+    'SERVICE_FEE_BDT': 1,
+    'COURIER_DHAKA_INSIDE_BDT': 150,
+    'COURIER_DHAKA_OUTSIDE_BDT': 230,
+    'NEW_COPY_EXTRA_DELIVERY_BDT': 0,
+}

@@ -1,0 +1,156 @@
+{% load static sphotik_tags %}
+<header class="sphotik-header">
+  <!-- Row 1: Signature Centered SPHOTIK Masthead -->
+  <div class="container sphotik-container sphotik-masthead">
+    <!-- Desktop Masthead (>= 992px) -->
+    <div class="row align-items-center d-none d-lg-flex">
+      <!-- Left: Minimal Search Bar -->
+      <div class="col-lg-4">
+        <div class="sphotik-search-wrap" data-search-box="desktop">
+          <i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>
+          <input type="search" class="sphotik-search-input" placeholder="বই খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>
+          <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
+        </div>
+      </div>
+
+      <!-- Center: Mandatory Hero SPHOTIK Masthead -->
+      <div class="col-lg-4 text-center">
+        <a href="{% url 'home' %}" class="sphotik-brand-link">
+          <span class="sphotik-brand-row">
+            <img src="{% static 'assets/Sphotik dark@3x.png' %}" alt="SPHOTIK প্রতীক" class="sphotik-logo-mark">
+            <span class="sphotik-wordmark">SPHOTIK</span>
+          </span>
+          <span class="sphotik-subtitle">সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ</span>
+        </a>
+      </div>
+
+      <!-- Right: Cart, Profile/Avatar & WhatsApp Pill (Strictly NO language toggle) -->
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center justify-content-end gap-2">
+          <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন" title="কার্ট">
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            <span class="sphotik-cart-badge {% if not nav_cart_count %}d-none{% endif %}" data-cart-badge>{{ nav_cart_count|to_bn }}</span>
+          </button>
+
+          {% if request.user.is_authenticated %}
+            <a href="/profile/" class="btn btn-icon p-0 overflow-hidden" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
+              {% if request.user.profile_image %}
+                <img src="{{ request.user.profile_image.url }}" alt="প্রোফাইল ছবি" class="w-100 h-100" style="object-fit: cover;">
+              {% else %}
+                <i class="bi bi-person-check" aria-hidden="true"></i>
+              {% endif %}
+            </a>
+          {% else %}
+            <a href="/login/" class="btn btn-icon" aria-label="লগইন" title="লগইন">
+              <i class="bi bi-person" aria-hidden="true"></i>
+            </a>
+          {% endif %}
+
+          <a href="{{ SPHOTIK_WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            <span>WhatsApp করুন</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Compact Masthead (< 992px) -->
+    <div class="d-flex d-lg-none align-items-center justify-content-between gap-2">
+      <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikMobileMenu" aria-controls="sphotikMobileMenu" aria-label="মেনু খুলুন">
+        <i class="bi bi-list fs-5" aria-hidden="true"></i>
+      </button>
+      <a href="{% url 'home' %}" class="sphotik-brand-link text-center">
+        <span class="sphotik-brand-row">
+          <img src="{% static 'assets/Sphotik dark@3x.png' %}" alt="SPHOTIK প্রতীক" class="sphotik-logo-mark">
+          <span class="sphotik-wordmark">SPHOTIK</span>
+        </span>
+        <span class="sphotik-subtitle">সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ</span>
+      </a>
+      <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন">
+        <i class="bi bi-bag" aria-hidden="true"></i>
+        <span class="sphotik-cart-badge {% if not nav_cart_count %}d-none{% endif %}" data-cart-badge>{{ nav_cart_count|to_bn }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Search Bar -->
+  <div class="sphotik-mobile-search d-lg-none">
+    <div class="container sphotik-container">
+      <div class="sphotik-search-wrap" data-search-box="mobile">
+        <i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>
+        <input type="search" class="sphotik-search-input" placeholder="বই বা লেখক খুঁজুন (বাংলা বা ইংরেজিতে)..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>
+        <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Clean Centered Navigation Bar (Desktop) -->
+  <nav class="sphotik-nav-bar d-none d-lg-block" aria-label="প্রধান নেভিগেশন">
+    <div class="container sphotik-container">
+      <ul class="nav justify-content-center align-items-center gap-1">
+        <li class="nav-item dropdown">
+          <a class="nav-link sphotik-nav-link dropdown-toggle {% if '/catalog/' in request.path or '/books/' in request.path %}active{% endif %}" href="/catalog/" role="button" data-bs-toggle="dropdown" aria-expanded="false">লাইব্রেরি</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item fw-semibold" href="/catalog/">সব বই দেখুন</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            {% for cat in nav_categories %}
+              <li><a class="dropdown-item" href="/catalog/?category={{ cat.slug }}">{{ cat.name_bn }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
+        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেট করুন</a></li>
+        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">নিয়মাবলি</a></li>
+        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/request/' in request.path %}active{% endif %}" href="/request/">বইয়ের অনুরোধ</a></li>
+        <li class="nav-item">
+          {% if request.user.is_authenticated %}
+            <a class="nav-link sphotik-nav-link {% if '/profile/' in request.path %}active{% endif %}" href="/profile/">আমার প্রোফাইল</a>
+          {% else %}
+            <a class="nav-link sphotik-nav-link {% if '/login/' in request.path %}active{% endif %}" href="/login/">লগইন</a>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<!-- Mobile Navigation Offcanvas -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sphotikMobileMenu" aria-labelledby="sphotikMobileMenuLabel">
+  <div class="offcanvas-header">
+    <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-ink" id="sphotikMobileMenuLabel">
+      <img src="{% static 'assets/Sphotik dark@3x.png' %}" alt="SPHOTIK" class="sphotik-logo-mark" style="width: 28px; height: 28px;">
+      <span class="sphotik-wordmark fs-5 ps-0">SPHOTIK</span>
+    </a>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="বন্ধ করুন"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <ul class="nav flex-column gap-1 mb-3">
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">হোম</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/catalog/' in request.path %}active{% endif %}" href="/catalog/">সব বই দেখুন</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেট করুন</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">নিয়মাবলি</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/request/' in request.path %}active{% endif %}" href="/request/">বইয়ের অনুরোধ</a></li>
+      <li class="nav-item">
+        {% if request.user.is_authenticated %}
+          <a class="nav-link sphotik-nav-link {% if '/profile/' in request.path %}active{% endif %}" href="/profile/">আমার প্রোফাইল</a>
+        {% else %}
+          <a class="nav-link sphotik-nav-link {% if '/login/' in request.path %}active{% endif %}" href="/login/">লগইন</a>
+        {% endif %}
+      </li>
+    </ul>
+    <hr class="editorial-rule my-2">
+    <div class="eyebrow-label mt-2 mb-2 px-2">বিষয়সমূহ</div>
+    <div class="d-flex flex-wrap gap-1 px-2 mb-4">
+      {% for cat in nav_categories %}
+        <a href="/catalog/?category={{ cat.slug }}" class="sphotik-badge badge-neutral text-decoration-none">{{ cat.name_bn }}</a>
+      {% endfor %}
+    </div>
+    <div class="mt-auto pt-3 border-top">
+      <a href="{{ SPHOTIK_WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp w-100">
+        <i class="bi bi-whatsapp" aria-hidden="true"></i>
+        <span>WhatsApp করুন</span>
+      </a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,1800 @@
+/* ==========================================================================
+   SPHOTIK (স্ফটিক) — Editorial Minimalist Design System
+   Bootstrap 5.3 Override & Literary Print Stylesheet
+   ========================================================================== */
+
+:root {
+  /* Core Palette (Exact Locked Tokens) */
+  --bg-paper: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1EFE8;
+  --brand: #154131;
+  --brand-dark: #0F3024;
+  --ink: #171717;
+  --muted: #5C5C57;
+  --border: #E4E2DA;
+  --border-strong: #CFCBC0;
+  --sage-tint: #EDF2EE;
+  --sage-border: #C8D9CC;
+  --amber-text: #9A5B13;
+  --amber-bg: #FDF6EC;
+  --amber-border: #EBD4B2;
+  --danger-text: #8C2D28;
+  --danger-bg: #FBF1F0;
+  --danger-border: #E8C7C4;
+
+  /* Typography */
+  --font-masthead: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-serif-bn: 'Noto Serif Bengali', Georgia, serif;
+  --font-sans-bn: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Geometry */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --container-max: 1180px;
+
+  /* Bootstrap 5 Variable Alignment */
+  --bs-body-bg: var(--bg-paper);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--font-sans-bn);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.68;
+  --bs-border-color: var(--border);
+  --bs-border-radius: var(--radius-sm);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-primary: var(--brand);
+  --bs-primary-rgb: 21, 65, 49;
+  --bs-secondary-color: var(--muted);
+  --bs-link-color: var(--brand);
+  --bs-link-hover-color: var(--brand-dark);
+  --bs-focus-ring-color: rgba(21, 65, 49, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   Base & Editorial Typography
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-family: var(--font-sans-bn);
+  font-size: 1rem;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-serif-bn {
+  font-family: var(--font-serif-bn);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+}
+
+.font-sans-bn {
+  font-family: var(--font-sans-bn);
+}
+
+.font-masthead {
+  font-family: var(--font-masthead);
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--brand-dark);
+}
+
+.text-ink {
+  color: var(--ink) !important;
+}
+
+.text-muted-ink {
+  color: var(--muted) !important;
+}
+
+.text-brand {
+  color: var(--brand) !important;
+}
+
+.bg-paper {
+  background-color: var(--bg-paper) !important;
+}
+
+.bg-surface {
+  background-color: var(--surface) !important;
+}
+
+.bg-sage {
+  background-color: var(--sage-tint) !important;
+}
+
+.bg-brand {
+  background-color: var(--brand) !important;
+}
+
+.sphotik-container {
+  max-width: var(--container-max);
+}
+
+.editorial-rule {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+  opacity: 1;
+}
+
+.eyebrow-label {
+  font-family: var(--font-sans-bn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+/* --------------------------------------------------------------------------
+   Signature Masthead & Navigation Shell
+   -------------------------------------------------------------------------- */
+.sphotik-header {
+  background-color: var(--bg-paper);
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-masthead {
+  padding-top: 1.25rem;
+  padding-bottom: 1.1rem;
+}
+
+.sphotik-brand-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.sphotik-brand-link:hover {
+  color: var(--ink);
+}
+
+.sphotik-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sphotik-logo-mark {
+  width: 36px;
+  height: 36px;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 7px;
+}
+
+.sphotik-lockup-img {
+  height: 32px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.sphotik-wordmark {
+  font-family: var(--font-masthead);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--ink);
+  text-transform: uppercase;
+  padding-left: 0.14em;
+}
+
+.sphotik-subtitle {
+  font-family: var(--font-sans-bn);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-top: 0.35rem;
+}
+
+.sphotik-nav-bar {
+  border-top: 1px solid var(--border);
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.sphotik-nav-link {
+  font-family: var(--font-sans-bn);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.sphotik-nav-link:hover,
+.sphotik-nav-link:focus,
+.sphotik-nav-link.active {
+  color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+/* Search Input & Dropdown */
+.sphotik-search-wrap {
+  position: relative;
+  max-width: 260px;
+  width: 100%;
+}
+
+.sphotik-search-input {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.42rem 0.9rem 0.42rem 2.25rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.sphotik-search-input::placeholder {
+  color: var(--muted);
+}
+
+.sphotik-search-input:focus {
+  outline: none;
+  border-color: var(--brand);
+  background-color: var(--surface);
+}
+
+.sphotik-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.sphotik-search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 320px;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  z-index: 1050;
+  overflow: hidden;
+}
+
+.sphotik-search-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+
+.sphotik-search-item:last-child {
+  border-bottom: 0;
+}
+
+.sphotik-search-item:hover,
+.sphotik-search-item:focus {
+  background-color: var(--bg-paper);
+  color: var(--ink);
+}
+
+.sphotik-search-thumb {
+  width: 32px;
+  height: 48px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sphotik-search-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  background-color: var(--bg-paper);
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--brand);
+}
+
+.sphotik-search-footer:hover {
+  background-color: var(--sage-tint);
+  color: var(--brand-dark);
+}
+
+.sphotik-cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+  border: 1px solid var(--bg-paper);
+}
+
+.sphotik-mobile-search {
+  border-top: 1px solid var(--border);
+  padding: 0.6rem 0;
+}
+
+.sphotik-mobile-search .sphotik-search-wrap {
+  max-width: 100%;
+}
+
+.sphotik-mobile-search .sphotik-search-dropdown {
+  min-width: 100%;
+}
+
+/* Editorial Toast Notifications */
+.sphotik-toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 1090;
+  max-width: 360px;
+  width: calc(100% - 2.5rem);
+}
+
+.sphotik-toast {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+
+.sphotik-toast-success {
+  background-color: var(--sage-tint);
+  border-color: var(--sage-border);
+  color: var(--brand-dark);
+}
+
+.sphotik-toast-warning {
+  background-color: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+
+.sphotik-toast-error {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+/* Footer Preview Switcher */
+.sphotik-preview-btn {
+  font-family: var(--font-sans-bn);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sphotik-preview-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.sphotik-preview-btn.is-active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.sphotik-footer-link {
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: inline-block;
+  padding: 0.18rem 0;
+}
+
+.sphotik-footer-link:hover {
+  color: var(--brand);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons (Zero Heavy Shadows, Crisp Hairlines)
+   -------------------------------------------------------------------------- */
+.btn {
+  font-family: var(--font-sans-bn);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-sm);
+  padding: 0.52rem 1.1rem;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.btn-sm {
+  font-size: 0.85rem;
+  padding: 0.36rem 0.8rem;
+}
+
+.btn-lg {
+  font-size: 1rem;
+  padding: 0.68rem 1.4rem;
+}
+
+.btn-pill {
+  border-radius: var(--radius-pill);
+}
+
+.btn-sphotik {
+  background-color: var(--brand);
+  border: 1px solid var(--brand);
+  color: #FFFFFF;
+}
+
+.btn-sphotik:hover,
+.btn-sphotik:focus-visible {
+  background-color: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #FFFFFF;
+}
+
+.btn-sphotik:disabled,
+.btn-sphotik.disabled {
+  background-color: #93A39B;
+  border-color: #93A39B;
+  color: #FFFFFF;
+  opacity: 0.85;
+}
+
+.btn-sphotik-outline {
+  background-color: transparent;
+  border: 1px solid var(--brand);
+  color: var(--brand);
+}
+
+.btn-sphotik-outline:hover,
+.btn-sphotik-outline:focus-visible {
+  background-color: var(--sage-tint);
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  background-color: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.btn-paper {
+  background-color: #FFFFFF;
+  border: 1px solid #FFFFFF;
+  color: var(--brand);
+}
+
+.btn-paper:hover,
+.btn-paper:focus-visible {
+  background-color: var(--bg-paper);
+  border-color: var(--bg-paper);
+  color: var(--brand-dark);
+}
+
+.btn-paper-outline {
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  color: #FFFFFF;
+}
+
+.btn-paper-outline:hover,
+.btn-paper-outline:focus-visible {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.btn-whatsapp {
+  background-color: var(--brand);
+  border: 1px solid var(--brand);
+  color: #FFFFFF;
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.btn-whatsapp:hover,
+.btn-whatsapp:focus-visible {
+  background-color: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #FFFFFF;
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--ink);
+  position: relative;
+}
+
+.btn-icon:hover,
+.btn-icon:focus-visible {
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces, Cards & Editorial Panels
+   -------------------------------------------------------------------------- */
+.card,
+.sphotik-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.sphotik-card-interactive {
+  transition: border-color 0.15s ease;
+}
+
+.sphotik-card-interactive:hover {
+  border-color: var(--border-strong);
+}
+
+.sphotik-card-selectable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sphotik-card-selectable:hover {
+  border-color: var(--brand);
+}
+
+.sphotik-card-selectable.is-selected {
+  border-color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.sphotik-hero-panel {
+  background-color: var(--brand);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--brand-dark);
+}
+
+.sphotik-notice {
+  background-color: var(--sage-tint);
+  border: 1px solid var(--sage-border);
+  border-radius: var(--radius-md);
+  color: var(--brand-dark);
+  padding: 0.9rem 1.15rem;
+  font-size: 0.9375rem;
+}
+
+.sphotik-notice-amber {
+  background-color: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-md);
+  color: var(--amber-text);
+  padding: 0.9rem 1.15rem;
+  font-size: 0.9375rem;
+}
+
+.sphotik-notice-neutral {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  padding: 0.9rem 1.15rem;
+  font-size: 0.9375rem;
+}
+
+/* --------------------------------------------------------------------------
+   Badges & Status Pills
+   -------------------------------------------------------------------------- */
+.sphotik-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans-bn);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 0.28rem 0.62rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge-sage {
+  background-color: var(--sage-tint);
+  border-color: var(--sage-border);
+  color: var(--brand);
+}
+
+.badge-amber {
+  background-color: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+
+.badge-neutral {
+  background-color: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.badge-danger-soft {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot-available {
+  background-color: var(--brand);
+}
+
+.status-dot-loaned {
+  background-color: var(--amber-text);
+}
+
+/* --------------------------------------------------------------------------
+   Forms & Inputs (Bootstrap 5 Overrides)
+   -------------------------------------------------------------------------- */
+.form-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-sans-bn);
+  font-size: 0.95rem;
+  padding: 0.55rem 0.85rem;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease;
+}
+
+.form-control::placeholder {
+  color: #8A8A82;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand);
+  background-color: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(21, 65, 49, 0.12) !important;
+}
+
+.form-check-input {
+  border-color: var(--border-strong);
+  box-shadow: none !important;
+}
+
+.form-check-input:checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.form-text {
+  color: var(--muted);
+  font-size: 0.825rem;
+}
+
+/* --------------------------------------------------------------------------
+   Tables (Clean Editorial Ledger Style)
+   -------------------------------------------------------------------------- */
+.table,
+.sphotik-table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ink);
+  --bs-table-border-color: var(--border);
+  --bs-table-hover-bg: #FAF9F5;
+  margin-bottom: 0;
+}
+
+.sphotik-table thead th {
+  font-family: var(--font-sans-bn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  background-color: var(--bg-paper);
+  border-bottom: 1px solid var(--border-strong);
+  border-top: 0;
+  padding: 0.8rem 1rem;
+  white-space: nowrap;
+}
+
+.sphotik-table tbody td {
+  padding: 0.95rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+
+.sphotik-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Dropdowns, Modals, Offcanvas, Nav Pills & Progress
+   -------------------------------------------------------------------------- */
+.dropdown-menu {
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  padding: 0.4rem;
+}
+
+.dropdown-item {
+  font-size: 0.92rem;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.75rem;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus,
+.dropdown-item.active {
+  background-color: var(--sage-tint);
+  color: var(--brand-dark);
+}
+
+.modal-content,
+.offcanvas {
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+}
+
+.modal-content {
+  border-radius: var(--radius-lg);
+}
+
+.modal-header,
+.modal-footer,
+.offcanvas-header {
+  border-color: var(--border);
+}
+
+.nav-pills-sphotik {
+  display: inline-flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.nav-pills-sphotik .nav-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.95rem;
+}
+
+.nav-pills-sphotik .nav-link:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.nav-pills-sphotik .nav-link.active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.sphotik-progress {
+  height: 6px;
+  background-color: var(--surface-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.sphotik-progress .progress-bar {
+  background-color: var(--brand);
+}
+
+/* --------------------------------------------------------------------------
+   Book Cover Frame (2:3 Ratio) & Minimal Typographic Bookbinding Editions
+   -------------------------------------------------------------------------- */
+.book-cover-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+}
+
+.book-cover-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.book-cover-art {
+  width: 100%;
+  height: 100%;
+  padding: 1rem 0.85rem 0.85rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  border-left: 5px solid rgba(0, 0, 0, 0.22);
+  color: #F7F6F2;
+  background-color: #214034;
+}
+
+/* Quiet archival inner border inside cover */
+.book-cover-art::after {
+  content: '';
+  position: absolute;
+  inset: 8px 8px 8px 10px;
+  border: 1px solid currentColor;
+  opacity: 0.22;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.book-cover-art-sm {
+  padding: 0.5rem 0.45rem 0.45rem 0.6rem;
+  border-left-width: 3px;
+}
+
+.book-cover-art-sm::after {
+  inset: 4px 4px 4px 5px;
+}
+
+.book-cover-category {
+  font-family: var(--font-sans-bn);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+  position: relative;
+  z-index: 1;
+}
+
+.book-cover-title {
+  font-family: var(--font-serif-bn);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.42;
+  color: inherit;
+  margin: 0.35rem 0 0;
+  position: relative;
+  z-index: 1;
+}
+
+.book-cover-divider {
+  width: 24px;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.42;
+  margin: 0.55rem 0;
+  position: relative;
+  z-index: 1;
+}
+
+.book-cover-author {
+  font-family: var(--font-sans-bn);
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.88;
+  line-height: 1.35;
+  position: relative;
+  z-index: 1;
+}
+
+.book-cover-imprint {
+  font-family: var(--font-masthead);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  position: relative;
+  z-index: 1;
+}
+
+/* Muted Classic Bangladeshi Bookbinding Palettes (Zero Gradients / Zero Neon) */
+.cover-forest {
+  background-color: #1D3D31;
+  color: #F4F1E8;
+}
+
+.cover-terracotta {
+  background-color: #7A3B2E;
+  color: #FAF4EB;
+}
+
+.cover-indigo {
+  background-color: #243447;
+  color: #F2F3F0;
+}
+
+.cover-ochre {
+  background-color: #8C6432;
+  color: #FBF7EF;
+}
+
+.cover-slate {
+  background-color: #3D4A49;
+  color: #F4F5F2;
+}
+
+.cover-plum {
+  background-color: #4E2D38;
+  color: #F9F2F0;
+}
+
+.cover-parchment {
+  background-color: #EAE4D3;
+  color: #22211D;
+  border-left-color: rgba(23, 23, 23, 0.24);
+}
+
+.cover-charcoal {
+  background-color: #272725;
+  color: #F3F2EC;
+}
+
+/* Book Card */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  transition: border-color 0.15s ease;
+}
+
+.book-card:hover {
+  border-color: var(--border-strong);
+}
+
+.book-card-title {
+  font-family: var(--font-serif-bn);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+
+.book-card-author {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 0.55rem;
+}
+
+/* --------------------------------------------------------------------------
+   5-Step Loan Journey Stepper (Ready for Step 9)
+   -------------------------------------------------------------------------- */
+.loan-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  position: relative;
+}
+
+.loan-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.loan-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--muted);
+}
+
+.loan-step.is-done .loan-step-dot,
+.loan-step.is-current .loan-step-dot {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.loan-step.is-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Minimal Editorial Footer
+   -------------------------------------------------------------------------- */
+.sphotik-footer {
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  margin-top: 4rem;
+}
+
+.sphotik-preview-bar {
+  background-color: var(--bg-paper);
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Step 4: Homepage Editorial Sections
+   -------------------------------------------------------------------------- */
+.sphotik-hero-showcase {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.hero-book-pick {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.82;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-book-pick:hover,
+.hero-book-pick.is-active {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.hero-book-caption {
+  background-color: rgba(15, 48, 36, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+}
+
+.sphotik-category-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.sphotik-category-strip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.sphotik-category-strip::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.sphotik-category-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0.42rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sphotik-category-pill:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.sphotik-category-pill.is-primary {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.sphotik-category-pill.is-primary:hover {
+  background-color: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #FFFFFF;
+}
+
+.sphotik-step-num {
+  font-family: var(--font-serif-bn);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--brand);
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+
+.sphotik-step-col {
+  padding: 1.75rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .sphotik-step-col + .sphotik-step-col,
+  .sphotik-split-col + .sphotik-split-col {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sphotik-step-col + .sphotik-step-col,
+  .sphotik-split-col + .sphotik-split-col {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.book-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.book-card-link:hover .book-card-title {
+  color: var(--brand);
+}
+
+/* --------------------------------------------------------------------------
+   Step 5: Catalog & Book Detail Editorial Refinements
+   -------------------------------------------------------------------------- */
+.sphotik-catalog-search {
+  position: relative;
+}
+
+.sphotik-catalog-search .form-control {
+  padding-left: 2.55rem;
+  padding-right: 2.5rem;
+  height: 46px;
+}
+
+.sphotik-catalog-search-icon {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.sphotik-catalog-clear-btn {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sphotik-catalog-clear-btn:hover {
+  background-color: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.sphotik-filter-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.sphotik-filter-group + .sphotik-filter-group {
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+
+.sphotik-breadcrumb {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sphotik-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--border-strong);
+  content: "/";
+}
+
+.sphotik-breadcrumb a {
+  color: var(--muted);
+}
+
+.sphotik-breadcrumb a:hover {
+  color: var(--brand);
+}
+
+.book-cover-lg .book-cover-art {
+  padding: 1.65rem 1.35rem 1.35rem 1.75rem;
+  border-left-width: 7px;
+}
+
+.book-cover-lg .book-cover-title {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+}
+
+.book-cover-lg .book-cover-author {
+  font-size: 0.95rem;
+}
+
+.book-cover-lg .book-cover-category {
+  font-size: 0.78rem;
+}
+
+.book-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.book-meta-table tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.book-meta-table tr:last-child {
+  border-bottom: 0;
+}
+
+.book-meta-table th {
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0.55rem 0.5rem 0.55rem 0;
+  width: 38%;
+}
+
+.book-meta-table td {
+  color: var(--ink);
+  font-weight: 500;
+  padding: 0.55rem 0;
+}
+
+.book-action-box {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.book-action-box-borrow {
+  border-color: var(--sage-border);
+}
+
+/* --------------------------------------------------------------------------
+   Step 6: Donor Leaderboard & Donated Books Modal
+   -------------------------------------------------------------------------- */
+.donor-rank-num {
+  font-family: var(--font-serif-bn);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-block;
+  min-width: 2rem;
+}
+
+.donor-rank-num.is-top {
+  color: var(--brand);
+}
+
+.donor-stat-cell {
+  padding: 1.15rem 1.35rem;
+}
+
+@media (min-width: 768px) {
+  .donor-stat-cell + .donor-stat-cell {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .donor-stat-cell + .donor-stat-cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.donor-mobile-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Step 7: Auth & Dual-Path Membership Styles
+   -------------------------------------------------------------------------- */
+.sphotik-auth-card {
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sphotik-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-auth-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.9rem 1rem;
+  font-family: var(--font-sans-bn);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sphotik-auth-tab:hover {
+  color: var(--ink);
+}
+
+.sphotik-auth-tab.is-active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.sphotik-term-cell {
+  padding: 0.95rem 1.1rem;
+}
+
+@media (min-width: 768px) {
+  .sphotik-term-cell + .sphotik-term-cell {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sphotik-term-cell + .sphotik-term-cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.amount-chip {
+  font-family: var(--font-sans-bn);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.amount-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.amount-chip.is-active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+.mfs-option-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mfs-option-card:hover {
+  border-color: var(--brand);
+}
+
+.mfs-option-card.is-selected {
+  border-color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.donate-book-row {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.donate-photo-preview {
+  width: 54px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* --------------------------------------------------------------------------
+   Step 8: Unified Cart Offcanvas & Single-Page Checkout
+   -------------------------------------------------------------------------- */
+.cart-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-item-row:last-child {
+  border-bottom: 0;
+}
+
+.cart-thumb {
+  width: 38px;
+  height: 57px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  overflow: hidden;
+}
+
+.qty-stepper button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.qty-stepper button:hover {
+  background-color: var(--sage-tint);
+  color: var(--brand);
+}
+
+.qty-stepper span {
+  min-width: 26px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.checkout-sticky-summary {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.checkout-choice-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.checkout-choice-card:hover {
+  border-color: var(--brand);
+}
+
+.checkout-choice-card.is-selected {
+  border-color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+/* --------------------------------------------------------------------------
+   Step 9: Profile Overview, 5-Step Loan Track & Account Sections
+   -------------------------------------------------------------------------- */
+.profile-metric-cell {
+  padding: 1.05rem 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .profile-metric-cell + .profile-metric-cell {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .profile-metric-cell + .profile-metric-cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.loan-stepper-track {
+  position: relative;
+}
+
+@media (min-width: 576px) {
+  .loan-stepper-track::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background-color: var(--border-strong);
+    z-index: 0;
+  }
+
+  .loan-step {
+    z-index: 1;
+  }
+}
+
+.held-book-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.held-book-row:last-child {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Step 10: Single Unified Rulebook (ScrollSpy TOC) & Book Request
+   -------------------------------------------------------------------------- */
+.rules-toc-sticky {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.rules-toc-nav .nav-link {
+  font-size: 0.9rem;
+  color: var(--muted);
+  padding: 0.48rem 0.8rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rules-toc-nav .nav-link:hover {
+  color: var(--ink);
+  background-color: var(--bg-paper);
+}
+
+.rules-toc-nav .nav-link.active {
+  color: var(--brand);
+  font-weight: 600;
+  border-left-color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.rules-chapter {
+  scroll-margin-top: 1.5rem;
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.rules-chapter:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.rules-chapter ul {
+  padding-left: 1.2rem;
+}
+
+.rules-chapter li {
+  margin-bottom: 0.45rem;
+}
+
+.request-shell {
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Member & Donor Circular Profile Image / Editorial Monogram Avatar
+   -------------------------------------------------------------------------- */
+.sphotik-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--sage-tint);
+  border: 1px solid var(--sage-border);
+  color: var(--brand);
+  font-family: var(--font-serif-bn);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.sphotik-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sphotik-avatar-xs {
+  width: 28px;
+  height: 28px;
+  font-size: 0.78rem;
+}
+
+.sphotik-avatar-sm {
+  width: 36px;
+  height: 36px;
+  font-size: 0.92rem;
+}
+
+.sphotik-avatar-md {
+  width: 44px;
+  height: 44px;
+  font-size: 1.05rem;
+}
+
+.sphotik-avatar-lg {
+  width: 72px;
+  height: 72px;
+  font-size: 1.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Refinements
+   -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+  .sphotik-masthead {
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .sphotik-logo-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .sphotik-subtitle {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .loan-stepper {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .loan-step {
+    flex-direction: row;
+    text-align: left;
+    gap: 0.65rem;
+  }
+
+  .loan-step-dot {
+    margin-bottom: 0;
+  }
+}

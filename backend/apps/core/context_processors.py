@@ -1,0 +1,26 @@
+"""Global template context processor for SPHOTIK header, footer, and rules."""
+
+from django.conf import settings
+
+
+DEFAULT_NAV_CATEGORIES = [
+    {'slug': 'uponyas', 'name_bn': 'উপন্যাস'},
+    {'slug': 'probondho-dorshon', 'name_bn': 'প্রবন্ধ ও দর্শন'},
+    {'slug': 'itihas-muktijuddho', 'name_bn': 'ইতিহাস ও মুক্তিযুদ্ধ'},
+    {'slug': 'kobita', 'name_bn': 'কবিতা'},
+    {'slug': 'onubad', 'name_bn': 'অনুবাদ সাহিত্য'},
+    {'slug': 'attojiboni', 'name_bn': 'আত্মজীবনী'},
+    {'slug': 'chotogolpo', 'name_bn': 'ছোটগল্প'},
+    {'slug': 'biggan-chinta', 'name_bn': 'বিজ্ঞান ও চিন্তা'},
+]
+
+
+def sphotik_globals(request):
+    """Provide brand links, nav categories, and cart count to base.html on every page."""
+    return {
+        'SPHOTIK_WHATSAPP_URL': f'https://wa.me/{settings.SPHOTIK_WHATSAPP_NUMBER}',
+        'SPHOTIK_CONTACT_EMAIL': settings.SPHOTIK_CONTACT_EMAIL,
+        'SPHOTIK_RULES': settings.SPHOTIK_RULES,
+        'nav_categories': DEFAULT_NAV_CATEGORIES,
+        'nav_cart_count': 0,
+    }

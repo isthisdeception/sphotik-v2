@@ -1,0 +1,59 @@
+<!-- Editorial Django Messages & Client Toast Container -->
+<div id="sphotikToastContainer" class="toast-container sphotik-toast-container" aria-live="polite" aria-atomic="true">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="toast sphotik-toast {% if 'success' in message.tags %}sphotik-toast-success{% elif 'warning' in message.tags %}sphotik-toast-warning{% elif 'error' in message.tags %}sphotik-toast-error{% endif %}" role="status" data-django-toast>
+        <div class="d-flex align-items-start justify-content-between gap-2 px-3 py-2">
+          <div class="d-flex align-items-start gap-2 py-1">
+            <i class="bi {% if 'success' in message.tags %}bi-check2-circle{% elif 'warning' in message.tags %}bi-exclamation-circle{% elif 'error' in message.tags %}bi-x-circle{% else %}bi-info-circle{% endif %} mt-1 flex-shrink-0" aria-hidden="true"></i>
+            <span>{{ message }}</span>
+          </div>
+          <button type="button" class="btn-close btn-sm mt-1 flex-shrink-0" data-bs-dismiss="toast" aria-label="বন্ধ করুন"></button>
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    function initDjangoToasts() {
+      if (!window.bootstrap || !window.bootstrap.Toast) return;
+      document.querySelectorAll('[data-django-toast]').forEach(function (el) {
+        new window.bootstrap.Toast(el, { delay: 3600 }).show();
+      });
+    }
+
+    window.showToast = function (messageBn, type) {
+      var container = document.getElementById('sphotikToastContainer');
+      if (!container) return;
+      var kind = type || 'info';
+      var cls = kind === 'success' ? 'sphotik-toast-success' : (kind === 'warning' ? 'sphotik-toast-warning' : (kind === 'error' ? 'sphotik-toast-error' : ''));
+      var icon = kind === 'success' ? 'bi-check2-circle' : (kind === 'warning' ? 'bi-exclamation-circle' : (kind === 'error' ? 'bi-x-circle' : 'bi-info-circle'));
+      var el = document.createElement('div');
+      el.className = 'toast sphotik-toast ' + cls;
+      el.setAttribute('role', 'status');
+      el.innerHTML =
+        '<div class="d-flex align-items-start justify-content-between gap-2 px-3 py-2">' +
+          '<div class="d-flex align-items-start gap-2 py-1">' +
+            '<i class="bi ' + icon + ' mt-1 flex-shrink-0" aria-hidden="true"></i>' +
+            '<span></span>' +
+          '</div>' +
+          '<button type="button" class="btn-close btn-sm mt-1 flex-shrink-0" data-bs-dismiss="toast" aria-label="বন্ধ করুন"></button>' +
+        '</div>';
+      el.querySelector('span').textContent = messageBn;
+      container.appendChild(el);
+      if (window.bootstrap && window.bootstrap.Toast) {
+        var inst = new window.bootstrap.Toast(el, { delay: 3400 });
+        el.addEventListener('hidden.bs.toast', function () { el.remove(); });
+        inst.show();
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initDjangoToasts);
+    } else {
+      initDjangoToasts();
+    }
+  })();
+</script>

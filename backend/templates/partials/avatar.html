@@ -1,0 +1,8 @@
+{% load sphotik_tags %}
+<span class="sphotik-avatar sphotik-avatar-{{ size|default:'md' }} {{ extra_class|default:'' }}" aria-hidden="true">
+  {% if avatar_url %}
+    <img src="{{ avatar_url }}" alt="{{ name|default:'পাঠক' }}" loading="lazy">
+  {% else %}
+    <span>{{ name|first_initial }}</span>
+  {% endif %}
+</span>

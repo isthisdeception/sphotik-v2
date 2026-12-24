@@ -1,0 +1,124 @@
+import io
+import shutil
+import tempfile
+
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from PIL import Image
+
+from apps.accounts.models import DeliveryAddress, User, normalize_bd_phone
+from apps.core.images import process_avatar_image
+
+
+def make_test_image(width=800, height=500, fmt='PNG', color=(21, 65, 49)):
+    buf = io.BytesIO()
+    img = Image.new('RGB', (width, height), color=color)
+    img.save(buf, format=fmt)
+    buf.seek(0)
+    ext = fmt.lower()
+    return SimpleUploadedFile(f'test.{ext}', buf.read(), content_type=f'image/{ext}')
+
+
+class AccountsStep2Tests(TestCase):
+    def setUp(self):
+        self.temp_media = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.temp_media, ignore_errors=True)
+
+    def test_bd_phone_normalization(self):
+        self.assertEqual(normalize_bd_phone('০১৭১২-৪৫৮৯২০'), '01712458920')
+        self.assertEqual(normalize_bd_phone('+880 1819-672310'), '01819672310')
+
+    def test_pillow_avatar_crops_to_square_400_webp(self):
+        uploaded = make_test_image(width=900, height=450, fmt='PNG')
+        processed = process_avatar_image(uploaded)
+        self.assertTrue(processed.name.endswith('.webp'))
+
+        out_img = Image.open(io.BytesIO(processed.read()))
+        self.assertEqual(out_img.size, (400, 400))
+        self.assertEqual(out_img.format, 'WEBP')
+
+    def test_pillow_rejects_oversized_or_corrupt_image(self):
+        bad_file = SimpleUploadedFile('fake.jpg', b'not-an-image', content_type='image/jpeg')
+        with self.assertRaises(ValidationError):
+            process_avatar_image(bad_file)
+
+        huge = SimpleUploadedFile('big.jpg', b'x' * (3 * 1024 * 1024), content_type='image/jpeg')
+        with self.assertRaises(ValidationError):
+            process_avatar_image(huge, max_mb=2)
+
+    def test_signup_with_bangla_phone_and_profile_image(self):
+        with override_settings(MEDIA_ROOT=self.temp_media):
+            img = make_test_image(width=600, height=600, fmt='JPEG')
+            resp = self.client.post(reverse('accounts:signup'), {
+                'full_name_bn': 'রাফিউল ইসলাম',
+                'identifier': '০১৭১২-৪৫৮৯২০',
+                'password': 'secret123',
+                'profile_image': img,
+                'next': '/',
+            })
+            self.assertRedirects(resp, '/')
+            user = User.objects.get(phone='01712458920')
+            self.assertEqual(user.full_name_bn, 'রাফিউল ইসলাম')
+            self.assertTrue(bool(user.profile_image))
+            self.assertTrue(user.profile_image.name.endswith('.webp'))
+
+    def test_login_by_email_and_bangla_phone(self):
+        User.objects.create_user(
+            email='reader@sphotik.com',
+            phone='01819672310',
+            password='password123',
+            full_name_bn='তাসনিম জাহান',
+        )
+        # Login by email
+        r1 = self.client.post(reverse('accounts:login'), {
+            'identifier': 'READER@sphotik.com',
+            'password': 'password123',
+            'next': '/',
+        })
+        self.assertRedirects(r1, '/')
+        self.client.post(reverse('accounts:logout'))
+
+        # Login by Bangla phone digits
+        r2 = self.client.post(reverse('accounts:login'), {
+            'identifier': '০১৮১৯-৬৭২৩১০',
+            'password': 'password123',
+            'next': '/',
+        })
+        self.assertRedirects(r2, '/')
+
+    def test_open_redirect_protection_on_next(self):
+        User.objects.create_user(email='safe@sphotik.com', password='password123')
+        resp = self.client.post(reverse('accounts:login'), {
+            'identifier': 'safe@sphotik.com',
+            'password': 'password123',
+            'next': 'https://evil.example.com/phish',
+        })
+        self.assertRedirects(resp, '/')
+
+    def test_delivery_address_max_three_and_default_switch(self):
+        user = User.objects.create_user(email='addr@sphotik.com', password='password123')
+        a1 = DeliveryAddress.objects.create(
+            user=user, label_bn='বাসা', district_bn='ঢাকা', area_bn='ধানমন্ডি',
+            address_line_bn='রোড ৯/এ', phone='01711111111',
+        )
+        self.assertTrue(a1.is_default)
+        DeliveryAddress.objects.create(
+            user=user, label_bn='অফিস', district_bn='ঢাকা', area_bn='তেজগাঁও',
+            address_line_bn='কারওয়ান বাজার', phone='01711111112', is_default=True,
+        )
+        a1.refresh_from_db()
+        self.assertFalse(a1.is_default)
+
+        DeliveryAddress.objects.create(
+            user=user, label_bn='তৃতীয়', district_bn='চট্টগ্রাম', area_bn='নাসিরাবাদ',
+            address_line_bn='রোড ৪', phone='01711111113',
+        )
+        with self.assertRaises(ValidationError):
+            DeliveryAddress.objects.create(
+                user=user, label_bn='চতুর্থ', district_bn='সিলেট', area_bn='জিন্দাবাজার',
+                address_line_bn='রোড ১', phone='01711111114',
+            )

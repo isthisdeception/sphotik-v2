@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}ধাপ ১ যাচাইকরণ — SPHOTIK ব্যাকএন্ড{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+
+  <section class="mb-4">
+    <div class="sphotik-notice d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div>
+        <strong class="d-block">ব্যাকএন্ড ধাপ ১ সম্পন্ন: Django প্রজেক্ট, বাংলা টেমপ্লেট ফিল্টার ও শেয়ার্ড লেআউট প্রস্তুত</strong>
+        <span class="small">স্ট্যাটিক সিএসএস, অফিসিয়াল লোগো, মিডিয়া কনফিগারেশন এবং প্রোফাইল/দাতা অ্যাভাটার কম্পোনেন্ট সঠিকভাবে লোড হয়েছে।</span>
+      </div>
+      <a href="/?toast=1" class="btn btn-sphotik btn-sm btn-pill flex-shrink-0">টোস্ট যাচাই করুন</a>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <!-- বাংলা সংখ্যা ও মুদ্রা ফিল্টার যাচাই -->
+    <div class="col-md-6">
+      <div class="sphotik-card p-4 h-100">
+        <p class="eyebrow-label mb-1">০১ · বাংলা টেমপ্লেট ফিল্টার</p>
+        <h1 class="h5 mb-3">to_bn ও format_bdt যাচাই</h1>
+        <table class="book-meta-table">
+          <tbody>
+            <tr><th>মোট বই সংখ্যা</th><td>{{ sample_books_count|to_bn }}টি বই</td></tr>
+            <tr><th>ধার নেওয়ার সীমা</th><td>{{ sample_amount|format_bdt }}</td></tr>
+            <tr><th>বৃহৎ অঙ্ক (দক্ষিণ এশীয় কমা)</th><td>{{ sample_large_amount|format_bdt }}</td></tr>
+            <tr><th>সেবা ফি ও মেয়াদ</th><td>{{ SPHOTIK_RULES.SERVICE_FEE_BDT|format_bdt }} · {{ SPHOTIK_RULES.LOAN_DAYS|to_bn }} দিন</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- সদস্য ও দাতা অ্যাভাটার কম্পোনেন্ট যাচাই -->
+    <div class="col-md-6">
+      <div class="sphotik-card p-4 h-100">
+        <p class="eyebrow-label mb-1">০২ · প্রোফাইল ও দাতা অ্যাভাটার কম্পোনেন্ট</p>
+        <h2 class="h5 mb-3">ছবি না থাকলে পরিচ্ছন্ন বাংলা আদ্যক্ষর ফলব্যাক</h2>
+        <div class="d-flex flex-column gap-3">
+          {% for person in sample_avatars %}
+            <div class="d-flex align-items-center gap-3">
+              {% include 'partials/avatar.html' with avatar_url=person.avatar_url name=person.name size='md' %}
+              <div>
+                <div class="fw-semibold small text-ink">{{ person.name }}</div>
+                <div class="small text-muted-ink">{{ person.role }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

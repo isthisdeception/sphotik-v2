@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}লগইন — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-5">
+  <div class="sphotik-auth-card">
+    <div class="text-center mb-4">
+      <p class="eyebrow-label mb-1">পাঠক অ্যাকাউন্ট</p>
+      <h1 class="h3 mb-1">স্ফটিকে স্বাগতম</h1>
+      <p class="small text-muted-ink mb-0">
+        {% if '/membership/' in next_url %}
+          সদস্যপদের আবেদন পূরণ করার আগে আপনার অ্যাকাউন্টে লগইন করুন।
+        {% else %}
+          বই ধার নিতে বা সদস্যপদের আবেদন করতে আপনার অ্যাকাউন্টে প্রবেশ করুন।
+        {% endif %}
+      </p>
+    </div>
+
+    {% if request.user.is_authenticated %}
+      <div class="sphotik-card p-4 text-center">
+        <div class="mb-3 d-flex justify-content-center">
+          {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='lg' %}
+        </div>
+        <h2 class="h5 mb-1">আপনি ইতিমধ্যেই লগইন অবস্থায় আছেন</h2>
+        <p class="small text-muted-ink mb-4">
+          {{ request.user }} · {{ request.user.get_membership_status_display }}
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="/profile/" class="btn btn-sphotik btn-sm">আমার প্রোফাইল</a>
+          <a href="/membership/" class="btn btn-sphotik-outline btn-sm">সদস্যপদ পেজ</a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">লগআউট</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="sphotik-card overflow-hidden">
+        <div class="sphotik-auth-tabs" role="tablist" aria-label="লগইন বা নতুন অ্যাকাউন্ট">
+          <button type="button" class="sphotik-auth-tab {% if active_tab != 'signup' %}is-active{% endif %}" data-auth-tab="login" role="tab" aria-selected="{% if active_tab != 'signup' %}true{% else %}false{% endif %}">
+            লগইন
+          </button>
+          <button type="button" class="sphotik-auth-tab {% if active_tab == 'signup' %}is-active{% endif %}" data-auth-tab="signup" role="tab" aria-selected="{% if active_tab == 'signup' %}true{% else %}false{% endif %}">
+            নতুন অ্যাকাউন্ট
+          </button>
+        </div>
+
+        <div class="p-4">
+          <a href="{% url 'accounts:google_auth' %}{% if next_url and next_url != '/' %}?next={{ next_url|urlencode }}{% endif %}" class="btn btn-ghost w-100 mb-3">
+            <i class="bi bi-google" aria-hidden="true"></i>
+            <span>Google দিয়ে চালিয়ে যান</span>
+          </a>
+
+          <div class="d-flex align-items-center gap-2 my-3">
+            <hr class="editorial-rule flex-grow-1">
+            <span class="small text-muted-ink">অথবা</span>
+            <hr class="editorial-rule flex-grow-1">
+          </div>
+
+          <!-- লগইন ফর্ম -->
+          <form id="loginForm" method="post" action="{% url 'accounts:login' %}" class="{% if active_tab == 'signup' %}d-none{% endif %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            {% if login_form.non_field_errors %}
+              <div class="sphotik-notice-amber small mb-3">
+                {% for err in login_form.non_field_errors %}{{ err }}{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="mb-3">
+              <label for="{{ login_form.identifier.id_for_label }}" class="form-label">{{ login_form.identifier.label }}</label>
+              {{ login_form.identifier }}
+              {% for err in login_form.identifier.errors %}
+                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ login_form.password.id_for_label }}" class="form-label">{{ login_form.password.label }}</label>
+              {{ login_form.password }}
+              {% for err in login_form.password.errors %}
+                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-sphotik w-100">লগইন করুন</button>
+          </form>
+
+          <!-- নতুন অ্যাকাউন্ট ফর্ম (ঐচ্ছিক প্রোফাইল ছবিসহ) -->
+          <form id="signupForm" method="post" action="{% url 'accounts:signup' %}" enctype="multipart/form-data" class="{% if active_tab != 'signup' %}d-none{% endif %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            {% if signup_form.non_field_errors %}
+              <div class="sphotik-notice-amber small mb-3">
+                {% for err in signup_form.non_field_errors %}{{ err }}{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="mb-3">
+              <label for="{{ signup_form.full_name_bn.id_for_label }}" class="form-label">{{ signup_form.full_name_bn.label }}</label>
+              {{ signup_form.full_name_bn }}
+              {% for err in signup_form.full_name_bn.errors %}
+                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ signup_form.identifier.id_for_label }}" class="form-label">{{ signup_form.identifier.label }}</label>
+              {{ signup_form.identifier }}
+              {% for err in signup_form.identifier.errors %}
+                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ signup_form.password.id_for_label }}" class="form-label">{{ signup_form.password.label }}</label>
+              {{ signup_form.password }}
+              {% for err in signup_form.password.errors %}
+                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-4">
+              <label for="{{ signup_form.profile_image.id_for_label }}" class="form-label">{{ signup_form.profile_image.label }}</label>
+              <div class="d-flex align-items-center gap-3">
+                <span id="signupAvatarPreview" class="sphotik-avatar sphotik-avatar-md">স</span>
+                <div class="flex-grow-1">
+                  {{ signup_form.profile_image }}
+                  <div class="form-text">JPG, PNG বা WebP · সর্বোচ্চ ২ মেগাবাইট</div>
+                </div>
+              </div>
+              {% for err in signup_form.profile_image.errors %}
+                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-sphotik w-100">অ্যাকাউন্ট তৈরি করুন</button>
+          </form>
+        </div>
+      </div>
+
+      <p class="small text-muted-ink text-center mt-3 mb-0">
+        এগিয়ে যাওয়ার মাধ্যমে আপনি স্ফটিক-এর <a href="/rules/" class="text-brand">নিয়মাবলি</a> মেনে নিচ্ছেন।
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var tabBtns = document.querySelectorAll('[data-auth-tab]');
+    var loginForm = document.getElementById('loginForm');
+    var signupForm = document.getElementById('signupForm');
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-auth-tab');
+        tabBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (loginForm) loginForm.classList.toggle('d-none', mode !== 'login');
+        if (signupForm) signupForm.classList.toggle('d-none', mode !== 'signup');
+      });
+    });
+
+    var avatarInput = document.getElementById('id_profile_image');
+    var previewEl = document.getElementById('signupAvatarPreview');
+    if (avatarInput && previewEl) {
+      avatarInput.addEventListener('change', function () {
+        var file = avatarInput.files && avatarInput.files[0];
+        if (!file) {
+          previewEl.innerHTML = 'স';
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          previewEl.innerHTML = '<img src="' + ev.target.result + '" alt="প্রোফাইল প্রিভিউ">';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  })();
+</script>
+{% endblock %}

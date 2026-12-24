@@ -1,0 +1,52 @@
+{% load static %}
+<footer class="sphotik-footer">
+  <div class="container sphotik-container py-5">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <a href="{% url 'home' %}" class="d-inline-block mb-3">
+          <img src="{% static 'assets/Sphotik dark.png' %}" alt="SPHOTIK" class="sphotik-lockup-img">
+        </a>
+        <p class="small text-muted-ink mb-2" style="max-width: 340px;">
+          সদস্যভিত্তিক বাংলা পাঠাগার। পুরোনো বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে ৩ বছরের জন্য সদস্য হোন—মাত্র ৳১ সেবা ফিতে ৩০ দিনের জন্য বই ধার নিন।
+        </p>
+        <div class="small text-muted-ink">সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ</div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <h3 class="h6 mb-3">দ্রুত লিংক</h3>
+        <ul class="list-unstyled mb-0">
+          <li><a href="/catalog/" class="sphotik-footer-link">লাইব্রেরি</a></li>
+          <li><a href="/membership/" class="sphotik-footer-link">সদস্য হোন</a></li>
+          <li><a href="/donate/" class="sphotik-footer-link">বই ডোনেট করুন</a></li>
+          <li><a href="/rules/" class="sphotik-footer-link">নিয়মাবলি</a></li>
+          <li><a href="/request/" class="sphotik-footer-link">বইয়ের অনুরোধ</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4">
+        <h3 class="h6 mb-3">যোগাযোগ</h3>
+        <ul class="list-unstyled small text-muted-ink mb-0 d-flex flex-column gap-2">
+          <li>
+            <i class="bi bi-envelope me-2 text-brand" aria-hidden="true"></i>
+            <a href="mailto:{{ SPHOTIK_CONTACT_EMAIL }}" class="text-muted-ink">{{ SPHOTIK_CONTACT_EMAIL }}</a>
+          </li>
+          <li>
+            <i class="bi bi-whatsapp me-2 text-brand" aria-hidden="true"></i>
+            <a href="{{ SPHOTIK_WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer" class="text-muted-ink">হোয়াটসঅ্যাপে বার্তা পাঠান</a>
+          </li>
+          <li>
+            <i class="bi bi-geo-alt me-2 text-brand" aria-hidden="true"></i>
+            <span>ঢাকা, বাংলাদেশ</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sphotik-preview-bar py-3">
+    <div class="container sphotik-container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+      <div class="small text-muted-ink">© ২০২৬ SPHOTIK · সর্বস্বত্ব সংরক্ষিত</div>
+      <div class="small text-muted-ink">সদস্যভিত্তিক পাঠাগার · ঢাকা, বাংলাদেশ</div>
+    </div>
+  </div>
+</footer>
