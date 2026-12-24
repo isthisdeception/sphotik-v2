@@ -1,0 +1,199 @@
+"""
+SPHOTIK (স্ফটিক) — Library Views & JSON APIs
+Homepage (/), Filterable Catalog (/catalog/), Book Detail (/books/<slug>/),
+Live Search API (/api/search/), and SavedBook Toggle API (/api/saved/toggle/<id>/).
+"""
+
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_POST
+
+from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
+from apps.library.models import Book, Category, SavedBook
+from apps.library.search import search_books
+
+HERO_SLUGS = ('jodyopi-amar-guru', 'chilekothar-sepai', 'ekattorer-dinguli')
+
+
+def _get_donor_totals():
+    """Return (donor_count, donated_books_count) once apps.donations is migrated; else (0, 0)."""
+    try:
+        from apps.donations.models import DonatedBook, Donor
+
+        return Donor.objects.filter(is_public=True).count(), DonatedBook.objects.count()
+    except Exception:
+        return 0, 0
+
+
+def home_view(request):
+    categories = list(Category.objects.all())
+    total_books = Book.objects.count()
+
+    # Hero 3-book showcase (preserve curated order, fall back to top 3 books)
+    hero_lookup = {
+        b.slug: b
+        for b in Book.objects.select_related('category').filter(slug__in=HERO_SLUGS)
+    }
+    hero_books = [hero_lookup[s] for s in HERO_SLUGS if s in hero_lookup]
+    if len(hero_books) < 3:
+        extra = list(
+            Book.objects.select_related('category')
+            .exclude(id__in=[b.id for b in hero_books])[: 3 - len(hero_books)]
+        )
+        hero_books.extend(extra)
+
+    featured_books = list(
+        Book.objects.select_related('category').filter(is_featured=True).order_by('id')[:8]
+    )
+    if len(featured_books) < 8:
+        more = list(
+            Book.objects.select_related('category')
+            .exclude(id__in=[b.id for b in featured_books])
+            .order_by('id')[: 8 - len(featured_books)]
+        )
+        featured_books.extend(more)
+
+    donor_count, donated_books_count = _get_donor_totals()
+
+    return render(request, 'library/home.html', {
+        'hero_books': hero_books,
+        'categories': categories,
+        'featured_books': featured_books,
+        'total_books': total_books,
+        'donor_count': donor_count,
+        'donated_books_count': donated_books_count,
+    })
+
+
+def catalog_view(request):
+    query = (request.GET.get('q') or '').strip()
+    selected_categories = [
+        slug.strip() for slug in request.GET.getlist('category') if slug.strip() and slug.strip() != 'all'
+    ]
+    available_only = request.GET.get('available') in ('1', 'true', 'on')
+    buyable_only = request.GET.get('buyable') in ('1', 'true', 'on')
+    sort = request.GET.get('sort') or 'newest'
+    if sort not in ('newest', 'price_asc', 'price_desc'):
+        sort = 'newest'
+
+    categories = list(Category.objects.all())
+    valid_slugs = {c.slug for c in categories}
+    selected_categories = [s for s in selected_categories if s in valid_slugs]
+
+    books = search_books(
+        query=query,
+        category_slugs=selected_categories,
+        available_only=available_only,
+        buyable_only=buyable_only,
+        sort=sort,
+    )
+
+    selected_category_objs = [c for c in categories if c.slug in selected_categories]
+    has_active_filters = bool(query or selected_categories or available_only or buyable_only)
+
+    return render(request, 'library/catalog.html', {
+        'books': books,
+        'categories': categories,
+        'query': query,
+        'selected_categories': selected_categories,
+        'selected_category_objs': selected_category_objs,
+        'available_only': available_only,
+        'buyable_only': buyable_only,
+        'sort': sort,
+        'has_active_filters': has_active_filters,
+    })
+
+
+def book_detail_view(request, slug):
+    book = get_object_or_404(Book.objects.select_related('category'), slug=slug)
+
+    is_saved = False
+    if request.user.is_authenticated:
+        is_saved = SavedBook.objects.filter(user=request.user, book=book).exists()
+
+    same_cat = list(
+        Book.objects.select_related('category')
+        .filter(category=book.category)
+        .exclude(id=book.id)
+        .order_by('id')[:4]
+    )
+    if len(same_cat) < 4:
+        others = list(
+            Book.objects.select_related('category')
+            .exclude(id__in=[book.id] + [b.id for b in same_cat])
+            .order_by('id')[: 4 - len(same_cat)]
+        )
+        related_books = same_cat + others
+    else:
+        related_books = same_cat
+
+    return render(request, 'library/book_detail.html', {
+        'book': book,
+        'is_saved': is_saved,
+        'related_books': related_books,
+    })
+
+
+@require_GET
+def api_search_view(request):
+    query = (request.GET.get('q') or '').strip()
+    try:
+        limit = min(12, max(1, int(request.GET.get('limit', 6))))
+    except (ValueError, TypeError):
+        limit = 6
+
+    if not query:
+        return JsonResponse({'query': '', 'results': []})
+
+    matches = search_books(query=query, limit=limit)
+    results = [
+        {
+            'id': b.id,
+            'slug': b.slug,
+            'title_bn': b.title_bn,
+            'author_bn': b.author_bn,
+            'category_bn': b.category.name_bn,
+            'mrp': b.mrp,
+            'mrp_bn': format_bdt(b.mrp),
+            'available_copies': b.available_copies,
+            'available_copies_bn': to_bn(b.available_copies),
+            'is_available': b.is_available,
+            'cover_palette': b.cover_palette,
+            'cover_url': b.get_cover_url(),
+            'url': reverse('library:book_detail', kwargs={'slug': b.slug}),
+        }
+        for b in matches
+    ]
+    return JsonResponse({'query': query, 'results': results})
+
+
+@require_POST
+def api_toggle_saved_view(request, book_id):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {
+                'ok': False,
+                'code': 'LOGIN_REQUIRED',
+                'message_bn': 'বই সংরক্ষণ করতে আগে লগইন করুন।',
+                'login_url': reverse('accounts:login'),
+            },
+            status=401,
+        )
+
+    book = get_object_or_404(Book, id=book_id)
+    existing = SavedBook.objects.filter(user=request.user, book=book)
+    if existing.exists():
+        existing.delete()
+        return JsonResponse({
+            'ok': True,
+            'saved': False,
+            'message_bn': 'বইটি সংরক্ষিত তালিকা থেকে সরানো হয়েছে।',
+        })
+
+    SavedBook.objects.create(user=request.user, book=book)
+    return JsonResponse({
+        'ok': True,
+        'saved': True,
+        'message_bn': 'বইটি সংরক্ষিত তালিকায় যুক্ত হয়েছে।',
+    })

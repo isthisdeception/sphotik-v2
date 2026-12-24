@@ -15,7 +15,7 @@
 
       <!-- Center: Mandatory Hero SPHOTIK Masthead -->
       <div class="col-lg-4 text-center">
-        <a href="{% url 'home' %}" class="sphotik-brand-link">
+        <a href="{% url 'library:home' %}" class="sphotik-brand-link">
           <span class="sphotik-brand-row">
             <img src="{% static 'assets/Sphotik dark@3x.png' %}" alt="SPHOTIK প্রতীক" class="sphotik-logo-mark">
             <span class="sphotik-wordmark">SPHOTIK</span>
@@ -59,7 +59,7 @@
       <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikMobileMenu" aria-controls="sphotikMobileMenu" aria-label="মেনু খুলুন">
         <i class="bi bi-list fs-5" aria-hidden="true"></i>
       </button>
-      <a href="{% url 'home' %}" class="sphotik-brand-link text-center">
+      <a href="{% url 'library:home' %}" class="sphotik-brand-link text-center">
         <span class="sphotik-brand-row">
           <img src="{% static 'assets/Sphotik dark@3x.png' %}" alt="SPHOTIK প্রতীক" class="sphotik-logo-mark">
           <span class="sphotik-wordmark">SPHOTIK</span>
@@ -117,7 +117,7 @@
 <!-- Mobile Navigation Offcanvas -->
 <div class="offcanvas offcanvas-start" tabindex="-1" id="sphotikMobileMenu" aria-labelledby="sphotikMobileMenuLabel">
   <div class="offcanvas-header">
-    <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-ink" id="sphotikMobileMenuLabel">
+    <a href="{% url 'library:home' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-ink" id="sphotikMobileMenuLabel">
       <img src="{% static 'assets/Sphotik dark@3x.png' %}" alt="SPHOTIK" class="sphotik-logo-mark" style="width: 28px; height: 28px;">
       <span class="sphotik-wordmark fs-5 ps-0">SPHOTIK</span>
     </a>
@@ -125,7 +125,7 @@
   </div>
   <div class="offcanvas-body d-flex flex-column">
     <ul class="nav flex-column gap-1 mb-3">
-      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">হোম</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'library:home' %}">হোম</a></li>
       <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/catalog/' in request.path %}active{% endif %}" href="/catalog/">সব বই দেখুন</a></li>
       <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
       <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেট করুন</a></li>

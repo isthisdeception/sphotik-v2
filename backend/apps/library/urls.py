@@ -1,0 +1,13 @@
+from django.urls import path
+
+from apps.library import views
+
+app_name = 'library'
+
+urlpatterns = [
+    path('', views.home_view, name='home'),
+    path('catalog/', views.catalog_view, name='catalog'),
+    path('books/<slug:slug>/', views.book_detail_view, name='book_detail'),
+    path('api/search/', views.api_search_view, name='api_search'),
+    path('api/saved/toggle/<int:book_id>/', views.api_toggle_saved_view, name='api_toggle_saved'),
+]

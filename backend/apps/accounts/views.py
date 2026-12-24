@@ -69,7 +69,7 @@ def logout_view(request):
     if request.user.is_authenticated:
         logout(request)
         messages.info(request, 'সফলভাবে লগআউট সম্পন্ন হয়েছে।')
-    return redirect('home')
+    return redirect('library:home')
 
 
 def google_auth_placeholder_view(request):

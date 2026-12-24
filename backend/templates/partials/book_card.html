@@ -1,0 +1,31 @@
+{% load sphotik_tags %}
+<div class="col">
+  <article class="book-card">
+    <a href="{% url 'library:book_detail' book.slug %}" class="book-card-link">
+      <div class="book-cover-frame mb-3">
+        {% include 'partials/book_cover.html' with book=book size='md' %}
+      </div>
+      <h3 class="book-card-title">{{ book.title_bn }}</h3>
+      <div class="book-card-author">{{ book.author_bn }}</div>
+      <div class="mt-auto pt-2 border-top">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <span class="fw-semibold small text-ink">{{ book.mrp|format_bdt }}</span>
+          {% if book.is_available %}
+            <span class="small text-brand">
+              <span class="status-dot status-dot-available me-1"></span>এখনই পাওয়া যাবে
+            </span>
+          {% else %}
+            <span class="small" style="color: var(--amber-text);">
+              <span class="status-dot status-dot-loaned me-1"></span>ধারে আছে
+            </span>
+          {% endif %}
+        </div>
+        {% if book.can_buy_new %}
+          <div class="mt-2">
+            <span class="sphotik-badge badge-neutral" style="font-size: 0.72rem;">নতুন কপি কেনা যাবে</span>
+          </div>
+        {% endif %}
+      </div>
+    </a>
+  </article>
+</div>

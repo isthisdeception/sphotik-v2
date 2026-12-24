@@ -1,0 +1,22 @@
+{% if book.get_cover_url %}
+  <img src="{{ book.get_cover_url }}" alt="{{ book.title_bn }}" loading="lazy">
+{% elif size == 'sm' %}
+  <div class="book-cover-art book-cover-art-sm {{ book.cover_palette|default:'cover-forest' }}">
+    <div>
+      <div class="book-cover-title" style="font-size: 0.85rem; margin-top: 0;">{{ book.title_bn }}</div>
+      <div class="book-cover-divider" style="margin: 0.35rem 0;"></div>
+      <div class="book-cover-author" style="font-size: 0.72rem;">{{ book.author_bn }}</div>
+    </div>
+    <div class="book-cover-imprint" style="font-size: 0.55rem;">SPHOTIK</div>
+  </div>
+{% else %}
+  <div class="book-cover-art {{ book.cover_palette|default:'cover-forest' }}">
+    <div>
+      {% if book.category %}<div class="book-cover-category">{{ book.category.name_bn }}</div>{% endif %}
+      <div class="book-cover-title">{{ book.title_bn }}</div>
+      <div class="book-cover-divider"></div>
+      <div class="book-cover-author">{{ book.author_bn }}</div>
+    </div>
+    <div class="book-cover-imprint">SPHOTIK</div>
+  </div>
+{% endif %}

@@ -22,11 +22,10 @@ class SphotikCoreStep1Tests(TestCase):
         self.assertEqual(first_initial('  তাসনিম জাহান'), 'ত')
         self.assertEqual(first_initial(''), 'স')
 
-    def test_step1_health_page_renders(self):
-        response = self.client.get(reverse('home'))
+    def test_home_page_renders(self):
+        response = self.client.get(reverse('library:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'SPHOTIK')
         self.assertContains(response, 'সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ')
-        self.assertContains(response, '৳১,৫০০')
-        self.assertContains(response, '৳১,২৫,০০০')
+        self.assertContains(response, 'বই ধার নিন। পড়ুন। ফেরত দিন।')
         self.assertNotContains(response, 'বাং / EN')

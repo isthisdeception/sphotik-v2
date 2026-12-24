@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}SPHOTIK — সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+
+  <!-- ১. মিনিমাল এডিটোরিয়াল হিরো -->
+  <section class="mb-4 mb-md-5" aria-label="পরিচিতি">
+    <div class="sphotik-hero-panel p-4 p-md-5">
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-7">
+          <p class="small mb-3" style="color: rgba(255,255,255,0.72); letter-spacing: 0.04em;">
+            সদস্যভিত্তিক বাংলা পাঠাগার · ৩ বছর মেয়াদ · সারাদেশে কুরিয়ার
+          </p>
+          <h1 class="display-5 text-white mb-3">বই ধার নিন। পড়ুন। ফেরত দিন।</h1>
+          <p class="mb-4" style="color: rgba(255,255,255,0.86); max-width: 540px;">
+            আপনার পুরোনো বই প্রদান করে অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে ৩ বছরের জন্য সদস্য হোন—মাত্র ৳১ সেবা ফিতে ৩০ দিনের জন্য বই ধার নিন।
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/membership/" class="btn btn-paper btn-pill px-4">সদস্য হোন</a>
+            <a href="{% url 'library:catalog' %}" class="btn btn-paper-outline btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          {% if hero_books %}
+            <div id="heroBooksGrid" class="sphotik-hero-showcase mb-3">
+              {% for hbook in hero_books %}
+                <button
+                  type="button"
+                  class="hero-book-pick {% if forloop.first %}is-active{% endif %}"
+                  data-hero-pick
+                  data-title="{{ hbook.title_bn }}"
+                  data-author="{{ hbook.author_bn }}"
+                  data-category="{{ hbook.category.name_bn }}"
+                  data-mrp="{{ hbook.mrp|format_bdt }}"
+                  data-url="{% url 'library:book_detail' hbook.slug %}"
+                  aria-label="{{ hbook.title_bn }}"
+                >
+                  <div class="book-cover-frame border-0 rounded-0">
+                    {% include 'partials/book_cover.html' with book=hbook size='sm' %}
+                  </div>
+                </button>
+              {% endfor %}
+            </div>
+
+            {% with first_book=hero_books.0 %}
+              <div id="heroBookCaption" class="hero-book-caption">
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                  <div class="min-w-0">
+                    <div id="heroCapMeta" class="small" style="color: rgba(255,255,255,0.68);">
+                      {{ first_book.category.name_bn }} · {{ first_book.mrp|format_bdt }}
+                    </div>
+                    <div id="heroCapTitle" class="font-serif-bn fw-semibold text-white text-truncate">
+                      {{ first_book.title_bn }}
+                    </div>
+                    <div id="heroCapAuthor" class="small text-truncate" style="color: rgba(255,255,255,0.82);">
+                      {{ first_book.author_bn }}
+                    </div>
+                  </div>
+                  <a id="heroCapLink" href="{% url 'library:book_detail' first_book.slug %}" class="btn btn-paper-outline btn-sm btn-pill flex-shrink-0">
+                    বইটি দেখুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            {% endwith %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ২. বিষয়ভিত্তিক দ্রুত নেভিগেশন স্ট্রিপ -->
+  <section class="mb-5" aria-label="বইয়ের বিষয়সমূহ">
+    <div class="sphotik-category-strip">
+      <a href="{% url 'library:catalog' %}" class="sphotik-category-pill is-primary">সব বই</a>
+      {% for cat in categories %}
+        <a href="{% url 'library:catalog' %}?category={{ cat.slug }}" class="sphotik-category-pill">{{ cat.name_bn }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ৩. নির্বাচিত সংগ্রহ (৮টি বই) -->
+  <section class="mb-5" aria-labelledby="featuredHeading">
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4 pb-2 border-bottom">
+      <div>
+        <p class="eyebrow-label mb-1">পাঠাগারের সংগ্রহ</p>
+        <h2 id="featuredHeading" class="h3 mb-0">নির্বাচিত সংগ্রহ</h2>
+      </div>
+      <a href="{% url 'library:catalog' %}" class="small fw-medium text-brand d-inline-flex align-items-center gap-1">
+        <span>সব {{ total_books|to_bn }}টি বই দেখুন</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+      {% for book in featured_books %}
+        {% include 'partials/book_card.html' with book=book %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ৪. কীভাবে কাজ করে (৩ ধাপের এডিটোরিয়াল স্ট্রিপ) -->
+  <section class="mb-5" aria-labelledby="howItWorksHeading">
+    <div class="mb-3">
+      <p class="eyebrow-label mb-1">সহজ প্রক্রিয়া</p>
+      <h2 id="howItWorksHeading" class="h3 mb-0">কীভাবে কাজ করে</h2>
+    </div>
+
+    <div class="sphotik-card overflow-hidden">
+      <div class="row g-0">
+        <div class="col-md-4 sphotik-step-col">
+          <div class="sphotik-step-num">০১</div>
+          <h3 class="h5 mb-2">সদস্য হোন</h3>
+          <p class="small text-muted-ink mb-0">
+            পুরোনো বই প্রদান বা ৳৩০০–৳৩,০০০ লাইব্রেরি উন্নয়ন তহবিল (৩ বছর মেয়াদ)। যত টাকার অবদান রাখবেন, ঠিক তত মূল্যের বই একসাথে ধার নিতে পারবেন।
+          </p>
+        </div>
+        <div class="col-md-4 sphotik-step-col">
+          <div class="sphotik-step-num">০২</div>
+          <h3 class="h5 mb-2">বই ধার নিন (বা নতুন কিনুন)</h3>
+          <p class="small text-muted-ink mb-0">
+            মাত্র ৳১ সেবা ফি + কুরিয়ার চার্জে ৩০ দিনের জন্য। চাইলে সাথে ডিসকাউন্টে নতুন কপি নিন—অতিরিক্ত ডেলিভারি চার্জ ৳০।
+          </p>
+        </div>
+        <div class="col-md-4 sphotik-step-col">
+          <div class="sphotik-step-num">০৩</div>
+          <h3 class="h5 mb-2">পড়ুন ও ফেরত দিন</h3>
+          <p class="small text-muted-ink mb-0">
+            পড়া শেষে প্রোফাইল থেকে এক ক্লিকে ফেরত পিকআপ অনুরোধ করুন, অথবা লাইব্রেরিকে জানিয়ে সময় বাড়ান।
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৫. নীরব দ্বৈত অ্যাকশন স্ট্রিপ -->
+  <section aria-label="দাতা তালিকা ও নিয়মাবলি">
+    <div class="sphotik-card overflow-hidden">
+      <div class="row g-0">
+        <div class="col-md-6 sphotik-split-col p-4 p-md-5 d-flex flex-column justify-content-between">
+          <div>
+            <p class="eyebrow-label mb-1">পাঠকের অবদান</p>
+            <h2 class="h4 mb-2">দাতা তালিকা দেখুন</h2>
+            <p class="small text-muted-ink mb-4">
+              {% if donor_count > 0 %}
+                এখন পর্যন্ত {{ donor_count|to_bn }} জন দাতা মোট {{ donated_books_count|to_bn }}টি বই স্ফটিক পাঠাগারে যুক্ত করেছেন।
+              {% else %}
+                দেশের নানা প্রান্তের পাঠকদের দেওয়া বইয়ে সমৃদ্ধ হচ্ছে স্ফটিক পাঠাগার।
+              {% endif %}
+            </p>
+          </div>
+          <div>
+            <a href="/donate/" class="btn btn-sphotik-outline btn-sm btn-pill">
+              দাতা তালিকা দেখুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6 sphotik-split-col p-4 p-md-5 d-flex flex-column justify-content-between">
+          <div>
+            <p class="eyebrow-label mb-1">স্বচ্ছ নীতিমালা</p>
+            <h2 class="h4 mb-2">সম্পূর্ণ নিয়মাবলি পড়ুন</h2>
+            <p class="small text-muted-ink mb-4">
+              সদস্যপদের মেয়াদ, ধারের সীমা, কুরিয়ার চার্জ, সময় বাড়ানো এবং বইয়ের যত্ন—সব নিয়ম এক পাতায় স্পষ্টভাবে লেখা আছে।
+            </p>
+          </div>
+          <div>
+            <a href="/rules/" class="btn btn-ghost btn-sm btn-pill">
+              নিয়মাবলি পড়ুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var picks = document.querySelectorAll('[data-hero-pick]');
+    var metaEl = document.getElementById('heroCapMeta');
+    var titleEl = document.getElementById('heroCapTitle');
+    var authorEl = document.getElementById('heroCapAuthor');
+    var linkEl = document.getElementById('heroCapLink');
+    if (!picks.length || !titleEl) return;
+
+    picks.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        picks.forEach(function (p) { p.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        if (metaEl) metaEl.textContent = btn.dataset.category + ' · ' + btn.dataset.mrp;
+        titleEl.textContent = btn.dataset.title;
+        if (authorEl) authorEl.textContent = btn.dataset.author;
+        if (linkEl) linkEl.href = btn.dataset.url;
+      });
+    });
+  })();
+</script>
+{% endblock %}

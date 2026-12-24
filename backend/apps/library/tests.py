@@ -1,7 +1,9 @@
 from django.core.management import call_command
 from django.test import TestCase
+from django.urls import reverse
 
-from apps.library.models import Book, Category
+from apps.accounts.models import User
+from apps.library.models import Book, Category, SavedBook
 from apps.library.search import search_books
 
 
@@ -62,3 +64,55 @@ class LibraryStep3Tests(TestCase):
 
         desc = search_books('', sort='price_desc')
         self.assertGreaterEqual(desc[0].mrp, desc[-1].mrp)
+
+    def test_homepage_catalog_and_book_detail_views(self):
+        # Homepage
+        r_home = self.client.get(reverse('library:home'))
+        self.assertEqual(r_home.status_code, 200)
+        self.assertContains(r_home, 'নির্বাচিত সংগ্রহ')
+        self.assertContains(r_home, 'যদ্যপি আমার গুরু')
+
+        # Catalog with Banglish query
+        r_cat = self.client.get(reverse('library:catalog'), {'q': 'jodyopi'})
+        self.assertEqual(r_cat.status_code, 200)
+        self.assertContains(r_cat, 'যদ্যপি আমার গুরু')
+        self.assertContains(r_cat, 'মোট ১টি বই পাওয়া গেছে')
+
+        # Catalog empty state
+        r_empty = self.client.get(reverse('library:catalog'), {'q': 'no-such-book-xyz'})
+        self.assertEqual(r_empty.status_code, 200)
+        self.assertContains(r_empty, 'আপনার খোঁজা বইটি তালিকায় পাওয়া যায়নি')
+
+        # Book Detail
+        r_detail = self.client.get(reverse('library:book_detail', kwargs={'slug': 'jodyopi-amar-guru'}))
+        self.assertEqual(r_detail.status_code, 200)
+        self.assertContains(r_detail, 'আহমদ ছফা')
+        self.assertContains(r_detail, 'অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳০)')
+
+    def test_live_search_api_and_saved_toggle_api(self):
+        # /api/search/
+        r_api = self.client.get(reverse('library:api_search'), {'q': '1984'})
+        self.assertEqual(r_api.status_code, 200)
+        data = r_api.json()
+        self.assertGreater(len(data['results']), 0)
+        self.assertEqual(data['results'][0]['slug'], 'nineteen-eighty-four-bn')
+        self.assertEqual(data['results'][0]['mrp_bn'], '৳৪৪০')
+
+        # /api/saved/toggle/ requires auth
+        book = Book.objects.get(slug='jodyopi-amar-guru')
+        toggle_url = reverse('library:api_toggle_saved', kwargs={'book_id': book.id})
+        r_guest = self.client.post(toggle_url)
+        self.assertEqual(r_guest.status_code, 401)
+
+        # Authenticated toggle on & off
+        user = User.objects.get(email='rafiul@sphotik.com')
+        self.client.force_login(user)
+        r_save = self.client.post(toggle_url)
+        self.assertEqual(r_save.status_code, 200)
+        self.assertTrue(r_save.json()['saved'])
+        self.assertTrue(SavedBook.objects.filter(user=user, book=book).exists())
+
+        r_unsave = self.client.post(toggle_url)
+        self.assertEqual(r_unsave.status_code, 200)
+        self.assertFalse(r_unsave.json()['saved'])
+        self.assertFalse(SavedBook.objects.filter(user=user, book=book).exists())

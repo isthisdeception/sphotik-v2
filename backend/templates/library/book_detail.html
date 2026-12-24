@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}{{ book.title_bn }} — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+
+  <!-- ব্রেডক্রাম্ব -->
+  <nav aria-label="অবস্থান নির্দেশক" class="mb-4">
+    <ol class="breadcrumb sphotik-breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'library:home' %}">হোম</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'library:catalog' %}">লাইব্রেরি</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'library:catalog' %}?category={{ book.category.slug }}">{{ book.category.name_bn }}</a></li>
+      <li class="breadcrumb-item active text-ink" aria-current="page">{{ book.title_bn }}</li>
+    </ol>
+  </nav>
+
+  <!-- মূল ২-কলাম এডিটোরিয়াল বিবরণ -->
+  <section class="mb-5">
+    <div class="row g-4 g-lg-5 align-items-start">
+      <!-- বাম দিক: বড় প্রচ্ছদ ও সংরক্ষণ বাটন -->
+      <div class="col-md-5 col-lg-4">
+        <div class="book-cover-frame book-cover-lg mb-3">
+          {% include 'partials/book_cover.html' with book=book size='md' %}
+        </div>
+        <button
+          type="button"
+          id="saveBookBtn"
+          class="btn btn-ghost w-100"
+          data-toggle-url="{% url 'library:api_toggle_saved' book.id %}"
+          data-saved="{% if is_saved %}1{% else %}0{% endif %}"
+        >
+          {% if is_saved %}
+            <i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i>
+            <span>সংরক্ষিত আছে</span>
+          {% else %}
+            <i class="bi bi-bookmark" aria-hidden="true"></i>
+            <span>সংরক্ষণ করুন</span>
+          {% endif %}
+        </button>
+      </div>
+
+      <!-- ডান দিক: বিবরণ, মেটাডাটা, ধার ও ক্রয় অ্যাকশন বক্স -->
+      <div class="col-md-7 col-lg-8">
+        <div class="mb-2">
+          <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}" class="sphotik-badge badge-neutral text-decoration-none">
+            {{ book.category.name_bn }}
+          </a>
+        </div>
+        <h1 class="h2 mb-1">{{ book.title_bn }}</h1>
+        <p class="text-muted-ink mb-4">{{ book.author_bn }}</p>
+
+        <!-- মেটাডাটা টেবিল -->
+        <div class="sphotik-card px-3 py-2 mb-4">
+          <table class="book-meta-table">
+            <tbody>
+              <tr><th>প্রকাশনী</th><td>{{ book.publisher_bn|default:'—' }}</td></tr>
+              <tr><th>পৃষ্ঠা সংখ্যা</th><td>{{ book.pages|to_bn }} পৃষ্ঠা</td></tr>
+              <tr><th>প্রকাশকাল</th><td>{{ book.year|to_bn }}</td></tr>
+              <tr><th>ভাষা</th><td>{{ book.language_bn }}</td></tr>
+              <tr><th>প্রকৃত মূল্য</th><td>{{ book.mrp|format_bdt }}</td></tr>
+              <tr>
+                <th>প্রাপ্যতা</th>
+                <td>
+                  {% if book.is_available %}
+                    <span class="text-brand">
+                      <span class="status-dot status-dot-available me-1"></span>
+                      এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
+                    </span>
+                  {% else %}
+                    <span style="color: var(--amber-text);">
+                      <span class="status-dot status-dot-loaned me-1"></span>
+                      এই মুহূর্তে ধারে আছে
+                    </span>
+                  {% endif %}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- একীভূত ধার ও নতুন কপি ক্রয় বক্স -->
+        <div class="row g-3 mb-4">
+          <!-- বক্স ১: বইটি ধার নিন -->
+          <div class="{% if book.can_buy_new %}col-md-6{% else %}col-12{% endif %}">
+            <div class="book-action-box book-action-box-borrow">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h2 class="h6 mb-0">বইটি ধার নিন</h2>
+                <span class="sphotik-badge badge-sage">৳১ সেবা ফি</span>
+              </div>
+              <ul class="list-unstyled small text-muted-ink mb-3 d-flex flex-column gap-1">
+                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>লাইব্রেরি সেবা ফি: <strong class="text-ink">৳১</strong></li>
+                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">৩০ দিন</strong> (নবায়নযোগ্য)</li>
+                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>আপনার ধারের সীমা থেকে <strong class="text-ink">{{ book.mrp|format_bdt }}</strong> গণনা হবে</li>
+              </ul>
+              <div class="mt-auto">
+                {% if not book.is_available %}
+                  <button type="button" class="btn btn-ghost w-100" disabled>এই মুহূর্তে ধারে আছে</button>
+                {% elif request.user.is_authenticated and request.user.is_active_member %}
+                  <button type="button" class="btn btn-sphotik w-100" data-borrow-book-id="{{ book.id }}">
+                    <i class="bi bi-bag-plus" aria-hidden="true"></i> ধারের তালিকায় যোগ করুন
+                  </button>
+                {% else %}
+                  <a href="/membership/" class="btn btn-sphotik w-100">ধার নিতে সদস্য হোন</a>
+                {% endif %}
+
+                {% if not request.user.is_authenticated %}
+                  <div class="small text-muted-ink mt-2 pt-2 border-top">
+                    বই ধার নিতে স্ফটিক-এর সদস্য হতে হবে। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+                  </div>
+                {% elif not request.user.is_active_member %}
+                  <div class="small mt-2 pt-2 border-top" style="color: var(--amber-text);">
+                    {% if request.user.membership_status == 'pending' %}
+                      আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। <a href="/profile/" class="fw-medium text-brand">অবস্থা দেখুন</a>
+                    {% else %}
+                      বই ধার নিতে আগে সদস্যপদের আবেদন সম্পন্ন করুন। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- বক্স ২: নতুন কপি কিনুন -->
+          {% if book.can_buy_new %}
+            <div class="col-md-6">
+              <div class="book-action-box">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h2 class="h6 mb-0">নতুন কপি কিনুন</h2>
+                  <span class="sphotik-badge badge-sage">{{ book.sale_discount_percent|to_bn }}% ছাড়</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                  <span class="h4 mb-0 text-brand">{{ book.sale_price|format_bdt }}</span>
+                  <span class="small text-muted-ink text-decoration-line-through">{{ book.mrp|format_bdt }}</span>
+                </div>
+                <p class="small text-muted-ink mb-3">
+                  <i class="bi bi-truck text-brand me-1" aria-hidden="true"></i>
+                  <strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳০)</strong>
+                </p>
+                <div class="mt-auto">
+                  {% if request.user.is_authenticated and request.user.is_active_member %}
+                    <button type="button" class="btn btn-sphotik-outline w-100" data-buy-book-id="{{ book.id }}">
+                      <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কার্টে যোগ করুন
+                    </button>
+                  {% else %}
+                    <button type="button" class="btn btn-ghost w-100" disabled>কেবল সক্রিয় সদস্যদের জন্য</button>
+                    <div class="small text-muted-ink mt-2 pt-2 border-top">
+                      ডিসকাউন্টে নতুন বই কেনার সুবিধা কেবল সক্রিয় সদস্যরা ধারের বইয়ের সাথে নিতে পারবেন।
+                      <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- বইটি সম্পর্কে -->
+        <div class="pt-3 border-top">
+          <h2 class="h5 mb-2">বইটি সম্পর্কে</h2>
+          <p class="text-muted-ink mb-0">{{ book.summary_bn|default:'এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।' }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- একই বিষয়ের আরও বই -->
+  {% if related_books %}
+    <section class="pt-4 border-top" aria-labelledby="relatedHeading">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4">
+        <div>
+          <p class="eyebrow-label mb-1">পাঠকের পছন্দ</p>
+          <h2 id="relatedHeading" class="h4 mb-0">একই বিষয়ের আরও বই</h2>
+        </div>
+        <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}" class="small fw-medium text-brand">
+          এই বিষয়ের সব বই <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </a>
+      </div>
+      <div class="row row-cols-2 row-cols-md-4 g-3">
+        {% for rbook in related_books %}
+          {% include 'partials/book_card.html' with book=rbook %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    function getCookie(name) {
+      var match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+      return match ? decodeURIComponent(match[2]) : '';
+    }
+
+    var saveBtn = document.getElementById('saveBookBtn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        var url = saveBtn.getAttribute('data-toggle-url');
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+          .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+          .then(function (res) {
+            if (res.status === 401) {
+              if (window.showToast) window.showToast(res.data.message_bn, 'warning');
+              return;
+            }
+            if (res.data && res.data.ok) {
+              var saved = Boolean(res.data.saved);
+              saveBtn.dataset.saved = saved ? '1' : '0';
+              saveBtn.innerHTML = saved
+                ? '<i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i><span>সংরক্ষিত আছে</span>'
+                : '<i class="bi bi-bookmark" aria-hidden="true"></i><span>সংরক্ষণ করুন</span>';
+              if (window.showToast) window.showToast(res.data.message_bn, saved ? 'success' : 'info');
+            }
+          })
+          .catch(function () {
+            if (window.showToast) window.showToast('দুঃখিত, এই মুহূর্তে সংরক্ষণ করা যায়নি।', 'error');
+          });
+      });
+    }
+  })();
+</script>
+{% endblock %}

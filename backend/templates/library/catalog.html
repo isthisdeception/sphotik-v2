@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}লাইব্রেরি — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+
+  <!-- পেজ শিরোনাম ও প্রধান অনুসন্ধান ঘর -->
+  <section class="mb-4 pb-4 border-bottom">
+    <form method="get" action="{% url 'library:catalog' %}" id="catalogTopSearchForm">
+      {% for slug in selected_categories %}
+        <input type="hidden" name="category" value="{{ slug }}">
+      {% endfor %}
+      {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
+      {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
+      {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-5">
+          <p class="eyebrow-label mb-1">স্ফটিক পাঠাগার</p>
+          <h1 class="h2 mb-1">লাইব্রেরি সংগ্রহ</h1>
+          <p class="small text-muted-ink mb-0">বাংলা, ইংরেজি অথবা বাংলিশ—যেভাবে ইচ্ছা বই ও লেখক খুঁজুন।</p>
+        </div>
+        <div class="col-lg-7">
+          <div class="sphotik-catalog-search">
+            <i class="bi bi-search sphotik-catalog-search-icon" aria-hidden="true"></i>
+            <input
+              type="search"
+              name="q"
+              id="catalogSearchInput"
+              value="{{ query }}"
+              class="form-control"
+              placeholder="বই বা লেখকের নাম লিখুন — বাংলা বা ইংরেজিতে..."
+              aria-label="বই বা লেখকের নাম লিখুন"
+              autocomplete="off"
+            >
+            {% if query %}
+              <a href="{% url 'library:catalog' %}" class="sphotik-catalog-clear-btn" aria-label="অনুসন্ধান মুছুন">
+                <i class="bi bi-x-lg small" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <div class="row g-4 align-items-start">
+    <!-- বাম সাইডবার ফিল্টার (ডেস্কটপ) -->
+    <aside class="col-lg-3 d-none d-lg-block" aria-label="বই ফিল্টার">
+      <form method="get" action="{% url 'library:catalog' %}" class="sphotik-filter-panel" data-auto-filter-form>
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+
+        <div class="sphotik-filter-group">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">বিষয়</h2>
+            <a href="{% url 'library:catalog' %}" class="small text-muted-ink text-decoration-none">রিসেট</a>
+          </div>
+          {% for cat in categories %}
+            <div class="form-check mb-2">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                name="category"
+                value="{{ cat.slug }}"
+                id="desk-cat-{{ cat.slug }}"
+                {% if cat.slug in selected_categories %}checked{% endif %}
+              >
+              <label class="form-check-label small" for="desk-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="sphotik-filter-group">
+          <h2 class="h6 mb-2">প্রাপ্যতা</h2>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="available" value="1" id="desk-avail" {% if available_only %}checked{% endif %}>
+            <label class="form-check-label small" for="desk-avail">এখনই ধার নেওয়া যাবে</label>
+          </div>
+        </div>
+
+        <div class="sphotik-filter-group">
+          <h2 class="h6 mb-2">ক্রয় সুবিধা</h2>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="buyable" value="1" id="desk-buyable" {% if buyable_only %}checked{% endif %}>
+            <label class="form-check-label small" for="desk-buyable">নতুন কপি কেনা যাবে</label>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <!-- ডান দিক: ফলাফল বার ও বইয়ের গ্রিড -->
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm d-lg-none"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#catalogFilterOffcanvas"
+            aria-controls="catalogFilterOffcanvas"
+          >
+            <i class="bi bi-sliders" aria-hidden="true"></i>
+            <span>ফিল্টার</span>
+          </button>
+          <div class="small fw-medium text-muted-ink">মোট {{ books|length|to_bn }}টি বই পাওয়া গেছে</div>
+        </div>
+
+        <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% for slug in selected_categories %}<input type="hidden" name="category" value="{{ slug }}">{% endfor %}
+          {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
+          {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
+
+          <label for="catalogSortSelect" class="small text-muted-ink mb-0 text-nowrap">সাজান:</label>
+          <select id="catalogSortSelect" name="sort" class="form-select form-select-sm" style="width: auto; min-width: 175px;">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>নতুন যোগ হয়েছে</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>মূল্য: কম থেকে বেশি</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>মূল্য: বেশি থেকে কম</option>
+          </select>
+        </form>
+      </div>
+
+      {% if has_active_filters %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          {% if query %}<span class="sphotik-badge badge-sage">অনুসন্ধান: “{{ query }}”</span>{% endif %}
+          {% for cat in selected_category_objs %}
+            <span class="sphotik-badge badge-neutral">{{ cat.name_bn }}</span>
+          {% endfor %}
+          {% if available_only %}<span class="sphotik-badge badge-sage">এখনই ধার নেওয়া যাবে</span>{% endif %}
+          {% if buyable_only %}<span class="sphotik-badge badge-neutral">নতুন কপি কেনা যাবে</span>{% endif %}
+          <a href="{% url 'library:catalog' %}" class="small text-brand fw-medium ms-1">সব মুছুন</a>
+        </div>
+      {% endif %}
+
+      {% if books %}
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+          {% for book in books %}
+            {% include 'partials/book_card.html' with book=book %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sphotik-card p-5 text-center">
+          <i class="bi bi-book fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
+          <h2 class="h5 mb-2">আপনার খোঁজা বইটি তালিকায় পাওয়া যায়নি</h2>
+          <p class="small text-muted-ink mb-4">
+            অন্য কোনো বানানে খুঁজে দেখুন, ফিল্টার মুছে দিন অথবা বইটি সংগ্রহে যুক্ত করার জন্য অনুরোধ জানান।
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'library:catalog' %}" class="btn btn-ghost btn-sm">সব ফিল্টার মুছুন</a>
+            <a href="/request/{% if query %}?title={{ query|urlencode }}{% endif %}" class="btn btn-sphotik btn-sm">
+              <i class="bi bi-plus-circle" aria-hidden="true"></i> নতুন বইয়ের অনুরোধ করুন
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- মোবাইল ফিল্টার অফক্যানভাস -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="catalogFilterOffcanvas" aria-labelledby="catalogFilterOffcanvasLabel">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5 mb-0" id="catalogFilterOffcanvasLabel">বই ফিল্টার করুন</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="বন্ধ করুন"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form method="get" action="{% url 'library:catalog' %}">
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+
+      <div class="sphotik-filter-group">
+        <h3 class="h6 mb-2">বিষয়</h3>
+        {% for cat in categories %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="category" value="{{ cat.slug }}" id="mob-cat-{{ cat.slug }}" {% if cat.slug in selected_categories %}checked{% endif %}>
+            <label class="form-check-label small" for="mob-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="sphotik-filter-group">
+        <h3 class="h6 mb-2">প্রাপ্যতা</h3>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="available" value="1" id="mob-avail" {% if available_only %}checked{% endif %}>
+          <label class="form-check-label small" for="mob-avail">এখনই ধার নেওয়া যাবে</label>
+        </div>
+      </div>
+
+      <div class="sphotik-filter-group">
+        <h3 class="h6 mb-2">ক্রয় সুবিধা</h3>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="buyable" value="1" id="mob-buyable" {% if buyable_only %}checked{% endif %}>
+          <label class="form-check-label small" for="mob-buyable">নতুন কপি কেনা যাবে</label>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-sphotik btn-sm flex-grow-1">ফিল্টার প্রয়োগ করুন</button>
+        <a href="{% url 'library:catalog' %}" class="btn btn-ghost btn-sm">রিসেট</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll('[data-auto-filter-form]').forEach(function (form) {
+      form.querySelectorAll('input[type="checkbox"], select').forEach(function (el) {
+        el.addEventListener('change', function () { form.submit(); });
+      });
+    });
+  })();
+</script>
+{% endblock %}
