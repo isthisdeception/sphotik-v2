@@ -9,6 +9,11 @@ register = template.Library()
 
 _EN_TO_BN = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
 
+_BN_MONTHS = (
+    '', 'জানুয়ারী', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
+)
+
 
 def _south_asian_group(n: int) -> str:
     """Format non-negative integer using Bangladeshi/South Asian comma grouping (e.g. 1,25,000)."""
@@ -59,3 +64,24 @@ def first_initial(name) -> str:
         if not ch.isspace():
             return ch.upper()
     return 'স'
+
+
+@register.filter(name='format_date_bn')
+def format_date_bn(value) -> str:
+    """Format a Python date/datetime as '১৪ মার্চ ২০২৪'."""
+    if not value:
+        return '—'
+    day = f'{value.day:02d}'.translate(_EN_TO_BN)
+    month = _BN_MONTHS[value.month] if 1 <= value.month <= 12 else ''
+    year = str(value.year).translate(_EN_TO_BN)
+    return f'{day} {month} {year}'
+
+
+@register.filter(name='pad_bn')
+def pad_bn(value, width=2) -> str:
+    """Zero-pad an integer and convert digits to Bangla (e.g. 1 -> '০১')."""
+    try:
+        num = int(value)
+        return str(num).zfill(int(width)).translate(_EN_TO_BN)
+    except (ValueError, TypeError):
+        return to_bn(value)
