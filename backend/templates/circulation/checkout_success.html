@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}অর্ডার নিশ্চিত হয়েছে — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-5">
+  <div class="sphotik-card p-4 p-md-5 mx-auto" style="max-width: 680px;">
+    <div class="mb-4 pb-3 border-bottom">
+      <span class="sphotik-badge badge-sage mb-2"><i class="bi bi-check2-circle" aria-hidden="true"></i> অর্ডার নিশ্চিত হয়েছে</span>
+      <h1 class="h3 mb-1">ধন্যবাদ! আপনার অর্ডার গৃহীত হয়েছে</h1>
+      <div class="small text-muted-ink">
+        অর্ডার নম্বর: <strong class="text-ink">{{ order.order_code|to_bn }}</strong>
+        · তারিখ: {{ order.ordered_at|format_date_bn }}
+      </div>
+    </div>
+
+    <table class="book-meta-table mb-4">
+      <tbody>
+        <tr><th>ডেলিভারি ঠিকানা</th><td>{{ order.delivery_address_summary|to_bn }}</td></tr>
+        <tr><th>পেমেন্ট মাধ্যম</th><td>{{ order.payment_summary_bn }}</td></tr>
+        {% if order.borrowed_books.exists %}
+          <tr>
+            <th>ধারের বই ({{ order.borrowed_books.count|to_bn }}টি)</th>
+            <td>
+              {% for b in order.borrowed_books.all %}
+                <div>{{ b.title_bn_snapshot }} — <span class="text-muted-ink">{{ b.author_bn_snapshot }}</span></div>
+              {% endfor %}
+            </td>
+          </tr>
+          <tr><th>লাইব্রেরি সেবা ফি</th><td>{{ order.service_fee_bdt|format_bdt }}</td></tr>
+          <tr><th>কুরিয়ার চার্জ (যাওয়া-আসা)</th><td>{{ order.courier_fee_bdt|format_bdt }}</td></tr>
+        {% endif %}
+        {% if order.purchased_items.exists %}
+          <tr>
+            <th>কেনার নতুন বই</th>
+            <td>
+              {% for p in order.purchased_items.all %}
+                <div>{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }} — <strong>{{ p.subtotal_bdt|format_bdt }}</strong></div>
+              {% endfor %}
+              <div class="small text-brand">অতিরিক্ত ডেলিভারি চার্জ ৳০</div>
+            </td>
+          </tr>
+        {% endif %}
+        <tr>
+          <th>সর্বমোট প্রদেয়</th>
+          <td class="text-brand fw-semibold fs-5">{{ order.total_payable_bdt|format_bdt }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sphotik-notice small mb-4">
+      আপনার বইগুলো কুরিয়ারে পাঠানোর প্রস্তুতি শুরু হয়েছে। প্রোফাইল থেকে যেকোনো সময় অর্ডারের অগ্রগতি ও ফেরত পিকআপ অনুরোধ করতে পারবেন।
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/profile/" class="btn btn-sphotik btn-pill px-4">আমার প্রোফাইলে দেখুন</a>
+      <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-pill">লাইব্রেরিতে ফিরে যান</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+"""
+SPHOTIK (স্ফটিক) — Atomic Checkout & Inventory Locking Service
+Uses transaction.atomic() + select_for_update() on Book rows to prevent
+concurrent double-borrowing of the last available copy.
+"""
+
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from apps.accounts.models import DeliveryAddress, normalize_bd_phone
+from apps.circulation.models import LoanOrder, LoanOrderBook, PurchasedBookItem
+from apps.circulation.validators import get_active_loan_summary, get_or_create_cart
+from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS, PAYMENT_METHODS
+from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
+from apps.library.models import Book
+
+MFS_LABELS = {m['id']: m['name_bn'] for m in PAYMENT_METHODS}
+
+
+@transaction.atomic
+def place_order(user, payload: dict) -> LoanOrder:
+    """
+    Atomically validate cart, lock Book rows, decrement available_copies,
+    create LoanOrder + LoanOrderBook + PurchasedBookItem, and clear the cart.
+    Raises ValidationError with a Bangla message on any rule violation.
+    """
+    if not user or not user.is_authenticated or not user.is_active_member:
+        raise ValidationError('অর্ডার সম্পন্ন করতে সক্রিয় সদস্য হতে হবে।')
+
+    cart = get_or_create_cart(user)
+    borrow_entries = list(cart.borrow_items.select_related('book').all())
+    buy_entries = list(cart.buy_items.select_related('book').all())
+
+    if not borrow_entries and not buy_entries:
+        raise ValidationError('আপনার চেকআউট তালিকা খালি। আগে লাইব্রেরি থেকে বই বাছাই করুন।')
+
+    active_info = get_active_loan_summary(user)
+
+    # Enforce zero-delivery buy-new rule: must have borrow item in cart OR existing active loan
+    if not borrow_entries and not active_info['has_active_loan']:
+        raise ValidationError(
+            'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন।'
+        )
+
+    # 1. Resolve & validate delivery address
+    use_new_address = bool(payload.get('use_new_address'))
+    if not use_new_address and payload.get('saved_address_id'):
+        addr = DeliveryAddress.objects.filter(pk=payload['saved_address_id'], user=user).first()
+        if not addr:
+            raise ValidationError('অনুগ্রহ করে একটি সঠিক ডেলিভারি ঠিকানা নির্বাচন করুন।')
+        delivery_division = addr.division_bn
+        delivery_district = addr.district_bn
+        delivery_area = addr.area_bn
+        delivery_line = addr.address_line_bn
+        delivery_phone = addr.phone
+    else:
+        delivery_division = (payload.get('division_bn') or 'ঢাকা').strip()
+        delivery_district = (payload.get('district_bn') or 'ঢাকা').strip()
+        delivery_area = (payload.get('area_bn') or '').strip()
+        delivery_line = (payload.get('address_line_bn') or '').strip()
+        delivery_phone = normalize_bd_phone(payload.get('phone') or '') or (payload.get('phone') or '').strip()
+
+        if delivery_division not in BANGLADESH_DIVISIONS:
+            delivery_division = 'ঢাকা'
+        if delivery_district not in BANGLADESH_DISTRICTS:
+            delivery_district = 'ঢাকা'
+        if not delivery_area or not delivery_line or not delivery_phone:
+            raise ValidationError('অনুগ্রহ করে থানা/এলাকা, বিস্তারিত ঠিকানা এবং ফোন নম্বর পূরণ করুন।')
+
+        if payload.get('save_new_address') and DeliveryAddress.objects.filter(user=user).count() < DeliveryAddress.MAX_ADDRESSES_PER_USER:
+            DeliveryAddress.objects.create(
+                user=user,
+                label_bn=f'{delivery_area} ({delivery_district})',
+                division_bn=delivery_division,
+                district_bn=delivery_district,
+                area_bn=delivery_area,
+                address_line_bn=delivery_line,
+                phone=delivery_phone,
+            )
+
+    # 2. Validate courier zone & payment
+    courier_zone = payload.get('courier_zone') or LoanOrder.CourierZone.DHAKA_INSIDE
+    if courier_zone not in (LoanOrder.CourierZone.DHAKA_INSIDE, LoanOrder.CourierZone.DHAKA_OUTSIDE):
+        courier_zone = LoanOrder.CourierZone.DHAKA_INSIDE
+
+    payment_method = payload.get('payment_method') or LoanOrder.PaymentMethod.COD
+    if payment_method not in (LoanOrder.PaymentMethod.COD, LoanOrder.PaymentMethod.MFS):
+        payment_method = LoanOrder.PaymentMethod.COD
+
+    mfs_provider = ''
+    mfs_sender = ''
+    mfs_trx = ''
+    if payment_method == LoanOrder.PaymentMethod.MFS:
+        provider_id = (payload.get('mfs_provider') or 'bkash').strip()
+        mfs_provider = MFS_LABELS.get(provider_id, 'বিকাশ')
+        mfs_sender = (payload.get('mfs_sender_phone') or '').strip()
+        mfs_trx = (payload.get('mfs_trx_id') or '').strip().upper()
+        if not mfs_sender or not mfs_trx:
+            raise ValidationError('অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য প্রেরকের নম্বর ও Transaction ID লিখুন।')
+
+    # 3. Lock all borrowed Book rows (ordered by pk to avoid deadlocks) & re-validate stock/caps
+    borrow_book_ids = sorted({entry.book_id for entry in borrow_entries})
+    locked_books = {
+        b.id: b
+        for b in Book.objects.select_for_update().filter(id__in=borrow_book_ids).order_by('id')
+    }
+
+    total_borrow_mrp = 0
+    for entry in borrow_entries:
+        locked_book = locked_books.get(entry.book_id)
+        if not locked_book or locked_book.available_copies <= 0:
+            title = locked_book.title_bn if locked_book else 'বইটি'
+            raise ValidationError(f'দুঃখিত, “{title}” এই মুহূর্তে শেষ হয়ে গেছে। কার্ট থেকে সরিয়ে আবার চেষ্টা করুন।')
+        if locked_book.id in active_info['held_book_ids']:
+            raise ValidationError(f'“{locked_book.title_bn}” ইতিমধ্যেই আপনার কাছে ধারে রয়েছে।')
+        total_borrow_mrp += locked_book.mrp
+
+    combined_count = active_info['held_count'] + len(borrow_entries)
+    if combined_count > user.max_borrow_books:
+        raise ValidationError(f'একসাথে সর্বোচ্চ {to_bn(user.max_borrow_books)}টি বই ধার নেওয়া যাবে।')
+
+    combined_mrp = active_info['held_mrp'] + total_borrow_mrp
+    if combined_mrp > user.effective_borrow_limit:
+        raise ValidationError(
+            f'মোট ধারের মূল্য ({format_bdt(combined_mrp)}) আপনার সীমা '
+            f'({format_bdt(user.effective_borrow_limit)}) অতিক্রম করেছে।'
+        )
+
+    for entry in buy_entries:
+        if not entry.book.can_buy_new:
+            raise ValidationError(f'“{entry.book.title_bn}” বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।')
+
+    # 4. Compute exact fees (locked business rules)
+    rules = settings.SPHOTIK_RULES
+    has_borrow = len(borrow_entries) > 0
+    service_fee = rules['SERVICE_FEE_BDT'] if has_borrow else 0
+    courier_fee = (
+        rules['COURIER_DHAKA_OUTSIDE_BDT']
+        if courier_zone == LoanOrder.CourierZone.DHAKA_OUTSIDE
+        else rules['COURIER_DHAKA_INSIDE_BDT']
+    ) if has_borrow else 0
+    buy_subtotal = sum(entry.book.sale_price * entry.quantity for entry in buy_entries)
+    total_payable = service_fee + courier_fee + buy_subtotal
+
+    # 5. Create LoanOrder, snapshots & decrement stock atomically
+    loan_days = rules.get('LOAN_DAYS', 30)
+    order = LoanOrder.objects.create(
+        user=user,
+        delivery_name_bn=user.full_name_bn or str(user),
+        delivery_phone=delivery_phone,
+        delivery_division_bn=delivery_division,
+        delivery_district_bn=delivery_district,
+        delivery_area_bn=delivery_area,
+        delivery_address_line_bn=delivery_line,
+        courier_zone=courier_zone,
+        payment_method=payment_method,
+        mfs_provider=mfs_provider,
+        mfs_sender_phone=mfs_sender,
+        mfs_trx_id=mfs_trx,
+        service_fee_bdt=service_fee,
+        courier_fee_bdt=courier_fee,
+        buy_subtotal_bdt=buy_subtotal,
+        total_payable_bdt=total_payable,
+        status=LoanOrder.Status.RECEIVED if has_borrow else LoanOrder.Status.COMPLETED,
+        due_date=(timezone.localdate() + timedelta(days=loan_days)) if has_borrow else None,
+    )
+
+    for entry in borrow_entries:
+        locked_book = locked_books[entry.book_id]
+        locked_book.available_copies -= 1
+        locked_book.save(update_fields=['available_copies'])
+        LoanOrderBook.objects.create(
+            order=order,
+            book=locked_book,
+            title_bn_snapshot=locked_book.title_bn,
+            author_bn_snapshot=locked_book.author_bn,
+            mrp_snapshot=locked_book.mrp,
+        )
+
+    for entry in buy_entries:
+        b = entry.book
+        PurchasedBookItem.objects.create(
+            order=order,
+            user=user,
+            book=b,
+            title_bn_snapshot=b.title_bn,
+            author_bn_snapshot=b.author_bn,
+            unit_sale_price_bdt=b.sale_price,
+            quantity=entry.quantity,
+            subtotal_bdt=b.sale_price * entry.quantity,
+            delivery_fee_bdt=0,
+        )
+
+    # Clear cart
+    cart.borrow_items.all().delete()
+    cart.buy_items.all().delete()
+
+    return order

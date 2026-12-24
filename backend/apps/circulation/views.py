@@ -5,18 +5,25 @@ SPHOTIK (স্ফটিক) — CSRF-Protected Unified Cart JSON API (/api/cart
 import json
 
 from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.circulation.models import CartBorrowItem, CartBuyItem
+from apps.accounts.models import DeliveryAddress
+from apps.circulation.models import CartBorrowItem, CartBuyItem, LoanOrder
+from apps.circulation.services import place_order
 from apps.circulation.validators import (
+    get_active_loan_summary,
     get_borrow_metrics,
     get_or_create_cart,
     validate_add_borrow,
     validate_add_buy,
 )
+from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS, PAYMENT_METHODS
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
 from apps.library.models import Book
 
@@ -249,3 +256,95 @@ def api_cart_buy_remove(request):
         'message_bn': 'নতুন কপি কার্ট থেকে সরানো হয়েছে।',
         'cart': serialize_cart(request.user),
     })
+
+
+def checkout_view(request):
+    """Single-page checkout: address selection/inline form, courier zone, COD/MFS, sticky summary."""
+    rules = settings.SPHOTIK_RULES
+
+    if not request.user.is_authenticated:
+        return render(request, 'circulation/checkout.html', {'gate': 'guest'})
+
+    if not request.user.is_active_member:
+        gate = 'pending' if request.user.membership_status == 'pending' else 'inactive'
+        return render(request, 'circulation/checkout.html', {'gate': gate})
+
+    cart = get_or_create_cart(request.user)
+    borrow_items = list(cart.borrow_items.select_related('book').all())
+    buy_items = list(cart.buy_items.select_related('book').all())
+
+    if not borrow_items and not buy_items:
+        return render(request, 'circulation/checkout.html', {'gate': 'empty'})
+
+    active_info = get_active_loan_summary(request.user)
+    if not borrow_items and not active_info['has_active_loan']:
+        return render(request, 'circulation/checkout.html', {'gate': 'needs_borrow'})
+
+    addresses = list(DeliveryAddress.objects.filter(user=request.user))
+    default_addr = next((a for a in addresses if a.is_default), addresses[0] if addresses else None)
+    default_zone = (
+        LoanOrder.CourierZone.DHAKA_INSIDE
+        if (not default_addr or default_addr.district_bn == 'ঢাকা')
+        else LoanOrder.CourierZone.DHAKA_OUTSIDE
+    )
+
+    checkout_error = ''
+    if request.method == 'POST':
+        payload = {
+            'use_new_address': request.POST.get('use_new_address') == '1' or not addresses,
+            'saved_address_id': request.POST.get('saved_address_id'),
+            'division_bn': request.POST.get('division_bn'),
+            'district_bn': request.POST.get('district_bn'),
+            'area_bn': request.POST.get('area_bn'),
+            'address_line_bn': request.POST.get('address_line_bn'),
+            'phone': request.POST.get('phone'),
+            'save_new_address': request.POST.get('save_new_address') in ('on', '1', 'true'),
+            'courier_zone': request.POST.get('courier_zone'),
+            'payment_method': request.POST.get('payment_method'),
+            'mfs_provider': request.POST.get('mfs_provider'),
+            'mfs_sender_phone': request.POST.get('mfs_sender_phone'),
+            'mfs_trx_id': request.POST.get('mfs_trx_id'),
+        }
+        try:
+            order = place_order(request.user, payload)
+            messages.success(request, 'আপনার অর্ডারটি নিশ্চিত হয়েছে!')
+            return redirect('circulation:checkout_success', order_code=order.order_code)
+        except ValidationError as exc:
+            checkout_error = exc.messages[0]
+
+    has_borrow = len(borrow_items) > 0
+    service_fee = rules['SERVICE_FEE_BDT'] if has_borrow else 0
+    courier_fee = (
+        rules['COURIER_DHAKA_OUTSIDE_BDT']
+        if default_zone == LoanOrder.CourierZone.DHAKA_OUTSIDE
+        else rules['COURIER_DHAKA_INSIDE_BDT']
+    ) if has_borrow else 0
+    buy_subtotal = sum(i.subtotal for i in buy_items)
+
+    return render(request, 'circulation/checkout.html', {
+        'gate': None,
+        'borrow_items': borrow_items,
+        'buy_items': buy_items,
+        'has_borrow': has_borrow,
+        'addresses': addresses,
+        'default_addr': default_addr,
+        'default_zone': default_zone,
+        'divisions': BANGLADESH_DIVISIONS,
+        'districts': BANGLADESH_DISTRICTS,
+        'payment_methods': PAYMENT_METHODS,
+        'service_fee': service_fee,
+        'courier_fee': courier_fee,
+        'buy_subtotal': buy_subtotal,
+        'initial_total': service_fee + courier_fee + buy_subtotal,
+        'checkout_error': checkout_error,
+    })
+
+
+@login_required
+def checkout_success_view(request, order_code):
+    order = get_object_or_404(
+        LoanOrder.objects.prefetch_related('borrowed_books', 'purchased_items'),
+        order_code=order_code,
+        user=request.user,
+    )
+    return render(request, 'circulation/checkout_success.html', {'order': order})

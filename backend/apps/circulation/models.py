@@ -1,13 +1,21 @@
 """
-SPHOTIK (স্ফটিক) — Circulation Cart Models (Step 7)
-Persistent database-backed unified Borrow + Buy-New cart per authenticated reader.
+SPHOTIK (স্ফটিক) — Circulation Cart & LoanOrder Models (Steps 7–8)
+Persistent DB Cart + LoanOrder, LoanOrderBook, and PurchasedBookItem snapshots.
 """
+
+import random
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 from apps.library.models import Book
+
+
+def generate_order_code() -> str:
+    year = timezone.localdate().year
+    return f'SPH-{year}-{random.randint(1000, 9999)}'
 
 
 class Cart(models.Model):
@@ -90,3 +98,189 @@ class CartBuyItem(models.Model):
     @property
     def subtotal(self) -> int:
         return self.book.sale_price * self.quantity
+
+
+class LoanOrder(models.Model):
+    class CourierZone(models.TextChoices):
+        DHAKA_INSIDE = 'dhaka_inside', 'ঢাকার ভেতরে (৳১৫০)'
+        DHAKA_OUTSIDE = 'dhaka_outside', 'ঢাকার বাইরে (৳২৩০)'
+
+    class PaymentMethod(models.TextChoices):
+        COD = 'cod', 'ক্যাশ অন ডেলিভারি'
+        MFS = 'mfs', 'অগ্রিম মোবাইল ব্যাংকিং'
+
+    class Status(models.TextChoices):
+        RECEIVED = 'received', 'অর্ডার গৃহীত হয়েছে'
+        DISPATCHED = 'dispatched', 'পথে আছে'
+        DELIVERED = 'delivered', 'আপনার হাতে আছে'
+        RETURN_REQUESTED = 'return_requested', 'ফেরত পিকআপ অনুরোধ গৃহীত (কুরিয়ার নির্ধারণ অপেক্ষমাণ)'
+        COMPLETED = 'completed', 'সম্পন্ন'
+
+    STEP_INDEX_MAP = {
+        Status.RECEIVED: 1,
+        Status.DISPATCHED: 2,
+        Status.DELIVERED: 3,
+        Status.RETURN_REQUESTED: 4,
+        Status.COMPLETED: 5,
+    }
+
+    order_code = models.CharField('Order code', max_length=32, unique=True, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='loan_orders',
+        verbose_name='Member',
+    )
+
+    # Delivery address snapshot
+    delivery_name_bn = models.CharField('Recipient name', max_length=150)
+    delivery_phone = models.CharField('Delivery phone', max_length=25)
+    delivery_division_bn = models.CharField('Division', max_length=50, blank=True, default='ঢাকা')
+    delivery_district_bn = models.CharField('District', max_length=60, default='ঢাকা')
+    delivery_area_bn = models.CharField('Area / Thana', max_length=100)
+    delivery_address_line_bn = models.CharField('Address line', max_length=255)
+
+    courier_zone = models.CharField(
+        'Courier zone',
+        max_length=20,
+        choices=CourierZone.choices,
+        default=CourierZone.DHAKA_INSIDE,
+    )
+    payment_method = models.CharField(
+        'Payment method',
+        max_length=20,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.COD,
+    )
+    mfs_provider = models.CharField('MFS provider', max_length=30, blank=True)
+    mfs_sender_phone = models.CharField('MFS sender phone', max_length=25, blank=True)
+    mfs_trx_id = models.CharField('MFS transaction ID', max_length=80, blank=True)
+
+    service_fee_bdt = models.PositiveIntegerField('Library service fee (BDT)', default=1)
+    courier_fee_bdt = models.PositiveIntegerField('Courier fee up/down (BDT)', default=150)
+    buy_subtotal_bdt = models.PositiveIntegerField('New books subtotal (BDT)', default=0)
+    total_payable_bdt = models.PositiveIntegerField('Total payable (BDT)', default=0)
+
+    status = models.CharField(
+        'Status',
+        max_length=24,
+        choices=Status.choices,
+        default=Status.RECEIVED,
+    )
+    courier_tracking_info = models.CharField(
+        'Courier tracking info',
+        max_length=180,
+        blank=True,
+        default='কুরিয়ার বুকিং প্রক্রিয়াধীন',
+    )
+
+    ordered_at = models.DateTimeField('Ordered at', auto_now_add=True)
+    delivered_at = models.DateTimeField('Delivered at', null=True, blank=True)
+    due_date = models.DateField('Due date', null=True, blank=True)
+    completed_at = models.DateTimeField('Completed at', null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Loan order'
+        verbose_name_plural = 'Loan orders'
+        ordering = ['-ordered_at']
+
+    def __str__(self):
+        return f'{self.order_code} — {self.user} ({self.get_status_display()})'
+
+    def save(self, *args, **kwargs):
+        if not self.order_code:
+            code = generate_order_code()
+            while LoanOrder.objects.filter(order_code=code).exists():
+                code = generate_order_code()
+            self.order_code = code
+        super().save(*args, **kwargs)
+
+    @property
+    def step_index(self) -> int:
+        return self.STEP_INDEX_MAP.get(self.status, 1)
+
+    @property
+    def days_remaining(self):
+        if not self.due_date:
+            return None
+        return (self.due_date - timezone.localdate()).days
+
+    @property
+    def delivery_address_summary(self) -> str:
+        return (
+            f'{self.delivery_address_line_bn}, {self.delivery_area_bn}, '
+            f'{self.delivery_district_bn} ({self.delivery_phone})'
+        )
+
+    @property
+    def payment_summary_bn(self) -> str:
+        if self.payment_method == self.PaymentMethod.MFS:
+            provider = self.mfs_provider or 'মোবাইল ব্যাংকিং'
+            return f'অগ্রিম {provider} (TrxID: {self.mfs_trx_id})'
+        return 'ক্যাশ অন ডেলিভারি'
+
+
+class LoanOrderBook(models.Model):
+    order = models.ForeignKey(
+        LoanOrder,
+        on_delete=models.CASCADE,
+        related_name='borrowed_books',
+        verbose_name='Loan order',
+    )
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='loan_entries',
+        verbose_name='Catalog book',
+    )
+    title_bn_snapshot = models.CharField('Title snapshot', max_length=220)
+    author_bn_snapshot = models.CharField('Author snapshot', max_length=180)
+    mrp_snapshot = models.PositiveIntegerField('MRP snapshot (BDT)')
+
+    class Meta:
+        verbose_name = 'Loan order book'
+        verbose_name_plural = 'Loan order books'
+        ordering = ['id']
+
+    def __str__(self):
+        return f'{self.order.order_code} — {self.title_bn_snapshot}'
+
+
+class PurchasedBookItem(models.Model):
+    order = models.ForeignKey(
+        LoanOrder,
+        on_delete=models.CASCADE,
+        related_name='purchased_items',
+        verbose_name='Order',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='purchased_books',
+        verbose_name='Buyer',
+    )
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='purchase_entries',
+        verbose_name='Catalog book',
+    )
+    title_bn_snapshot = models.CharField('Title snapshot', max_length=220)
+    author_bn_snapshot = models.CharField('Author snapshot', max_length=180)
+    unit_sale_price_bdt = models.PositiveIntegerField('Unit discounted price (BDT)')
+    quantity = models.PositiveSmallIntegerField('Quantity', default=1)
+    subtotal_bdt = models.PositiveIntegerField('Subtotal (BDT)')
+    delivery_fee_bdt = models.PositiveIntegerField('Extra delivery fee (BDT)', default=0)
+    purchased_at = models.DateTimeField('Purchased at', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Purchased new book'
+        verbose_name_plural = 'Purchased new books'
+        ordering = ['-purchased_at', 'id']
+
+    def __str__(self):
+        return f'{self.title_bn_snapshot} × {self.quantity} (৳{self.subtotal_bdt})'
