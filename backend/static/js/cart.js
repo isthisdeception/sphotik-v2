@@ -1,0 +1,283 @@
+/* ==========================================================================
+   SPHOTIK (স্ফটিক) — Django Server-Backed Unified Cart Offcanvas Controller
+   Hydrates #cartOffcanvasBody & #cartOffcanvasFooter from /api/cart/ and
+   binds [data-borrow-book-id] / [data-buy-book-id] actions across all pages.
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  function getCookie(name) {
+    var m = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[2]) : '';
+  }
+
+  function esc(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function postJson(url, payload) {
+    return fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify(payload || {})
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        return { status: r.status, data: data };
+      });
+    });
+  }
+
+  function renderMiniCover(item) {
+    if (item.cover_url) {
+      return '<img src="' + esc(item.cover_url) + '" alt="' + esc(item.title_bn) + '" style="width:100%;height:100%;object-fit:cover;display:block;">';
+    }
+    return (
+      '<div class="book-cover-art book-cover-art-sm ' + esc(item.cover_palette || 'cover-forest') + '" style="padding: 4px 3px 4px 5px;">' +
+        '<div style="font-family: var(--font-serif-bn); font-size: 7px; line-height: 1.25; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; position: relative; z-index: 1;">' +
+          esc(item.title_bn) +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function updateBadges(cart) {
+    document.querySelectorAll('[data-cart-badge]').forEach(function (badge) {
+      if (cart.total_count > 0) {
+        badge.textContent = cart.total_count_bn;
+        badge.classList.remove('d-none');
+      } else {
+        badge.textContent = '০';
+        badge.classList.add('d-none');
+      }
+    });
+  }
+
+  function renderCart(cart) {
+    updateBadges(cart);
+    var body = document.getElementById('cartOffcanvasBody');
+    var footer = document.getElementById('cartOffcanvasFooter');
+    if (!body || !footer) return;
+
+    var borrowItems = cart.borrow_items || [];
+    var buyItems = cart.buy_items || [];
+
+    if (borrowItems.length === 0 && buyItems.length === 0) {
+      body.innerHTML =
+        '<div class="text-center py-5 px-3">' +
+          '<i class="bi bi-bag text-muted-ink fs-2 d-block mb-2" aria-hidden="true"></i>' +
+          '<p class="fw-medium mb-1">আপনার বইয়ের ব্যাগ খালি</p>' +
+          '<p class="small text-muted-ink mb-4">লাইব্রেরি থেকে ধারের বই বাছাই করুন; চাইলে সাথে ডিসকাউন্টে নতুন কপিও যোগ করতে পারবেন।</p>' +
+          '<a href="/catalog/" class="btn btn-sphotik-outline btn-sm btn-pill">লাইব্রেরি ঘুরে দেখুন</a>' +
+        '</div>';
+      footer.innerHTML = '<a href="/catalog/" class="btn btn-sphotik w-100 btn-pill">বই বাছাই করুন</a>';
+      return;
+    }
+
+    var html = '';
+
+    // Active member limit progress bars
+    if (cart.is_active_member && cart.metrics) {
+      var m = cart.metrics;
+      var bookPct = m.max_books > 0 ? Math.min(100, Math.round((m.combined_count / m.max_books) * 100)) : 0;
+      var valPct = m.limit_bdt > 0 ? Math.min(100, Math.round((m.combined_mrp / m.limit_bdt) * 100)) : 0;
+      html +=
+        '<div class="p-3 bg-paper border rounded mb-3">' +
+          '<div class="mb-2">' +
+            '<div class="d-flex justify-content-between small mb-1">' +
+              '<span class="text-muted-ink">বইয়ের সংখ্যা</span>' +
+              '<span class="fw-semibold text-ink">' + esc(m.combined_count_bn) + ' / ' + esc(m.max_books_bn) + 'টি</span>' +
+            '</div>' +
+            '<div class="progress sphotik-progress"><div class="progress-bar" style="width:' + bookPct + '%"></div></div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="d-flex justify-content-between small mb-1">' +
+              '<span class="text-muted-ink">মূল্য সীমা</span>' +
+              '<span class="fw-semibold text-ink">' + esc(m.combined_mrp_bn) + ' / ' + esc(m.limit_bdt_bn) + '</span>' +
+            '</div>' +
+            '<div class="progress sphotik-progress"><div class="progress-bar" style="width:' + valPct + '%"></div></div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Smart enforcement notice if buy-new item exists without borrow book
+    if (cart.needs_borrow_notice) {
+      html +=
+        '<div class="sphotik-notice-amber small mb-3">' +
+          '<i class="bi bi-info-circle me-1" aria-hidden="true"></i>' +
+          'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন।' +
+        '</div>';
+    }
+
+    // Section 1: Borrow List
+    html +=
+      '<div class="mb-4">' +
+        '<div class="d-flex justify-content-between align-items-center mb-2">' +
+          '<h3 class="h6 mb-0">ধারের বই</h3>' +
+          '<span class="small text-muted-ink">৩০ দিন · সেবা ফি ৳১</span>' +
+        '</div>';
+
+    if (borrowItems.length === 0) {
+      html += '<div class="small text-muted-ink py-2 border-top border-bottom">এখনো কোনো ধারের বই যোগ করা হয়নি। <a href="/catalog/" class="text-brand fw-medium">বই যোগ করুন</a></div>';
+    } else {
+      html += '<div class="border-top border-bottom">' + borrowItems.map(function (b) {
+        return (
+          '<div class="cart-item-row">' +
+            '<div class="cart-thumb">' + renderMiniCover(b) + '</div>' +
+            '<div class="flex-grow-1 min-w-0">' +
+              '<a href="' + esc(b.url) + '" class="small fw-semibold text-ink d-block text-truncate">' + esc(b.title_bn) + '</a>' +
+              '<div class="small text-muted-ink text-truncate">' + esc(b.author_bn) + '</div>' +
+              '<div class="small text-muted-ink mt-1">সীমা গণনা: <strong class="text-ink">' + esc(b.mrp_bn) + '</strong></div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-cart-remove-borrow="' + b.book_id + '" aria-label="সরান">' +
+              '<i class="bi bi-trash3" aria-hidden="true"></i>' +
+            '</button>' +
+          '</div>'
+        );
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+
+    // Section 2: Buy New List
+    if (buyItems.length > 0) {
+      html +=
+        '<div class="mb-3">' +
+          '<div class="d-flex justify-content-between align-items-center mb-2">' +
+            '<h3 class="h6 mb-0">নতুন কপি ক্রয়</h3>' +
+            '<span class="sphotik-badge badge-sage" style="font-size: 0.7rem;">অতিরিক্ত ডেলিভারি চার্জ ৳০</span>' +
+          '</div>' +
+          '<div class="border-top border-bottom">' + buyItems.map(function (item) {
+            return (
+              '<div class="cart-item-row">' +
+                '<div class="cart-thumb">' + renderMiniCover(item) + '</div>' +
+                '<div class="flex-grow-1 min-w-0">' +
+                  '<a href="' + esc(item.url) + '" class="small fw-semibold text-ink d-block text-truncate">' + esc(item.title_bn) + '</a>' +
+                  '<div class="small mt-1">' +
+                    '<span class="fw-semibold text-brand">' + esc(item.sale_price_bn) + '</span> ' +
+                    '<span class="text-muted-ink text-decoration-line-through" style="font-size: 0.78rem;">' + esc(item.mrp_bn) + '</span>' +
+                  '</div>' +
+                  '<div class="mt-2 d-flex align-items-center gap-2">' +
+                    '<div class="qty-stepper">' +
+                      '<button type="button" data-cart-buy-delta="-1" data-book-id="' + item.book_id + '" aria-label="সংখ্যা কমান">−</button>' +
+                      '<span>' + esc(item.quantity_bn) + '</span>' +
+                      '<button type="button" data-cart-buy-delta="1" data-book-id="' + item.book_id + '" aria-label="সংখ্যা বাড়ান">+</button>' +
+                    '</div>' +
+                    '<span class="small text-muted-ink">= ' + esc(item.subtotal_bn) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-cart-remove-buy="' + item.book_id + '" aria-label="সরান">' +
+                  '<i class="bi bi-trash3" aria-hidden="true"></i>' +
+                '</button>' +
+              '</div>'
+            );
+          }).join('') + '</div>' +
+        '</div>';
+    }
+
+    body.innerHTML = html;
+
+    footer.innerHTML =
+      '<div class="small mb-3">' +
+        (borrowItems.length > 0
+          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>লাইব্রেরি সেবা ফি</span><span class="text-ink fw-medium">' + esc(cart.service_fee_bn) + '</span></div>'
+          : '') +
+        (buyItems.length > 0
+          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>নতুন বইয়ের মূল্য (ডেলিভারি ৳০)</span><span class="text-ink fw-medium">' + esc(cart.buy_subtotal_bn) + '</span></div>'
+          : '') +
+        '<div class="d-flex justify-content-between text-muted-ink mb-2"><span>কুরিয়ার চার্জ (যাওয়া-আসা)</span><span>চেকআউটে যুক্ত হবে</span></div>' +
+        '<div class="d-flex justify-content-between fw-semibold pt-2 border-top text-ink">' +
+          '<span>প্রাথমিক মোট</span><span>' + esc(cart.pre_courier_total_bn) + ' + কুরিয়ার</span>' +
+        '</div>' +
+      '</div>' +
+      (cart.can_checkout
+        ? '<a href="/checkout/" class="btn btn-sphotik w-100 btn-pill">চেকআউটে যান <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>'
+        : '<a href="' + (cart.authenticated ? '/catalog/' : '/membership/') + '" class="btn btn-sphotik-outline w-100 btn-pill">' +
+            (cart.authenticated ? 'আগে অন্তত ১টি ধারের বই যোগ করুন' : 'চেকআউট করতে সদস্য হোন') +
+          '</a>');
+  }
+
+  function refreshCart() {
+    return fetch('/api/cart/', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.cart) renderCart(res.cart);
+      })
+      .catch(function () {});
+  }
+
+  function handleActionResponse(res, successType) {
+    if (res.data && res.data.cart) renderCart(res.data.cart);
+    if (res.data && res.data.message_bn && global.showToast) {
+      global.showToast(res.data.message_bn, res.data.ok ? (successType || 'success') : 'warning');
+    }
+  }
+
+  function initCartController() {
+    refreshCart();
+
+    var offcanvasEl = document.getElementById('sphotikCartOffcanvas');
+    if (offcanvasEl) {
+      offcanvasEl.addEventListener('show.bs.offcanvas', refreshCart);
+    }
+
+    document.addEventListener('click', function (e) {
+      var borrowBtn = e.target.closest('[data-borrow-book-id]');
+      if (borrowBtn) {
+        e.preventDefault();
+        var bid = Number(borrowBtn.getAttribute('data-borrow-book-id'));
+        postJson('/api/cart/borrow/add/', { book_id: bid }).then(function (res) {
+          handleActionResponse(res, 'success');
+        });
+        return;
+      }
+
+      var buyBtn = e.target.closest('[data-buy-book-id]');
+      if (buyBtn) {
+        e.preventDefault();
+        var buyId = Number(buyBtn.getAttribute('data-buy-book-id'));
+        postJson('/api/cart/buy/add/', { book_id: buyId, quantity: 1 }).then(function (res) {
+          handleActionResponse(res, 'success');
+        });
+        return;
+      }
+
+      var rmBorrow = e.target.closest('[data-cart-remove-borrow]');
+      if (rmBorrow) {
+        postJson('/api/cart/borrow/remove/', { book_id: Number(rmBorrow.getAttribute('data-cart-remove-borrow')) })
+          .then(function (res) { handleActionResponse(res, 'info'); });
+        return;
+      }
+
+      var rmBuy = e.target.closest('[data-cart-remove-buy]');
+      if (rmBuy) {
+        postJson('/api/cart/buy/remove/', { book_id: Number(rmBuy.getAttribute('data-cart-remove-buy')) })
+          .then(function (res) { handleActionResponse(res, 'info'); });
+        return;
+      }
+
+      var qtyBtn = e.target.closest('[data-cart-buy-delta]');
+      if (qtyBtn) {
+        postJson('/api/cart/buy/update/', {
+          book_id: Number(qtyBtn.getAttribute('data-book-id')),
+          delta: Number(qtyBtn.getAttribute('data-cart-buy-delta'))
+        }).then(function (res) {
+          if (res.data && res.data.cart) renderCart(res.data.cart);
+        });
+      }
+    });
+  }
+
+  global.SphotikCart = { refresh: refreshCart };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCartController);
+  } else {
+    initCartController();
+  }
+})(window);

@@ -25,6 +25,18 @@ def _get_nav_categories():
         return DEFAULT_NAV_CATEGORIES
 
 
+def _get_nav_cart_count(request) -> int:
+    if not getattr(request, 'user', None) or not request.user.is_authenticated:
+        return 0
+    try:
+        from apps.circulation.models import Cart
+
+        cart = Cart.objects.filter(user=request.user).prefetch_related('buy_items').first()
+        return cart.total_item_count if cart else 0
+    except Exception:
+        return 0
+
+
 def sphotik_globals(request):
     """Provide brand links, nav categories, and cart count to base.html on every page."""
     return {
@@ -32,5 +44,5 @@ def sphotik_globals(request):
         'SPHOTIK_CONTACT_EMAIL': settings.SPHOTIK_CONTACT_EMAIL,
         'SPHOTIK_RULES': settings.SPHOTIK_RULES,
         'nav_categories': _get_nav_categories(),
-        'nav_cart_count': 0,
+        'nav_cart_count': _get_nav_cart_count(request),
     }
