@@ -1,21 +1,55 @@
 /* ==========================================================================
-   SPHOTIK (স্ফটিক) — Dual-Path Membership Controller (membership.html)
-   Path 1 (Book Contribution) & Path 2 (Library Development Fund) with
-   mandatory login gate, repeatable book rows with photo preview, preset/custom
-   fund selector, MFS copyable wallet numbers, and pending verification receipt.
+   SPHOTIK (স্ফটিক) — Minimal Membership Controller (membership.html)
+   Single minimal form:
+   - Name, Phone, optional WhatsApp
+   - Dropdown: Book Donation ('donate') vs. Money ('fund')
+     * Book Donation -> 2 radio buttons (Already donated / Want to donate)
+     * Money -> 5 presets (৳300–৳2,500) + custom input + Send Money + TrxID
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const FUND_PRESETS = [300, 500, 1000, 1500, 2000, 3000];
+  const FUND_PRESETS = [300, 500, 1000, 1500, 2500];
 
   const pageState = {
-    selectedPath: null, // 'donate' | 'fund'
-    fundAmount: 1000,
-    selectedMfsId: 'bkash',
-    rowCounter: 0
+    selectedPreset: null,
+    selectedMfsId: '',
+    paymentMethods: []
   };
+
+  function getPaymentMethodsApiUrl() {
+    if (window.SPHOTIK_API_BASE) {
+      return window.SPHOTIK_API_BASE.replace(/\/$/, '') + '/api/payment-methods/';
+    }
+    if (window.location.port === '8000') {
+      return '/api/payment-methods/';
+    }
+    return 'http://127.0.0.1:8000/api/payment-methods/';
+  }
+
+  function loadPaymentMethods(layout) {
+    const grid = document.getElementById('mfsOptionsGrid');
+    const box = document.getElementById('selectedMfsBox');
+    if (box) {
+      box.innerHTML = '<div class="small text-muted-ink">পেমেন্ট মাধ্যম লোড হচ্ছে...</div>';
+    }
+    fetch(getPaymentMethodsApiUrl())
+      .then(function (res) { return res.json(); })
+      .then(function (payload) {
+        const list = (payload && Array.isArray(payload.payment_methods)) ? payload.payment_methods : [];
+        pageState.paymentMethods = list;
+        pageState.selectedMfsId = list.length ? list[0].id : '';
+        renderMfsOptions(layout);
+      })
+      .catch(function () {
+        pageState.paymentMethods = [];
+        if (grid) grid.innerHTML = '';
+        if (box) {
+          box.innerHTML = '<div class="small text-muted-ink">ব্যাকএন্ড থেকে পেমেন্ট মাধ্যম লোড করা যায়নি।</div>';
+        }
+      });
+  }
 
   function initMembershipPage() {
     const data = window.SphotikData;
@@ -23,27 +57,20 @@
     const layout = window.SphotikLayout;
     if (!data || !store || !layout) return;
 
-    populateDistricts(data);
     renderFundPresets(store);
-    renderMfsOptions(data, layout);
-    bindPathCards(data, store, layout);
-    bindDonateForm(data, store, layout);
-    bindFundForm(data, store, layout);
+    loadPaymentMethods(layout);
+    bindFormInteractions(data, store, layout);
 
-    // Pre-select path from ?mode=donate or ?mode=fund
+    // Pre-select dropdown if ?mode=donate or ?mode=fund is provided
     const params = new URLSearchParams(window.location.search);
     const mode = params.get('mode');
-    if (mode === 'donate' || mode === 'fund') {
-      pageState.selectedPath = mode;
-    } else {
-      pageState.selectedPath = 'donate';
+    const pathSelect = document.getElementById('membershipPathSelect');
+    if (pathSelect && (mode === 'donate' || mode === 'fund')) {
+      pathSelect.value = mode;
+      syncPathFields();
     }
 
-    // Seed first book row
-    addBookRow(store);
     prefillContactFields(store);
-    updateFundPreview(store);
-    updateDonateSummary(store);
     syncVisibility(data, store, layout);
 
     document.addEventListener('sphotik:persona-change', function () {
@@ -52,50 +79,27 @@
     });
   }
 
-  function populateDistricts(data) {
-    const select = document.getElementById('donateDistrict');
-    if (!select) return;
-    select.innerHTML = data.BANGLADESH_DISTRICTS.map(function (dist) {
-      return '<option value="' + dist + '">' + dist + '</option>';
-    }).join('');
-  }
-
   function prefillContactFields(store) {
     const user = store.getCurrentUser();
-    const nameInput = document.getElementById('donateName');
-    const phoneInput = document.getElementById('donatePhone');
-    const distSelect = document.getElementById('donateDistrict');
-    const fundPhoneInput = document.getElementById('fundSenderPhone');
-
-    if (nameInput && !nameInput.value && user.name_bn) nameInput.value = user.name_bn;
-    if (phoneInput && !phoneInput.value && user.phone) phoneInput.value = user.phone;
-    if (distSelect && user.district_bn) distSelect.value = user.district_bn;
-    if (fundPhoneInput && !fundPhoneInput.value && user.phone) fundPhoneInput.value = user.phone;
+    const nameInput = document.getElementById('memberName');
+    const phoneInput = document.getElementById('memberPhone');
+    if (nameInput && !nameInput.value && user.name_bn && !store.isGuest()) {
+      nameInput.value = user.name_bn;
+    }
+    if (phoneInput && !phoneInput.value && user.phone && !store.isGuest()) {
+      phoneInput.value = user.phone;
+    }
   }
 
-  /* ------------------------------------------------------------------------
-     Path Selection Cards
-     ------------------------------------------------------------------------ */
-  function bindPathCards(data, store, layout) {
-    const cards = document.querySelectorAll('[data-membership-path]');
-    cards.forEach(function (card) {
-      function select() {
-        pageState.selectedPath = card.getAttribute('data-membership-path');
-        syncVisibility(data, store, layout);
-      }
-      card.addEventListener('click', select);
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          select();
-        }
-      });
-    });
+  function syncPathFields() {
+    const pathSelect = document.getElementById('membershipPathSelect');
+    const donateFields = document.getElementById('donatePathFields');
+    const fundFields = document.getElementById('fundPathFields');
+    const val = pathSelect ? pathSelect.value : '';
+    if (donateFields) donateFields.classList.toggle('d-none', val !== 'donate');
+    if (fundFields) fundFields.classList.toggle('d-none', val !== 'fund');
   }
 
-  /* ------------------------------------------------------------------------
-     State-Driven Visibility (Guest Gate / Active Banner / Pending Receipt / Forms)
-     ------------------------------------------------------------------------ */
   function syncVisibility(data, store, layout) {
     const state = store.getState();
     const user = store.getCurrentUser();
@@ -103,327 +107,82 @@
     const activeBanner = document.getElementById('activeMemberBanner');
     const activeSummary = document.getElementById('activeMemberSummary');
     const pendingReceipt = document.getElementById('pendingReceiptSection');
-    const pathSection = document.getElementById('membershipPathSection');
-    const guestGate = document.getElementById('guestLoginGate');
-    const guestGateBtn = document.getElementById('guestLoginGateBtn');
-    const donateSection = document.getElementById('donateFormSection');
-    const fundSection = document.getElementById('fundFormSection');
+    const formSection = document.getElementById('membershipFormSection');
 
-    // Update path card highlight
-    document.querySelectorAll('[data-membership-path]').forEach(function (card) {
-      const isSelected = card.getAttribute('data-membership-path') === pageState.selectedPath;
-      card.classList.toggle('is-selected', isSelected);
-      card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    });
-
-    // Reset all conditional blocks
-    [activeBanner, pendingReceipt, guestGate, donateSection, fundSection].forEach(function (el) {
+    [activeBanner, pendingReceipt, formSection].forEach(function (el) {
       if (el) el.classList.add('d-none');
     });
-    if (pathSection) pathSection.classList.remove('d-none');
 
-    // Case 1: Active Member
     if (store.isActiveMember()) {
       if (activeBanner) activeBanner.classList.remove('d-none');
       if (activeSummary && user.membership) {
         activeSummary.textContent =
-          'ধরন: ' + user.membership.path_bn + ' · ধারের সীমা: ' +
-          store.formatBDT(user.borrowLimitBDT) + ' (সর্বোচ্চ ' +
-          store.toBnDigits(user.maxBorrowBooks) + 'টি বই) · মেয়াদ: ' +
+          'ধারের সীমা: ' + store.formatBDT(user.borrowLimitBDT) +
+          ' (সর্বোচ্চ ' + store.toBnDigits(user.maxBorrowBooks) + 'টি বই) · মেয়াদ: ' +
           user.membership.end_date_bn + ' পর্যন্ত।';
       }
       return;
     }
 
-    // Case 2: Pending Member with an already submitted application -> Step D Receipt
     if (store.isPending() && state.membershipApplication) {
-      if (pathSection) pathSection.classList.add('d-none');
       renderPendingReceipt(state.membershipApplication, store, layout);
       if (pendingReceipt) pendingReceipt.classList.remove('d-none');
       return;
     }
 
-    // Case 3: Guest -> Mandatory Login Gate (Step B)
-    if (store.isGuest()) {
-      if (guestGate) guestGate.classList.remove('d-none');
-      if (guestGateBtn) {
-        const modeParam = pageState.selectedPath ? '?mode=' + pageState.selectedPath : '';
-        guestGateBtn.href = 'login.html?next=' + encodeURIComponent('membership.html' + modeParam);
-      }
-      return;
-    }
-
-    // Case 4: Logged-in Applicant (not yet active & no submitted application) -> Show selected form
-    if (pageState.selectedPath === 'donate' && donateSection) {
-      donateSection.classList.remove('d-none');
-    } else if (pageState.selectedPath === 'fund' && fundSection) {
-      fundSection.classList.remove('d-none');
-    }
+    if (formSection) formSection.classList.remove('d-none');
   }
 
-  /* ------------------------------------------------------------------------
-     Step D: Pending Admin Verification Receipt Card
-     ------------------------------------------------------------------------ */
   function renderPendingReceipt(app, store, layout) {
     const container = document.getElementById('pendingReceiptSection');
     if (!container) return;
 
     const isDonate = app.path === 'donate';
-    const limitBDT = Math.min(Number(app.amount_bdt || app.estimated_value_bdt || 0), 3000);
-
-    const detailRows = isDonate
-      ? '<tr><th>মাধ্যম</th><td>পুরোনো বই প্রদান</td></tr>' +
-        '<tr><th>মোট বই</th><td>' + store.toBnDigits(app.books_count || 0) + 'টি বই</td></tr>' +
-        '<tr><th>আনুমানিক মূল্য</th><td>' + store.formatBDT(app.estimated_value_bdt || 0) + '</td></tr>' +
-        '<tr><th>সম্ভাব্য ধার সীমা</th><td>' + store.formatBDT(limitBDT) + ' (সর্বোচ্চ ৫টি বই)</td></tr>' +
-        '<tr><th>বই হস্তান্তর</th><td>' + layout.escapeHtml(app.handover_bn || 'কুরিয়ারে পাঠাব') + '</td></tr>'
-      : '<tr><th>মাধ্যম</th><td>লাইব্রেরি উন্নয়ন তহবিল</td></tr>' +
-        '<tr><th>অবদানের পরিমাণ</th><td>' + store.formatBDT(app.amount_bdt || 0) + '</td></tr>' +
-        '<tr><th>সম্ভাব্য ধার সীমা</th><td>' + store.formatBDT(limitBDT) + ' (সর্বোচ্চ ৫টি বই)</td></tr>' +
-        '<tr><th>পেমেন্ট মাধ্যম</th><td>' + layout.escapeHtml(app.payment_method_bn || 'বিকাশ') + '</td></tr>' +
-        '<tr><th>Transaction ID</th><td><code>' + layout.escapeHtml(app.trx_id || '—') + '</code></td></tr>';
+    const rows =
+      '<tr><th>নাম</th><td>' + layout.escapeHtml(app.name_bn || '—') + '</td></tr>' +
+      '<tr><th>ফোন নম্বর</th><td>' + layout.escapeHtml(store.toBnDigits(app.phone || '—')) + '</td></tr>' +
+      (app.whatsapp_number
+        ? '<tr><th>হোয়াটসঅ্যাপ</th><td>' + layout.escapeHtml(store.toBnDigits(app.whatsapp_number)) + '</td></tr>'
+        : '') +
+      '<tr><th>মাধ্যম</th><td>' + layout.escapeHtml(isDonate ? 'বই ডোনেশনের মাধ্যমে' : 'টাকা দিয়ে') + '</td></tr>' +
+      (isDonate
+        ? '<tr><th>অবস্থা</th><td>' + layout.escapeHtml(app.book_donation_status_bn || '—') + '</td></tr>'
+        : '<tr><th>পরিমাণ</th><td>' + store.formatBDT(app.amount_bdt || 0) + '</td></tr>' +
+          '<tr><th>পেমেন্ট মাধ্যম</th><td>' + layout.escapeHtml(app.payment_method_bn || 'বিকাশ') + '</td></tr>' +
+          '<tr><th>Transaction ID</th><td><code>' + layout.escapeHtml(app.trx_id || '—') + '</code></td></tr>');
 
     container.innerHTML =
       '<div class="sphotik-card p-4 p-md-5">' +
-        '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">' +
-          '<div>' +
-            '<span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>' +
-            '<h2 class="h4 mb-1">আপনার আবেদনটি গৃহীত হয়েছে — অ্যাডমিন যাচাইকরণ অপেক্ষমাণ</h2>' +
-            '<div class="small text-muted-ink">আবেদন নম্বর: <strong>' + layout.escapeHtml(app.id || 'APP-২০২৬') + '</strong> · তারিখ: ' + layout.escapeHtml(app.submitted_at_bn || 'আজ') + '</div>' +
-          '</div>' +
+        '<div class="mb-3 pb-3 border-bottom">' +
+          '<span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>' +
+          '<h2 class="h4 mb-1">আপনার আবেদনটি গৃহীত হয়েছে</h2>' +
+          '<div class="small text-muted-ink">আবেদন নম্বর: <strong>' + layout.escapeHtml(app.id || 'APP-২০২৬') + '</strong> · ' + layout.escapeHtml(app.submitted_at_bn || 'আজ') + '</div>' +
         '</div>' +
-        '<div class="mb-4">' +
-          '<table class="book-meta-table">' +
-            '<tbody>' + detailRows + '</tbody>' +
-          '</table>' +
-        '</div>' +
-        '<p class="small text-muted-ink mb-4">' +
-          'আমাদের টিম আপনার তথ্য যাচাই করে সাধারণত ২৪ ঘণ্টার মধ্যে আপনার ৩ বছর মেয়াদি সদস্যপদ সক্রিয় করবে।' +
-        '</p>' +
+        '<table class="book-meta-table mb-4"><tbody>' + rows + '</tbody></table>' +
+        '<p class="small text-muted-ink mb-4">অ্যাডমিন আপনার তথ্য যাচাই করে শীঘ্রই সদস্যপদ নিশ্চিত করবেন।</p>' +
         '<div class="d-flex flex-wrap gap-2">' +
-          '<a href="profile.html" class="btn btn-sphotik btn-pill">আমার প্রোফাইলে দেখুন</a>' +
-          '<a href="catalog.html" class="btn btn-sphotik-outline btn-pill">লাইব্রেরি ঘুরে দেখুন</a>' +
-          '<button type="button" id="editMembershipAppBtn" class="btn btn-ghost btn-sm ms-md-auto">আবেদন ফর্ম আবার দেখুন</button>' +
+          '<a href="profile.html" class="btn btn-sphotik btn-sm btn-pill px-4">আমার প্রোফাইল</a>' +
+          '<a href="catalog.html" class="btn btn-sphotik-outline btn-sm btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>' +
+          '<button type="button" id="resetMembershipAppBtn" class="btn btn-ghost btn-sm ms-auto">নতুন আবেদন</button>' +
         '</div>' +
       '</div>';
 
-    const editBtn = document.getElementById('editMembershipAppBtn');
-    if (editBtn) {
-      editBtn.addEventListener('click', function () {
+    const resetBtn = document.getElementById('resetMembershipAppBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
         store.clearMembershipApplication();
         syncVisibility(window.SphotikData, store, layout);
       });
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Form 1: Book Contribution Repeatable Rows & Live Summary
-     ------------------------------------------------------------------------ */
-  function addBookRow(store) {
-    const container = document.getElementById('donateBookRows');
-    if (!container) return;
-
-    pageState.rowCounter += 1;
-    const rowIdx = pageState.rowCounter;
-    const rowEl = document.createElement('div');
-    rowEl.className = 'donate-book-row';
-    rowEl.dataset.bookRow = String(rowIdx);
-
-    rowEl.innerHTML =
-      '<div class="d-flex justify-content-between align-items-center mb-2">' +
-        '<span class="small fw-semibold text-muted-ink" data-row-label>বই #' + store.toBnDigits(container.children.length + 1) + '</span>' +
-        '<button type="button" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small" data-remove-row>' +
-          '<i class="bi bi-trash3" aria-hidden="true"></i> মুছুন' +
-        '</button>' +
-      '</div>' +
-      '<div class="row g-2">' +
-        '<div class="col-md-4">' +
-          '<input type="text" class="form-control form-control-sm" placeholder="বইয়ের নাম *" data-field="title" required>' +
-        '</div>' +
-        '<div class="col-md-3">' +
-          '<input type="text" class="form-control form-control-sm" placeholder="লেখকের নাম *" data-field="author" required>' +
-        '</div>' +
-        '<div class="col-6 col-md-2">' +
-          '<input type="text" inputmode="numeric" class="form-control form-control-sm" placeholder="মূল্য (৳) *" data-field="mrp" required>' +
-        '</div>' +
-        '<div class="col-6 col-md-3">' +
-          '<select class="form-select form-select-sm" data-field="condition">' +
-            '<option value="নতুনের মতো">নতুনের মতো</option>' +
-            '<option value="ভালো" selected>ভালো</option>' +
-            '<option value="পড়ার যোগ্য">পড়ার যোগ্য</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="col-12 mt-2 d-flex align-items-center gap-3 flex-wrap">' +
-          '<div class="flex-grow-1">' +
-            '<label class="small text-muted-ink d-block mb-1">বইয়ের ছবি (ঐচ্ছিক)</label>' +
-            '<input type="file" accept="image/*" class="form-control form-control-sm" data-field="photo">' +
-          '</div>' +
-          '<img src="" alt="বইয়ের প্রিভিউ" class="donate-photo-preview d-none" data-photo-preview>' +
-        '</div>' +
-      '</div>';
-
-    container.appendChild(rowEl);
-
-    const mrpInput = rowEl.querySelector('[data-field="mrp"]');
-    if (mrpInput) {
-      mrpInput.addEventListener('input', function () {
-        updateDonateSummary(store);
-      });
-    }
-
-    const photoInput = rowEl.querySelector('[data-field="photo"]');
-    const photoPreview = rowEl.querySelector('[data-photo-preview]');
-    if (photoInput && photoPreview) {
-      photoInput.addEventListener('change', function () {
-        const file = photoInput.files && photoInput.files[0];
-        if (!file) {
-          photoPreview.classList.add('d-none');
-          photoPreview.src = '';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          photoPreview.src = ev.target.result;
-          photoPreview.classList.remove('d-none');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    const removeBtn = rowEl.querySelector('[data-remove-row]');
-    if (removeBtn) {
-      removeBtn.addEventListener('click', function () {
-        if (container.children.length <= 1) return;
-        rowEl.remove();
-        refreshRowLabels(store);
-        updateDonateSummary(store);
-      });
-    }
-
-    refreshRowLabels(store);
-    updateDonateSummary(store);
-  }
-
-  function refreshRowLabels(store) {
-    const rows = document.querySelectorAll('#donateBookRows [data-book-row]');
-    rows.forEach(function (row, idx) {
-      const label = row.querySelector('[data-row-label]');
-      const removeBtn = row.querySelector('[data-remove-row]');
-      if (label) label.textContent = 'বই #' + store.toBnDigits(idx + 1);
-      if (removeBtn) removeBtn.classList.toggle('d-none', rows.length <= 1);
-    });
-  }
-
-  function parseNumericInput(val, store) {
-    const cleaned = store.toEnDigits(String(val || '')).replace(/[^0-9]/g, '');
-    return cleaned ? parseInt(cleaned, 10) : 0;
-  }
-
-  function collectDonateBooks(store) {
-    const rows = document.querySelectorAll('#donateBookRows [data-book-row]');
-    const books = [];
-    rows.forEach(function (row) {
-      const title = (row.querySelector('[data-field="title"]').value || '').trim();
-      const author = (row.querySelector('[data-field="author"]').value || '').trim();
-      const mrp = parseNumericInput(row.querySelector('[data-field="mrp"]').value, store);
-      const condition = row.querySelector('[data-field="condition"]').value;
-      books.push({ title_bn: title, author_bn: author, mrp: mrp, condition_bn: condition });
-    });
-    return books;
-  }
-
-  function updateDonateSummary(store) {
-    const box = document.getElementById('donateLiveSummary');
-    if (!box) return;
-    const books = collectDonateBooks(store);
-    const totalValue = books.reduce(function (s, b) { return s + b.mrp; }, 0);
-    const limit = Math.min(totalValue, 3000);
-
-    box.innerHTML =
-      '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">' +
-        '<div>' +
-          'মোট বই: <strong>' + store.toBnDigits(books.length) + 'টি</strong>' +
-          ' · আনুমানিক মূল্য: <strong>' + store.formatBDT(totalValue) + '</strong>' +
-        '</div>' +
-        '<div>' +
-          'আপনার সম্ভাব্য ধার সীমা: <strong>' + store.formatBDT(limit) + '</strong> (সর্বোচ্চ ৫টি বই)' +
-        '</div>' +
-      '</div>';
-  }
-
-  function bindDonateForm(data, store, layout) {
-    const addBtn = document.getElementById('addBookRowBtn');
-    const form = document.getElementById('donateApplicationForm');
-    if (addBtn) {
-      addBtn.addEventListener('click', function () {
-        addBookRow(store);
-      });
-    }
-
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const errEl = document.getElementById('donateFormError');
-        const name = (document.getElementById('donateName').value || '').trim();
-        const phone = (document.getElementById('donatePhone').value || '').trim();
-        const district = document.getElementById('donateDistrict').value;
-        const address = (document.getElementById('donateAddress').value || '').trim();
-        const agreed = document.getElementById('donateNonRefundable').checked;
-        const handoverRadio = form.querySelector('input[name="handoverMethod"]:checked');
-        const handoverVal = handoverRadio ? handoverRadio.value : 'courier';
-        const books = collectDonateBooks(store);
-
-        const validBooks = books.filter(function (b) {
-          return b.title_bn && b.author_bn && b.mrp > 0;
-        });
-
-        if (!name || !phone || !address) {
-          showFormError(errEl, 'অনুগ্রহ করে নাম, মোবাইল নম্বর এবং সম্পূর্ণ ঠিকানা পূরণ করুন।');
-          return;
-        }
-        if (validBooks.length !== books.length || validBooks.length === 0) {
-          showFormError(errEl, 'প্রতিটি বইয়ের নাম, লেখক এবং সঠিক মূল্য (৳) লিখুন।');
-          return;
-        }
-        if (!agreed) {
-          showFormError(errEl, 'আবেদন জমা দিতে অফেরতযোগ্য নীতিমালায় সম্মতি দিন।');
-          return;
-        }
-
-        if (errEl) errEl.classList.add('d-none');
-        const totalValue = validBooks.reduce(function (s, b) { return s + b.mrp; }, 0);
-
-        store.submitMembershipApplication({
-          path: 'donate',
-          path_bn: 'বই প্রদান',
-          name_bn: name,
-          phone: phone,
-          district_bn: district,
-          address_bn: address,
-          books_count: validBooks.length,
-          estimated_value_bdt: totalValue,
-          books: validBooks,
-          handover_bn: handoverVal === 'dhaka_pickup' ? 'ঢাকায় পিকআপ অনুরোধ' : 'কুরিয়ারে পাঠাব'
-        });
-
-        layout.showToast('আপনার বই প্রদানের আবেদনটি গৃহীত হয়েছে।', 'success');
-        syncVisibility(data, store, layout);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     Form 2: Library Development Fund Selector & Manual MFS Payment
-     ------------------------------------------------------------------------ */
   function renderFundPresets(store) {
     const wrap = document.getElementById('fundPresetChips');
     if (!wrap) return;
 
     wrap.innerHTML = FUND_PRESETS.map(function (amt) {
-      const active = amt === pageState.fundAmount;
       return (
-        '<button type="button" class="amount-chip ' + (active ? 'is-active' : '') + '" data-fund-preset="' + amt + '">' +
+        '<button type="button" class="amount-chip" data-fund-preset="' + amt + '">' +
           store.formatBDT(amt) +
         '</button>'
       );
@@ -431,51 +190,35 @@
 
     wrap.querySelectorAll('[data-fund-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        pageState.fundAmount = Number(btn.getAttribute('data-fund-preset'));
-        const input = document.getElementById('fundAmountInput');
-        if (input) input.value = String(pageState.fundAmount);
-        syncFundPresetHighlight();
-        updateFundPreview(store);
+        pageState.selectedPreset = Number(btn.getAttribute('data-fund-preset'));
+        wrap.querySelectorAll('[data-fund-preset]').forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        const customInput = document.getElementById('customAmountInput');
+        if (customInput) customInput.value = '';
       });
     });
   }
 
-  function syncFundPresetHighlight() {
-    document.querySelectorAll('[data-fund-preset]').forEach(function (btn) {
-      const amt = Number(btn.getAttribute('data-fund-preset'));
-      btn.classList.toggle('is-active', amt === pageState.fundAmount);
-    });
-  }
+  function renderMfsOptions(layout) {
+    const grid = document.getElementById('mfsOptionsGrid');
+    const box = document.getElementById('selectedMfsBox');
+    if (!grid) return;
 
-  function updateFundPreview(store) {
-    const preview = document.getElementById('fundLimitPreview');
-    if (!preview) return;
-    const amt = pageState.fundAmount;
-    const clamped = Math.max(300, Math.min(3000, amt || 0));
-
-    if (amt < 300 || amt > 3000) {
-      preview.className = 'sphotik-notice-amber mb-0 small';
-      preview.innerHTML = 'অনুগ্রহ করে <strong>৳৩০০</strong> থেকে <strong>৳৩,০০০</strong>-এর মধ্যে একটি পরিমাণ দিন।';
+    if (!pageState.paymentMethods.length) {
+      grid.innerHTML = '';
+      if (box) {
+        box.innerHTML = '<div class="small text-muted-ink">এই মুহূর্তে কোনো পেমেন্ট মাধ্যম সক্রিয় নেই।</div>';
+      }
       return;
     }
 
-    preview.className = 'sphotik-notice mb-0 small';
-    preview.innerHTML =
-      'আপনার উন্নয়ন তহবিল অবদান: <strong>' + store.formatBDT(clamped) + '</strong> → ' +
-      'একসাথে ধারের সীমা: <strong>' + store.formatBDT(clamped) + ' পর্যন্ত</strong> (সর্বোচ্চ ৫টি বই, ৩ বছর মেয়াদ)';
-  }
-
-  function renderMfsOptions(data, layout) {
-    const grid = document.getElementById('mfsOptionsGrid');
-    if (!grid) return;
-
-    grid.innerHTML = data.PAYMENT_METHODS.map(function (m) {
+    grid.innerHTML = pageState.paymentMethods.map(function (m) {
       const selected = m.id === pageState.selectedMfsId;
       return (
-        '<div class="col-4">' +
-          '<button type="button" class="mfs-option-card w-100 text-start ' + (selected ? 'is-selected' : '') + '" data-mfs-id="' + layout.escapeHtml(m.id) + '">' +
+        '<div class="col-6 col-sm-4">' +
+          '<button type="button" class="mfs-option-card w-100 text-center py-2 ' + (selected ? 'is-selected' : '') + '" data-mfs-id="' + layout.escapeHtml(m.id) + '">' +
             '<div class="fw-semibold small text-ink">' + layout.escapeHtml(m.name_bn) + '</div>' +
-            '<div class="text-muted-ink" style="font-size: 0.74rem;">' + layout.escapeHtml(m.type_bn) + '</div>' +
           '</button>' +
         '</div>'
       );
@@ -484,30 +227,29 @@
     grid.querySelectorAll('[data-mfs-id]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         pageState.selectedMfsId = btn.getAttribute('data-mfs-id');
-        renderMfsOptions(data, layout);
-        renderSelectedMfsDetails(data, layout);
+        renderMfsOptions(layout);
+        renderSelectedMfsDetails(layout);
       });
     });
 
-    renderSelectedMfsDetails(data, layout);
+    renderSelectedMfsDetails(layout);
   }
 
-  function renderSelectedMfsDetails(data, layout) {
-    const box = document.getElementById('selectedMfsDetails');
-    if (!box) return;
-    const m = data.PAYMENT_METHODS.find(function (item) {
+  function renderSelectedMfsDetails(layout) {
+    const box = document.getElementById('selectedMfsBox');
+    if (!box || !pageState.paymentMethods.length) return;
+    const m = pageState.paymentMethods.find(function (item) {
       return item.id === pageState.selectedMfsId;
-    }) || data.PAYMENT_METHODS[0];
+    }) || pageState.paymentMethods[0];
 
     box.innerHTML =
-      '<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">' +
+      '<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">' +
         '<div>' +
-          '<div class="small text-muted-ink">' + layout.escapeHtml(m.name_bn) + ' নম্বর (' + layout.escapeHtml(m.type_bn) + ')</div>' +
-          '<div class="h5 mb-1 font-sans-bn">' + layout.escapeHtml(m.account_number_bn) + '</div>' +
-          '<div class="small text-muted-ink">' + layout.escapeHtml(m.instruction_bn) + '</div>' +
+          '<div class="small text-muted-ink">' + layout.escapeHtml(m.name_bn) + ' · ' + layout.escapeHtml(m.type_bn) + '</div>' +
+          '<div class="fw-semibold fs-6 font-sans-bn text-ink">' + layout.escapeHtml(m.account_number_bn) + '</div>' +
         '</div>' +
-        '<button type="button" id="copyMfsNumberBtn" class="btn btn-ghost btn-sm flex-shrink-0">' +
-          '<i class="bi bi-clipboard" aria-hidden="true"></i> নম্বর কপি করুন' +
+        '<button type="button" id="copyMfsNumberBtn" class="btn btn-ghost btn-sm">' +
+          '<i class="bi bi-clipboard" aria-hidden="true"></i> কপি' +
         '</button>' +
       '</div>';
 
@@ -522,62 +264,115 @@
     }
   }
 
-  function bindFundForm(data, store, layout) {
-    const amountInput = document.getElementById('fundAmountInput');
-    const form = document.getElementById('fundApplicationForm');
+  function parseNumericInput(val, store) {
+    const cleaned = store.toEnDigits(String(val || '')).replace(/[^0-9]/g, '');
+    return cleaned ? parseInt(cleaned, 10) : 0;
+  }
 
-    if (amountInput) {
-      amountInput.addEventListener('input', function () {
-        pageState.fundAmount = parseNumericInput(amountInput.value, store);
-        syncFundPresetHighlight();
-        updateFundPreview(store);
+  function bindFormInteractions(data, store, layout) {
+    const pathSelect = document.getElementById('membershipPathSelect');
+    const customInput = document.getElementById('customAmountInput');
+    const form = document.getElementById('minimalMembershipForm');
+    const errEl = document.getElementById('membershipFormError');
+
+    if (pathSelect) {
+      pathSelect.addEventListener('change', function () {
+        syncPathFields();
+        if (errEl) errEl.classList.add('d-none');
+      });
+    }
+
+    if (customInput) {
+      customInput.addEventListener('input', function () {
+        if ((customInput.value || '').trim()) {
+          pageState.selectedPreset = null;
+          document.querySelectorAll('[data-fund-preset]').forEach(function (b) {
+            b.classList.remove('is-active');
+          });
+        }
       });
     }
 
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        const errEl = document.getElementById('fundFormError');
-        const amt = pageState.fundAmount;
-        const senderPhone = (document.getElementById('fundSenderPhone').value || '').trim();
-        const trxId = (document.getElementById('fundTrxId').value || '').trim();
-        const agreed = document.getElementById('fundNonRefundable').checked;
+        const name = (document.getElementById('memberName').value || '').trim();
+        const phone = (document.getElementById('memberPhone').value || '').trim();
+        const whatsapp = (document.getElementById('memberWhatsapp').value || '').trim();
+        const path = pathSelect ? pathSelect.value : '';
 
-        if (amt < 300 || amt > 3000) {
-          showFormError(errEl, 'অবদানের পরিমাণ অবশ্যই ৳৩০০ থেকে ৳৩,০০০-এর মধ্যে হতে হবে।');
+        if (!name) {
+          showError(errEl, 'অনুগ্রহ করে আপনার নাম লিখুন।');
           return;
         }
-        if (!senderPhone || !trxId) {
-          showFormError(errEl, 'অনুগ্রহ করে প্রেরকের মোবাইল নম্বর এবং Transaction ID লিখুন।');
+        if (!phone) {
+          showError(errEl, 'অনুগ্রহ করে আপনার ফোন নম্বর লিখুন।');
           return;
         }
-        if (!agreed) {
-          showFormError(errEl, 'আবেদন জমা দিতে অফেরতযোগ্য নীতিমালায় সম্মতি দিন।');
+        if (path !== 'donate' && path !== 'fund') {
+          showError(errEl, 'অনুগ্রহ করে সদস্য হওয়ার মাধ্যম নির্বাচন করুন।');
           return;
         }
 
-        if (errEl) errEl.classList.add('d-none');
-        const mfs = data.PAYMENT_METHODS.find(function (m) {
-          return m.id === pageState.selectedMfsId;
-        }) || data.PAYMENT_METHODS[0];
+        if (path === 'donate') {
+          const checkedRadio = form.querySelector('input[name="bookDonationStatus"]:checked');
+          if (!checkedRadio) {
+            showError(errEl, 'অনুগ্রহ করে বই ডোনেশনের অবস্থা নির্বাচন করুন।');
+            return;
+          }
+          if (errEl) errEl.classList.add('d-none');
 
-        store.submitMembershipApplication({
-          path: 'fund',
-          path_bn: 'লাইব্রেরি উন্নয়ন তহবিল',
-          amount_bdt: amt,
-          payment_method_bn: mfs.name_bn,
-          sender_phone: senderPhone,
-          trx_id: trxId.toUpperCase()
-        });
+          const statusVal = checkedRadio.value;
+          store.submitMembershipApplication({
+            path: 'donate',
+            path_bn: 'বই ডোনেশনের মাধ্যমে',
+            name_bn: name,
+            phone: phone,
+            whatsapp_number: whatsapp,
+            book_donation_status: statusVal,
+            book_donation_status_bn: statusVal === 'already_donated'
+              ? 'ইতিমধ্যে বই ডোনেট করেছি'
+              : 'বই ডোনেট করতে চাই'
+          });
+        } else {
+          const customAmt = parseNumericInput(customInput ? customInput.value : '', store);
+          const amount = customAmt > 0 ? customAmt : (pageState.selectedPreset || 0);
+          const trxId = (document.getElementById('memberTrxId').value || '').trim();
 
-        layout.showToast('আপনার উন্নয়ন তহবিল আবেদনটি যাচাইয়ের জন্য জমা হয়েছে।', 'success');
+          if (amount < 300) {
+            showError(errEl, 'অনুগ্রহ করে সর্বনিম্ন ৳৩০০ বা তার বেশি একটি পরিমাণ নির্বাচন করুন অথবা লিখুন।');
+            return;
+          }
+          if (!trxId) {
+            showError(errEl, 'অনুগ্রহ করে সেন্ড মানি করার পর Transaction ID লিখুন।');
+            return;
+          }
+          if (errEl) errEl.classList.add('d-none');
+
+          const mfs = pageState.paymentMethods.find(function (m) {
+            return m.id === pageState.selectedMfsId;
+          }) || pageState.paymentMethods[0];
+
+          store.submitMembershipApplication({
+            path: 'fund',
+            path_bn: 'টাকা দিয়ে',
+            name_bn: name,
+            phone: phone,
+            whatsapp_number: whatsapp,
+            amount_bdt: amount,
+            payment_method_bn: mfs ? mfs.name_bn : 'মোবাইল ব্যাংকিং',
+            trx_id: trxId.toUpperCase()
+          });
+        }
+
+        layout.showToast('আপনার সদস্যপদের আবেদনটি গৃহীত হয়েছে।', 'success');
         syncVisibility(data, store, layout);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
   }
 
-  function showFormError(el, msg) {
+  function showError(el, msg) {
     if (!el) return;
     el.textContent = msg;
     el.classList.remove('d-none');

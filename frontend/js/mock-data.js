@@ -694,34 +694,9 @@
   ];
 
   /* ------------------------------------------------------------------------
-     5. PAYMENT METHODS (Dummy MFS Numbers for Prototype)
+     5. PAYMENT METHODS (Loaded dynamically from backend /api/payment-methods/)
      ------------------------------------------------------------------------ */
-  const PAYMENT_METHODS = [
-    {
-      id: 'bkash',
-      name_bn: 'বিকাশ',
-      type_bn: 'মার্চেন্ট / সেন্ড মানি',
-      account_number: '01711-000124',
-      account_number_bn: '০১৭১১-০০০১২৪',
-      instruction_bn: 'বিকাশ অ্যাপ থেকে সেন্ড মানি করে নিচে প্রেরকের নম্বর ও Transaction ID লিখুন।'
-    },
-    {
-      id: 'nagad',
-      name_bn: 'নগদ',
-      type_bn: 'পার্সোনাল (সেন্ড মানি)',
-      account_number: '01811-000248',
-      account_number_bn: '০১৮১১-০০০২৪৮',
-      instruction_bn: 'নগদ অ্যাপ থেকে সেন্ড মানি করে নিচে প্রেরকের নম্বর ও Transaction ID লিখুন।'
-    },
-    {
-      id: 'rocket',
-      name_bn: 'রকেট',
-      type_bn: 'পার্সোনাল (সেন্ড মানি)',
-      account_number: '01911-000369-7',
-      account_number_bn: '০১৯১১-০০০৩৬৯-৭',
-      instruction_bn: 'রকেট থেকে সেন্ড মানি করে নিচে প্রেরকের নম্বর ও Transaction ID লিখুন।'
-    }
-  ];
+  const PAYMENT_METHODS = [];
 
   /* ------------------------------------------------------------------------
      6. MOCK USERS (3 Switchable Preview Personas)

@@ -111,17 +111,19 @@ class LoanOrder(models.Model):
 
     class Status(models.TextChoices):
         RECEIVED = 'received', 'অর্ডার গৃহীত হয়েছে'
-        DISPATCHED = 'dispatched', 'পথে আছে'
+        DISPATCHED = 'dispatched', 'বই পাঠানো হয়েছে (পথে আছে)'
         DELIVERED = 'delivered', 'আপনার হাতে আছে'
         RETURN_REQUESTED = 'return_requested', 'ফেরত পিকআপ অনুরোধ গৃহীত (কুরিয়ার নির্ধারণ অপেক্ষমাণ)'
-        COMPLETED = 'completed', 'সম্পন্ন'
+        RETURN_COURIER_ASSIGNED = 'return_courier_assigned', 'ফেরত কুরিয়ার নির্ধারিত হয়েছে'
+        COMPLETED = 'completed', 'লাইব্রেরিতে ফেরত সম্পন্ন'
 
     STEP_INDEX_MAP = {
         Status.RECEIVED: 1,
         Status.DISPATCHED: 2,
         Status.DELIVERED: 3,
         Status.RETURN_REQUESTED: 4,
-        Status.COMPLETED: 5,
+        Status.RETURN_COURIER_ASSIGNED: 5,
+        Status.COMPLETED: 6,
     }
 
     order_code = models.CharField('Order code', max_length=32, unique=True, blank=True)
@@ -162,26 +164,36 @@ class LoanOrder(models.Model):
     total_payable_bdt = models.PositiveIntegerField('Total payable (BDT)', default=0)
 
     status = models.CharField(
-        'Status',
-        max_length=24,
+        'Journey stage',
+        max_length=32,
         choices=Status.choices,
         default=Status.RECEIVED,
     )
     courier_tracking_info = models.CharField(
-        'Courier tracking info',
+        'Outbound courier & tracking',
         max_length=180,
         blank=True,
         default='কুরিয়ার বুকিং প্রক্রিয়াধীন',
     )
+    return_courier_info = models.CharField(
+        'Return courier & tracking',
+        max_length=180,
+        blank=True,
+        default='',
+    )
+    admin_note = models.TextField('Admin note', blank=True)
 
     ordered_at = models.DateTimeField('Ordered at', auto_now_add=True)
+    dispatched_at = models.DateTimeField('Dispatched at', null=True, blank=True)
     delivered_at = models.DateTimeField('Delivered at', null=True, blank=True)
     due_date = models.DateField('Due date', null=True, blank=True)
-    completed_at = models.DateTimeField('Completed at', null=True, blank=True)
+    return_requested_at = models.DateTimeField('Return requested at', null=True, blank=True)
+    return_courier_assigned_at = models.DateTimeField('Return courier assigned at', null=True, blank=True)
+    completed_at = models.DateTimeField('Returned to library at', null=True, blank=True)
 
     class Meta:
-        verbose_name = 'Loan order'
-        verbose_name_plural = 'Loan orders'
+        verbose_name = 'Loan & Purchase'
+        verbose_name_plural = 'Loans & Purchases'
         ordering = ['-ordered_at']
 
     def __str__(self):

@@ -12,7 +12,8 @@
     useNewAddress: false,
     courierZone: 'dhaka_inside', // 'dhaka_inside' | 'dhaka_outside'
     paymentMethod: 'cod',        // 'cod' | 'mfs'
-    selectedMfsId: 'bkash',
+    selectedMfsId: '',
+    paymentMethods: [],
     orderConfirmed: false
   };
 
@@ -23,6 +24,7 @@
     if (!data || !store || !layout) return;
 
     populateDivisionAndDistrict(data);
+    loadCheckoutPaymentMethods(data, layout);
     bindControls(data, store, layout);
     renderCheckoutView(data, store, layout);
 
@@ -230,15 +232,48 @@
     }
   }
 
+  function getPaymentMethodsApiUrl() {
+    if (window.SPHOTIK_API_BASE) {
+      return window.SPHOTIK_API_BASE.replace(/\/$/, '') + '/api/payment-methods/';
+    }
+    if (window.location.port === '8000') {
+      return '/api/payment-methods/';
+    }
+    return 'http://127.0.0.1:8000/api/payment-methods/';
+  }
+
+  function loadCheckoutPaymentMethods(data, layout) {
+    fetch(getPaymentMethodsApiUrl())
+      .then(function (res) { return res.json(); })
+      .then(function (payload) {
+        const list = (payload && Array.isArray(payload.payment_methods)) ? payload.payment_methods : [];
+        checkoutState.paymentMethods = list;
+        checkoutState.selectedMfsId = list.length ? list[0].id : '';
+        if (checkoutState.paymentMethod === 'mfs') {
+          renderCheckoutMfs(data, layout);
+        }
+      })
+      .catch(function () {
+        checkoutState.paymentMethods = [];
+      });
+  }
+
   function renderCheckoutMfs(data, layout) {
     const grid = document.getElementById('checkoutMfsOptions');
     const box = document.getElementById('checkoutMfsNumberBox');
     if (!grid || !box) return;
 
-    grid.innerHTML = data.PAYMENT_METHODS.map(function (m) {
+    const list = checkoutState.paymentMethods || [];
+    if (!list.length) {
+      grid.innerHTML = '';
+      box.innerHTML = '<div class="small text-muted-ink">ব্যাকএন্ড থেকে কোনো সক্রিয় পেমেন্ট মাধ্যম পাওয়া যায়নি।</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function (m) {
       const selected = m.id === checkoutState.selectedMfsId;
       return (
-        '<div class="col-4">' +
+        '<div class="col-6 col-sm-4">' +
           '<button type="button" class="mfs-option-card w-100 text-start ' + (selected ? 'is-selected' : '') + '" data-co-mfs="' + layout.escapeHtml(m.id) + '">' +
             '<div class="fw-semibold small text-ink">' + layout.escapeHtml(m.name_bn) + '</div>' +
             '<div class="text-muted-ink" style="font-size: 0.72rem;">' + layout.escapeHtml(m.type_bn) + '</div>' +
@@ -254,9 +289,9 @@
       });
     });
 
-    const active = data.PAYMENT_METHODS.find(function (m) {
+    const active = list.find(function (m) {
       return m.id === checkoutState.selectedMfsId;
-    }) || data.PAYMENT_METHODS[0];
+    }) || list[0];
 
     box.innerHTML =
       '<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">' +
@@ -460,10 +495,11 @@
             showError(errEl, 'অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য প্রেরকের নম্বর ও Transaction ID লিখুন।');
             return;
           }
-          const mfsObj = data.PAYMENT_METHODS.find(function (m) {
+          const list = checkoutState.paymentMethods || [];
+          const mfsObj = list.find(function (m) {
             return m.id === checkoutState.selectedMfsId;
-          }) || data.PAYMENT_METHODS[0];
-          paymentLabel = 'অগ্রিম ' + mfsObj.name_bn + ' (TrxID: ' + trx.toUpperCase() + ')';
+          }) || list[0];
+          paymentLabel = 'অগ্রিম ' + (mfsObj ? mfsObj.name_bn : 'মোবাইল ব্যাংকিং') + ' (TrxID: ' + trx.toUpperCase() + ')';
         }
 
         const result = store.placeOrder({

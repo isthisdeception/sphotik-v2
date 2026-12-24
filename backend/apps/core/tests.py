@@ -38,3 +38,35 @@ class SphotikCoreStep1Tests(TestCase):
             self.assertContains(response, f'id="chapter-{i}"')
         self.assertContains(response, 'অফেরতযোগ্য')
         self.assertContains(response, '৳১')
+
+    def test_payment_methods_api_and_membership_reflect_backend_db(self):
+        from apps.core.models import PaymentMethod
+
+        PaymentMethod.objects.create(
+            slug='upay',
+            name_bn='উপায়',
+            type_bn='পার্সোনাল (সেন্ড মানি)',
+            account_number='01611-998877',
+            is_active=True,
+            display_order=10,
+        )
+        PaymentMethod.objects.create(
+            slug='hidden_pay',
+            name_bn='লুকানো মাধ্যম',
+            account_number='01500-000000',
+            is_active=False,
+            display_order=11,
+        )
+
+        api_resp = self.client.get(reverse('api_payment_methods'))
+        self.assertEqual(api_resp.status_code, 200)
+        self.assertEqual(api_resp['Access-Control-Allow-Origin'], '*')
+        slugs = [m['id'] for m in api_resp.json()['payment_methods']]
+        self.assertIn('upay', slugs)
+        self.assertNotIn('hidden_pay', slugs)
+
+        mem_resp = self.client.get(reverse('memberships:membership'))
+        self.assertEqual(mem_resp.status_code, 200)
+        self.assertContains(mem_resp, 'উপায়')
+        self.assertContains(mem_resp, '০১৬১১-৯৯৮৮৭৭')
+        self.assertNotContains(mem_resp, 'লুকানো মাধ্যম')

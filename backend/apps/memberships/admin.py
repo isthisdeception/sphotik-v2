@@ -25,23 +25,60 @@ class ApplicationBookItemInline(admin.TabularInline):
 class MembershipApplicationAdmin(admin.ModelAdmin):
     list_display = (
         'application_code',
-        'user',
+        'applicant_display',
+        'phone',
+        'whatsapp_number',
         'path',
-        'contribution_display',
-        'status',
-        'payment_method',
+        'details_display',
         'transaction_id',
+        'status',
         'submitted_at',
     )
-    list_filter = ('status', 'path', 'payment_method', 'district_bn')
-    search_fields = ('application_code', 'user__full_name_bn', 'user__phone', 'user__email', 'transaction_id')
+    list_filter = ('status', 'path', 'book_donation_status', 'payment_method')
+    search_fields = (
+        'application_code',
+        'full_name_bn',
+        'phone',
+        'whatsapp_number',
+        'user__full_name_bn',
+        'user__phone',
+        'user__email',
+        'transaction_id',
+    )
     readonly_fields = ('application_code', 'submitted_at', 'reviewed_by', 'reviewed_at')
+    fieldsets = (
+        ('Application Overview', {
+            'fields': ('application_code', 'status', 'path', 'user', 'submitted_at'),
+        }),
+        ('Applicant Contact', {
+            'fields': ('full_name_bn', 'phone', 'whatsapp_number'),
+        }),
+        ('Book Donation Path', {
+            'fields': ('book_donation_status', 'estimated_value_bdt'),
+            'description': 'For book donation applicants: set verified book value (BDT) before approving if you want to assign a borrow limit.',
+        }),
+        ('Money / Fund Payment Path', {
+            'fields': ('fund_amount_bdt', 'payment_method', 'transaction_id', 'sender_phone'),
+        }),
+        ('Review & Verification', {
+            'fields': ('admin_note', 'reviewed_by', 'reviewed_at'),
+        }),
+    )
     inlines = [ApplicationBookItemInline]
     actions = ('action_approve_applications', 'action_reject_applications')
 
-    @admin.display(description='Amount / Value (BDT)')
-    def contribution_display(self, obj):
-        return obj.contribution_bdt
+    @admin.display(description='Applicant')
+    def applicant_display(self, obj):
+        return obj.full_name_bn or (str(obj.user) if obj.user_id else '—')
+
+    @admin.display(description='Details')
+    def details_display(self, obj):
+        if obj.path == MembershipApplication.Path.DONATE:
+            if obj.book_donation_status:
+                return obj.get_book_donation_status_display()
+            return f'৳{obj.estimated_value_bdt}' if obj.estimated_value_bdt else 'বই ডোনেশন'
+        method = obj.payment_method_label if obj.payment_method else '—'
+        return f'৳{obj.fund_amount_bdt} ({method})'
 
     @admin.action(description='Approve selected applications (activate 3-year membership & sync donor)')
     def action_approve_applications(self, request, queryset):
@@ -51,7 +88,7 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
             count += 1
         self.message_user(
             request,
-            f'Approved {count} membership application(s) and activated 3-year membership.',
+            f'Approved {count} membership application(s).',
             level=messages.SUCCESS,
         )
 

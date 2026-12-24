@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.accounts.models import DeliveryAddress
@@ -29,7 +30,8 @@ from apps.circulation.validators import (
     validate_add_borrow,
     validate_add_buy,
 )
-from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS, PAYMENT_METHODS
+from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS
+from apps.core.models import get_active_payment_methods
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
 from apps.library.models import Book
 
@@ -337,7 +339,7 @@ def checkout_view(request):
         'default_zone': default_zone,
         'divisions': BANGLADESH_DIVISIONS,
         'districts': BANGLADESH_DISTRICTS,
-        'payment_methods': PAYMENT_METHODS,
+        'payment_methods': get_active_payment_methods(),
         'service_fee': service_fee,
         'courier_fee': courier_fee,
         'buy_subtotal': buy_subtotal,
@@ -384,7 +386,8 @@ def request_return_pickup_view(request, order_code):
         },
     )
     order.status = LoanOrder.Status.RETURN_REQUESTED
-    order.save(update_fields=['status'])
+    order.return_requested_at = timezone.now()
+    order.save(update_fields=['status', 'return_requested_at'])
     messages.success(request, 'ফেরত পিকআপ অনুরোধ গৃহীত হয়েছে — কুরিয়ার নির্ধারণ অপেক্ষমাণ।')
     return redirect('accounts:profile')
 

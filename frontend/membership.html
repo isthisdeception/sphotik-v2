@@ -17,247 +17,115 @@
   <div id="app-header"></div>
 
   <main class="container sphotik-container py-4 py-md-5">
+    <div class="mx-auto" style="max-width: 560px;">
 
-    <!-- ১. এডিটোরিয়াল হেডার ও মূল শর্তাবলি বার -->
-    <section class="mb-4">
+      <!-- মিনিমাল হেডার -->
       <div class="mb-4">
         <p class="eyebrow-label mb-1">স্ফটিক সদস্যপদ</p>
         <h1 class="h2 mb-2">সদস্য হোন</h1>
-        <p class="small text-muted-ink mb-0" style="max-width: 620px;">
-          দুটি সহজ উপায়ের যেকোনো একটিতে স্ফটিক-এর সদস্য হতে পারবেন—পুরোনো বই প্রদান করে অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে।
+        <p class="small text-muted-ink mb-0">
+          নিচের ফর্মটি পূরণ করে আবেদন করুন—যাচাইয়ের পর আপনার সদস্যপদ সক্রিয় করা হবে।
+          <a href="rules.html" class="text-brand text-decoration-underline fw-medium">নিয়মাবলি দেখুন</a>
         </p>
       </div>
 
-      <!-- ৪টি স্পষ্ট মূল শর্ত (হেয়ারলাইন স্ট্রিপ) -->
-      <div class="sphotik-card overflow-hidden">
-        <div class="row g-0">
-          <div class="col-md-3 sphotik-term-cell">
-            <div class="small text-muted-ink">মেয়াদ</div>
-            <div class="fw-semibold text-ink">৩ বছর</div>
-            <div class="small text-muted-ink">মেয়াদ শেষে নবায়নযোগ্য</div>
-          </div>
-          <div class="col-md-3 sphotik-term-cell">
-            <div class="small text-muted-ink">সর্বোচ্চ ধার</div>
-            <div class="fw-semibold text-ink">৫টি বই · ৳৩,০০০ পর্যন্ত</div>
-            <div class="small text-muted-ink">ব্যক্তিগত সীমার মধ্যে</div>
-          </div>
-          <div class="col-md-3 sphotik-term-cell">
-            <div class="small text-muted-ink">সময়সীমা ও সেবা ফি</div>
-            <div class="fw-semibold text-ink">৩০ দিন · সেবা ফি ৳১</div>
-            <div class="small text-muted-ink">সময় বাড়ানো যাবে</div>
-          </div>
-          <div class="col-md-3 sphotik-term-cell">
-            <div class="small text-muted-ink">নীতিমালা</div>
-            <div class="fw-semibold text-ink">অফেরতযোগ্য</div>
-            <div class="small text-muted-ink">প্রদত্ত বই বা উন্নয়ন তহবিল</div>
-          </div>
+      <!-- সক্রিয় সদস্য হলে শান্ত ব্যানার -->
+      <section id="activeMemberBanner" class="mb-4 d-none">
+        <div class="sphotik-card p-4">
+          <span class="sphotik-badge badge-sage mb-2"><i class="bi bi-check2-circle" aria-hidden="true"></i> সক্রিয় সদস্য</span>
+          <h2 class="h5 mb-1">আপনি ইতিমধ্যেই স্ফটিক-এর সদস্য</h2>
+          <p id="activeMemberSummary" class="small text-muted-ink mb-3"></p>
+          <a href="profile.html" class="btn btn-sphotik btn-sm btn-pill px-4">আমার প্রোফাইল দেখুন</a>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- সক্রিয় সদস্য হলে শান্ত ব্যানার -->
-    <section id="activeMemberBanner" class="mb-4 d-none">
-      <div class="sphotik-notice d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-        <div>
-          <strong class="d-block mb-1">আপনি ইতিমধ্যেই স্ফটিক-এর সক্রিয় সদস্য</strong>
-          <span id="activeMemberSummary" class="small"></span>
-        </div>
-        <a href="profile.html" class="btn btn-sphotik btn-sm flex-shrink-0">আমার প্রোফাইল দেখুন</a>
-      </div>
-    </section>
+      <!-- অপেক্ষমাণ যাচাইকরণ রসিদ -->
+      <section id="pendingReceiptSection" class="mb-4 d-none"></section>
 
-    <!-- ধাপ D: অপেক্ষমাণ যাচাইকরণ রসিদ কার্ড -->
-    <section id="pendingReceiptSection" class="mb-4 d-none"></section>
+      <!-- মিনিমাল সদস্যপদ ফর্ম -->
+      <section id="membershipFormSection" class="mb-4">
+        <form id="minimalMembershipForm" class="sphotik-card p-4 p-md-5" novalidate>
 
-    <!-- ধাপ A: দুটি সদস্যপদ বিকল্প নির্বাচন -->
-    <section id="membershipPathSection" class="mb-4">
-      <p class="eyebrow-label mb-2">ধাপ ১ · মাধ্যম নির্বাচন করুন</p>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="sphotik-card sphotik-card-selectable p-4 h-100" id="pathCardDonate" data-membership-path="donate" role="button" tabindex="0" aria-pressed="false">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="sphotik-badge badge-neutral">বিকল্প ১</span>
-              <i class="bi bi-book fs-5 text-brand" aria-hidden="true"></i>
-            </div>
-            <h2 class="h5 mb-2">পুরোনো বই প্রদানের মাধ্যমে</h2>
-            <p class="small text-muted-ink mb-0">
-              আপনার সংগ্রহে থাকা বই লাইব্রেরিতে যুক্ত করুন — যত মূল্যের বই দেবেন, তত মূল্যের বই একসাথে ধার নিতে পারবেন (সর্বোচ্চ ৳৩,০০০ ও ৫টি বই)।
-            </p>
-          </div>
-        </div>
+          <div id="membershipFormError" class="sphotik-notice-amber small mb-4 d-none" role="alert"></div>
 
-        <div class="col-md-6">
-          <div class="sphotik-card sphotik-card-selectable p-4 h-100" id="pathCardFund" data-membership-path="fund" role="button" tabindex="0" aria-pressed="false">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="sphotik-badge badge-neutral">বিকল্প ২</span>
-              <i class="bi bi-wallet2 fs-5 text-brand" aria-hidden="true"></i>
-            </div>
-            <h2 class="h5 mb-2">লাইব্রেরি উন্নয়ন তহবিলের মাধ্যমে</h2>
-            <p class="small text-muted-ink mb-0">
-              বই না থাকলে ৳৩০০ থেকে ৳৩,০০০ অবদান রেখে সদস্য হোন — অবদানের সমমূল্যের বই একসাথে ধার নিতে পারবেন (৩ বছর মেয়াদ)।
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ধাপ B: বাধ্যতামূলক লগইন গেট (অতিথি হলে) -->
-    <section id="guestLoginGate" class="mb-4 d-none">
-      <div class="sphotik-card p-4 p-md-5 text-center">
-        <i class="bi bi-lock fs-2 text-brand d-block mb-2" aria-hidden="true"></i>
-        <h2 class="h5 mb-2">সদস্যপদের আবেদন করতে হলে আগে লগইন করতে হবে।</h2>
-        <p class="small text-muted-ink mb-4">
-          আপনার আবেদনটি আপনার অ্যাকাউন্টের সাথে যুক্ত থাকবে যাতে অ্যাডমিন যাচাইয়ের পর সদস্যপদ সক্রিয় করা যায়।
-        </p>
-        <a id="guestLoginGateBtn" href="login.html?next=membership.html" class="btn btn-sphotik btn-pill px-4">
-          লগইন / অ্যাকাউন্ট তৈরি করুন
-        </a>
-      </div>
-    </section>
-
-    <!-- ধাপ C: ডাইনামিক আবেদন ফর্ম ১ (বই প্রদান) -->
-    <section id="donateFormSection" class="mb-4 d-none">
-      <form id="donateApplicationForm" class="sphotik-card p-4 p-md-5" novalidate>
-        <div class="mb-4 pb-3 border-bottom">
-          <p class="eyebrow-label mb-1">বিকল্প ১ · বই প্রদানের আবেদন</p>
-          <h2 class="h4 mb-1">আপনার বইয়ের তালিকা ও যোগাযোগের তথ্য</h2>
-          <p class="small text-muted-ink mb-0">আবেদন জমা দেওয়ার পর অ্যাডমিন যাচাই করে আপনার সদস্যপদ সক্রিয় করবেন।</p>
-        </div>
-
-        <!-- যোগাযোগের তথ্য -->
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <label for="donateName" class="form-label">পূর্ণ নাম</label>
-            <input id="donateName" type="text" class="form-control" required>
-          </div>
-          <div class="col-md-6">
-            <label for="donatePhone" class="form-label">মোবাইল নম্বর</label>
-            <input id="donatePhone" type="tel" class="form-control" placeholder="০১৭XX-XXXXXX" required>
-          </div>
-          <div class="col-md-5">
-            <label for="donateDistrict" class="form-label">জেলা (৬৪ জেলা)</label>
-            <select id="donateDistrict" class="form-select" required></select>
-          </div>
-          <div class="col-md-7">
-            <label for="donateAddress" class="form-label">সম্পূর্ণ ঠিকানা</label>
-            <input id="donateAddress" type="text" class="form-control" placeholder="বাসা, রোড, এলাকা / থানা" required>
-          </div>
-        </div>
-
-        <!-- বইয়ের তালিকা যোগ করুন (Dynamic Repeatable Rows) -->
-        <div class="mb-4">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-            <div>
-              <h3 class="h6 mb-0">বইয়ের তালিকা যোগ করুন</h3>
-              <div class="small text-muted-ink">প্রতিটি বইয়ের নাম, লেখক ও মুদ্রিত/আনুমানিক মূল্য লিখুন।</div>
-            </div>
-            <button type="button" id="addBookRowBtn" class="btn btn-sphotik-outline btn-sm">
-              <i class="bi bi-plus-lg" aria-hidden="true"></i> আরও বই যোগ করুন
-            </button>
+          <!-- ১. নাম -->
+          <div class="mb-3">
+            <label for="memberName" class="form-label">নাম <span class="text-danger">*</span></label>
+            <input id="memberName" type="text" class="form-control" placeholder="আপনার পূর্ণ নাম" required>
           </div>
 
-          <div id="donateBookRows" class="d-flex flex-column gap-3"></div>
-        </div>
+          <!-- ২. ফোন নম্বর -->
+          <div class="mb-3">
+            <label for="memberPhone" class="form-label">ফোন নম্বর <span class="text-danger">*</span></label>
+            <input id="memberPhone" type="tel" class="form-control" placeholder="০১৭XX-XXXXXX" required>
+          </div>
 
-        <!-- লাইভ গণনা সারাংশ বক্স -->
-        <div id="donateLiveSummary" class="sphotik-notice mb-4"></div>
+          <!-- ৩. হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক) -->
+          <div class="mb-3">
+            <label for="memberWhatsapp" class="form-label">
+              হোয়াটসঅ্যাপ নম্বর <span class="text-muted-ink fw-normal">(ঐচ্ছিক)</span>
+            </label>
+            <input id="memberWhatsapp" type="tel" class="form-control" placeholder="না দিলেও চলবে">
+          </div>
 
-        <!-- বই হস্তান্তরের মাধ্যম -->
-        <div class="mb-4">
-          <label class="form-label d-block">বই হস্তান্তরের মাধ্যম</label>
-          <div class="row g-2">
-            <div class="col-sm-6">
-              <label class="mfs-option-card d-flex align-items-start gap-2 w-100">
-                <input class="form-check-input mt-1" type="radio" name="handoverMethod" value="courier" checked>
-                <span>
-                  <strong class="d-block small text-ink">কুরিয়ারে পাঠাব</strong>
-                  <span class="small text-muted-ink">আবেদন যাচাইয়ের পর লাইব্রেরির ঠিকানায় কুরিয়ার করবেন</span>
-                </span>
+          <!-- ৪. সদস্য হওয়ার মাধ্যম (ড্রপডাউন) -->
+          <div class="mb-4">
+            <label for="membershipPathSelect" class="form-label">সদস্য হওয়ার মাধ্যম <span class="text-danger">*</span></label>
+            <select id="membershipPathSelect" class="form-select" required>
+              <option value="" selected disabled>মাধ্যম নির্বাচন করুন</option>
+              <option value="donate">বই ডোনেশনের মাধ্যমে</option>
+              <option value="fund">টাকা দিয়ে</option>
+            </select>
+          </div>
+
+          <!-- শর্তসাপেক্ষ অংশ ক: বই ডোনেশনের মাধ্যমে -->
+          <div id="donatePathFields" class="mb-4 pt-3 border-top d-none">
+            <label class="form-label d-block mb-2">বই ডোনেশনের অবস্থা <span class="text-danger">*</span></label>
+            <div class="d-flex flex-column gap-2">
+              <label class="mfs-option-card d-flex align-items-center gap-2 w-100 mb-0">
+                <input class="form-check-input mt-0" type="radio" name="bookDonationStatus" value="already_donated">
+                <span class="small fw-medium text-ink">ইতিমধ্যে বই ডোনেট করেছি</span>
               </label>
-            </div>
-            <div class="col-sm-6">
-              <label class="mfs-option-card d-flex align-items-start gap-2 w-100">
-                <input class="form-check-input mt-1" type="radio" name="handoverMethod" value="dhaka_pickup">
-                <span>
-                  <strong class="d-block small text-ink">ঢাকায় পিকআপ অনুরোধ</strong>
-                  <span class="small text-muted-ink">ঢাকার ভেতরে হলে আমাদের প্রতিনিধি সংগ্রহ করবেন</span>
-                </span>
+              <label class="mfs-option-card d-flex align-items-center gap-2 w-100 mb-0">
+                <input class="form-check-input mt-0" type="radio" name="bookDonationStatus" value="want_to_donate">
+                <span class="small fw-medium text-ink">বই ডোনেট করতে চাই</span>
               </label>
             </div>
           </div>
-        </div>
 
-        <!-- অফেরতযোগ্য সম্মতি -->
-        <div class="form-check mb-4">
-          <input class="form-check-input" type="checkbox" id="donateNonRefundable" required>
-          <label class="form-check-label small" for="donateNonRefundable">
-            আমি জানি যে সদস্যপদের জন্য প্রদত্ত বইসমূহ <strong>অফেরতযোগ্য</strong>, সদস্যপদের মেয়াদ <strong>৩ বছর</strong>, এবং অ্যাডমিন যাচাইয়ের পর সদস্যপদ সক্রিয় হবে।
-          </label>
-        </div>
+          <!-- শর্তসাপেক্ষ অংশ খ: টাকা দিয়ে -->
+          <div id="fundPathFields" class="mb-4 pt-3 border-top d-none">
+            <!-- ৫টি নির্ধারিত পরিমাণ (৳৩০০ – ৳২,৫০০) -->
+            <div class="mb-3">
+              <label class="form-label d-block mb-2">টাকার পরিমাণ নির্বাচন করুন <span class="text-danger">*</span></label>
+              <div id="fundPresetChips" class="d-flex flex-wrap gap-2 mb-3"></div>
 
-        <div id="donateFormError" class="small mb-3 d-none" style="color: var(--danger-text);"></div>
-
-        <button type="submit" class="btn btn-sphotik btn-pill px-4">আবেদন জমা দিন</button>
-      </form>
-    </section>
-
-    <!-- ধাপ C: ডাইনামিক আবেদন ফর্ম ২ (লাইব্রেরি উন্নয়ন তহবিল) -->
-    <section id="fundFormSection" class="mb-4 d-none">
-      <form id="fundApplicationForm" class="sphotik-card p-4 p-md-5" novalidate>
-        <div class="mb-4 pb-3 border-bottom">
-          <p class="eyebrow-label mb-1">বিকল্প ২ · লাইব্রেরি উন্নয়ন তহবিল</p>
-          <h2 class="h4 mb-1">উন্নয়ন তহবিল অবদান ও পেমেন্ট তথ্য</h2>
-          <p class="small text-muted-ink mb-0">সর্বনিম্ন ৳৩০০ থেকে সর্বোচ্চ ৳৩,০০০ অবদান রেখে ৩ বছরের সদস্যপদ নিন।</p>
-        </div>
-
-        <!-- পরিমাণ নির্বাচন -->
-        <div class="mb-4">
-          <label class="form-label d-block">অবদানের পরিমাণ নির্বাচন করুন (৳৩০০ – ৳৩,০০০)</label>
-          <div id="fundPresetChips" class="d-flex flex-wrap gap-2 mb-3"></div>
-          <div class="row g-3 align-items-center">
-            <div class="col-sm-5">
-              <label for="fundAmountInput" class="form-label small text-muted-ink">অথবা নিজের পছন্দমতো পরিমাণ (টাকা)</label>
-              <input id="fundAmountInput" type="text" inputmode="numeric" class="form-control" value="1000" required>
+              <!-- কাস্টম পরিমাণ ঘর -->
+              <div>
+                <label for="customAmountInput" class="form-label small text-muted-ink mb-1">অথবা কাস্টম পরিমাণ (টাকা)</label>
+                <input id="customAmountInput" type="text" inputmode="numeric" class="form-control" placeholder="যেমন: ৭৫০ বা ৩০০০">
+              </div>
             </div>
-            <div class="col-sm-7">
-              <div id="fundLimitPreview" class="sphotik-notice mb-0"></div>
+
+            <!-- সেন্ড মানি পেমেন্ট তথ্য -->
+            <div class="mb-3">
+              <label class="form-label d-block mb-2">সেন্ড মানি করুন</label>
+              <div id="mfsOptionsGrid" class="row g-2 mb-2"></div>
+              <div id="selectedMfsBox" class="p-3 bg-paper border rounded"></div>
+            </div>
+
+            <!-- ট্রানজেকশন আইডি -->
+            <div class="mb-0">
+              <label for="memberTrxId" class="form-label">ট্রানজেকশন আইডি (Transaction ID) <span class="text-danger">*</span></label>
+              <input id="memberTrxId" type="text" class="form-control" placeholder="যেমন: BKS8M42P9Q">
             </div>
           </div>
-        </div>
 
-        <!-- ম্যানুয়াল MFS পেমেন্ট মাধ্যম -->
-        <div class="mb-4">
-          <label class="form-label d-block">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
-          <div id="mfsOptionsGrid" class="row g-2 mb-3"></div>
-          <div id="selectedMfsDetails" class="p-3 bg-paper border rounded"></div>
-        </div>
+          <button type="submit" class="btn btn-sphotik btn-pill w-100 py-2">আবেদন জমা দিন</button>
+        </form>
+      </section>
 
-        <!-- প্রেরকের তথ্য ও Transaction ID -->
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <label for="fundSenderPhone" class="form-label">প্রেরকের মোবাইল নম্বর</label>
-            <input id="fundSenderPhone" type="tel" class="form-control" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" required>
-          </div>
-          <div class="col-md-6">
-            <label for="fundTrxId" class="form-label">Transaction ID</label>
-            <input id="fundTrxId" type="text" class="form-control" placeholder="যেমন: BKS8M42P9Q" required>
-          </div>
-        </div>
-
-        <!-- অফেরতযোগ্য সম্মতি -->
-        <div class="form-check mb-4">
-          <input class="form-check-input" type="checkbox" id="fundNonRefundable" required>
-          <label class="form-check-label small" for="fundNonRefundable">
-            আমি জানি যে লাইব্রেরি উন্নয়ন তহবিলের অবদান <strong>অফেরতযোগ্য</strong>, সদস্যপদের মেয়াদ <strong>৩ বছর</strong>, এবং অ্যাডমিন যাচাইয়ের পর সদস্যপদ সক্রিয় হবে।
-          </label>
-        </div>
-
-        <div id="fundFormError" class="small mb-3 d-none" style="color: var(--danger-text);"></div>
-
-        <button type="submit" class="btn btn-sphotik btn-pill px-4">যাচাইয়ের জন্য জমা দিন</button>
-      </form>
-    </section>
-
+    </div>
   </main>
 
   <div id="app-footer"></div>

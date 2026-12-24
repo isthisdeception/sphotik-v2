@@ -58,7 +58,7 @@
     <form method="post" action="{% url 'circulation:checkout' %}" id="checkoutForm" novalidate>
       {% csrf_token %}
       <input type="hidden" name="use_new_address" id="useNewAddressInput" value="{% if addresses %}0{% else %}1{% endif %}">
-      <input type="hidden" name="mfs_provider" id="checkoutMfsProviderInput" value="bkash">
+      <input type="hidden" name="mfs_provider" id="checkoutMfsProviderInput" value="{% if payment_methods %}{{ payment_methods.0.id }}{% endif %}">
 
       <div class="row g-4 align-items-start">
         <!-- বাম কলাম: ঠিকানা, কুরিয়ার এলাকা, পেমেন্ট মাধ্যম -->
@@ -181,31 +181,40 @@
               <label class="checkout-choice-card" id="payCardMfs">
                 <input class="form-check-input mt-1" type="radio" name="payment_method" value="mfs">
                 <span>
-                  <strong class="small text-ink d-block">অগ্রিম মোবাইল ব্যাংকিং (বিকাশ / নগদ / রকেট)</strong>
+                  <strong class="small text-ink d-block">
+                    অগ্রিম মোবাইল ব্যাংকিং
+                    {% if payment_methods %}
+                      ({% for m in payment_methods %}{{ m.name_bn }}{% if not forloop.last %} / {% endif %}{% endfor %})
+                    {% endif %}
+                  </strong>
                   <span class="small text-muted-ink">সেন্ড মানি করে Transaction ID দিন—অর্ডার দ্রুত প্রস্তুত হবে।</span>
                 </span>
               </label>
             </div>
 
             <div id="checkoutMfsPanel" class="mt-3 pt-3 border-top d-none">
-              <div class="row g-2 mb-3">
-                {% for m in payment_methods %}
-                  <div class="col-4">
-                    <button
-                      type="button"
-                      class="mfs-option-card w-100 text-start {% if forloop.first %}is-selected{% endif %}"
-                      data-co-mfs="{{ m.id }}"
-                      data-mfs-name="{{ m.name_bn }}"
-                      data-mfs-num="{{ m.account_number }}"
-                      data-mfs-num-bn="{{ m.account_number_bn }}"
-                    >
-                      <div class="fw-semibold small text-ink">{{ m.name_bn }}</div>
-                      <div class="text-muted-ink" style="font-size: 0.72rem;">{{ m.type_bn }}</div>
-                    </button>
-                  </div>
-                {% endfor %}
-              </div>
-              <div id="checkoutMfsNumberBox" class="p-3 bg-paper border rounded mb-3"></div>
+              {% if payment_methods %}
+                <div class="row g-2 mb-3">
+                  {% for m in payment_methods %}
+                    <div class="col-6 col-sm-4">
+                      <button
+                        type="button"
+                        class="mfs-option-card w-100 text-start {% if forloop.first %}is-selected{% endif %}"
+                        data-co-mfs="{{ m.id }}"
+                        data-mfs-name="{{ m.name_bn }}"
+                        data-mfs-num="{{ m.account_number }}"
+                        data-mfs-num-bn="{{ m.account_number_bn }}"
+                      >
+                        <div class="fw-semibold small text-ink">{{ m.name_bn }}</div>
+                        <div class="text-muted-ink" style="font-size: 0.72rem;">{{ m.type_bn }}</div>
+                      </button>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div id="checkoutMfsNumberBox" class="p-3 bg-paper border rounded mb-3"></div>
+              {% else %}
+                <div class="sphotik-notice-amber small mb-3">এই মুহূর্তে কোনো মোবাইল ব্যাংকিং মাধ্যম সক্রিয় নেই।</div>
+              {% endif %}
               <div class="row g-3">
                 <div class="col-sm-6">
                   <label for="checkoutMfsSender" class="form-label">প্রেরকের মোবাইল নম্বর</label>

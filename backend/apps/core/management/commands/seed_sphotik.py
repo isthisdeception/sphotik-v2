@@ -11,6 +11,8 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.accounts.models import DeliveryAddress, User
+from apps.core.constants import PAYMENT_METHODS as DEFAULT_PAYMENT_METHODS
+from apps.core.models import PaymentMethod
 from apps.donations.models import DonatedBook, Donor
 from apps.library.models import Book, BookRequest, Category, SavedBook
 from apps.memberships.models import MembershipApplication
@@ -550,6 +552,21 @@ class Command(BaseCommand):
                 sender_phone='01819672310',
                 transaction_id='BKS9K42M8P',
                 non_refundable_accepted=True,
+            )
+
+        # Seed default PaymentMethods idempotently (admin edits are preserved)
+        for idx, pm in enumerate(DEFAULT_PAYMENT_METHODS, start=1):
+            PaymentMethod.objects.get_or_create(
+                slug=pm['id'],
+                defaults={
+                    'name_bn': pm['name_bn'],
+                    'type_bn': pm['type_bn'],
+                    'account_number': pm['account_number'],
+                    'account_number_bn': pm['account_number_bn'],
+                    'instruction_bn': pm['instruction_bn'],
+                    'is_active': True,
+                    'display_order': idx,
+                },
             )
 
         # Sample BookRequest

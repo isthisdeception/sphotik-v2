@@ -14,6 +14,7 @@ admin.site.index_title = 'Library Management'
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('rules/', core_views.rules_view, name='rules'),
+    path('api/payment-methods/', core_views.api_payment_methods, name='api_payment_methods'),
     path('', include('apps.accounts.urls')),
     path('', include('apps.donations.urls')),
     path('', include('apps.memberships.urls')),

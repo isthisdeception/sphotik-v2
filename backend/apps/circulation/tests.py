@@ -212,13 +212,23 @@ class CirculationCartStep7Tests(TestCase):
         self.assertTrue(ReturnPickupRequest.objects.filter(order=order).exists())
 
     def test_admin_order_lifecycle_renewal_and_idempotent_stock_restore(self):
-        from apps.circulation.models import LoanRenewalRequest, ReturnPickupRequest
+        from django.contrib import admin as django_admin
+
+        from apps.circulation.models import Cart, LoanRenewalRequest, ReturnPickupRequest
         from apps.circulation.services import (
             approve_renewal_request,
+            assign_return_courier,
             complete_order_and_restore_stock,
             mark_order_delivered,
             mark_order_dispatched,
         )
+
+        # Unified Admin check: ONLY LoanOrder is registered under Circulation & Orders
+        self.assertIn(LoanOrder, django_admin.site._registry)
+        self.assertNotIn(Cart, django_admin.site._registry)
+        self.assertNotIn(PurchasedBookItem, django_admin.site._registry)
+        self.assertNotIn(ReturnPickupRequest, django_admin.site._registry)
+        self.assertNotIn(LoanRenewalRequest, django_admin.site._registry)
 
         active = User.objects.get(email='rafiul@sphotik.com')
         self.client.force_login(active)
@@ -226,6 +236,7 @@ class CirculationCartStep7Tests(TestCase):
         orig_avail = guru.available_copies
 
         self._post_json('circulation:api_cart_borrow_add', {'book_id': guru.id})
+        self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id, 'quantity': 1})
         addr = DeliveryAddress.objects.filter(user=active).first()
         self.client.post(reverse('circulation:checkout'), {
             'use_new_address': '0',
@@ -237,12 +248,13 @@ class CirculationCartStep7Tests(TestCase):
         guru.refresh_from_db()
         self.assertEqual(guru.available_copies, orig_avail - 1)
 
-        # Dispatch -> Step 2
+        # Stage 2: Dispatch
         mark_order_dispatched(order, tracking_info='Steadfast #SF-1001')
         order.refresh_from_db()
         self.assertEqual(order.step_index, 2)
+        self.assertIsNotNone(order.dispatched_at)
 
-        # Deliver -> Step 3 + 30-day due date
+        # Stage 3: Deliver -> 30-day due date
         mark_order_delivered(order)
         order.refresh_from_db()
         self.assertEqual(order.step_index, 3)
@@ -256,14 +268,37 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(ren.status, LoanRenewalRequest.Status.APPROVED)
         self.assertEqual(order.due_date, base_due + timedelta(days=15))
 
-        # Request return + Complete -> restores stock idempotently (calling twice never over-increments)
+        # Stage 4 -> Stage 5: Return request + Assign Return Courier
         ReturnPickupRequest.objects.create(
             order=order, preferred_date=timezone.localdate(), pickup_address_bn='ঢাকা',
         )
-        complete_order_and_restore_stock(order)
+        assign_return_courier(order, return_courier_info='Pathao Pickup #PT-909')
+        order.refresh_from_db()
+        self.assertEqual(order.step_index, 5)
+        self.assertEqual(order.status, LoanOrder.Status.RETURN_COURIER_ASSIGNED)
+        self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.SCHEDULED)
+
+        # Test unified Django Admin changelist, filters, change view, and one-click advance to Stage 6
+        admin_user = User.objects.get(username='admin')
+        self.client.force_login(admin_user)
+        changelist_url = reverse('admin:circulation_loanorder_changelist')
+
+        for query in ('', '?stage=return_courier_assigned', '?time_range=today', '?attention=returning', '?order_type=loan_and_purchase'):
+            resp = self.client.get(changelist_url + query)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, order.order_code)
+
+        change_url = reverse('admin:circulation_loanorder_change', args=[order.pk])
+        self.assertEqual(self.client.get(change_url).status_code, 200)
+
+        # One-click advance button on changelist -> Stage 6 (Returned to Library + restore stock)
+        adv_resp = self.client.post(changelist_url, {'_advance_order': f'{order.pk}:completed'})
+        self.assertEqual(adv_resp.status_code, 302)
+
+        # Calling complete a second time stays idempotent (never over-increments stock)
         complete_order_and_restore_stock(order)
         order.refresh_from_db()
         guru.refresh_from_db()
-        self.assertEqual(order.step_index, 5)
+        self.assertEqual(order.step_index, 6)
         self.assertEqual(guru.available_copies, orig_avail)
         self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.PICKED_UP)

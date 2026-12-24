@@ -193,7 +193,13 @@
           {% endfor %}
         </div>
 
-        {% if return_pickup %}
+        {% if active_loan.status == 'return_courier_assigned' %}
+          <div class="sphotik-notice small mb-3">
+            <i class="bi bi-truck me-1" aria-hidden="true"></i>
+            <strong>ফেরত কুরিয়ার নির্ধারিত হয়েছে</strong>
+            {% if active_loan.return_courier_info %}· {{ active_loan.return_courier_info }}{% endif %}
+          </div>
+        {% elif return_pickup %}
           <div class="sphotik-notice small mb-3">
             <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
             <strong>ফেরত পিকআপ অনুরোধ গৃহীত (কুরিয়ার নির্ধারণ অপেক্ষমাণ)</strong>

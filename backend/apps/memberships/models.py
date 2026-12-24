@@ -20,13 +20,18 @@ def generate_application_code() -> str:
 
 class MembershipApplication(models.Model):
     class Path(models.TextChoices):
-        DONATE = 'donate', 'পুরোনো বই প্রদান'
-        FUND = 'fund', 'লাইব্রেরি উন্নয়ন তহবিল'
+        DONATE = 'donate', 'বই ডোনেশনের মাধ্যমে'
+        FUND = 'fund', 'টাকা দিয়ে'
 
     class Status(models.TextChoices):
         PENDING = 'pending', 'যাচাইকরণ অপেক্ষমাণ'
         APPROVED = 'approved', 'অনুমোদিত'
         REJECTED = 'rejected', 'বাতিল'
+
+    class BookDonationStatus(models.TextChoices):
+        EMPTY = '', '—'
+        ALREADY_DONATED = 'already_donated', 'ইতিমধ্যে বই ডোনেট করেছি'
+        WANT_TO_DONATE = 'want_to_donate', 'বই ডোনেট করতে চাই'
 
     class HandoverMethod(models.TextChoices):
         EMPTY = '', '—'
@@ -42,18 +47,28 @@ class MembershipApplication(models.Model):
     application_code = models.CharField('Application code', max_length=32, unique=True, blank=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name='membership_applications',
-        verbose_name='Applicant',
+        verbose_name='Applicant account',
     )
     path = models.CharField('Path', max_length=20, choices=Path.choices)
     status = models.CharField('Status', max_length=20, choices=Status.choices, default=Status.PENDING)
 
-    # Contact & handover (Path 1 primarily; also populated for Path 2)
-    full_name_bn = models.CharField('Full name (Bangla)', max_length=150, blank=True)
+    # Contact info
+    full_name_bn = models.CharField('Full name', max_length=150, blank=True)
     phone = models.CharField('Phone', max_length=25, blank=True)
+    whatsapp_number = models.CharField('WhatsApp number (optional)', max_length=25, blank=True)
     district_bn = models.CharField('District', max_length=60, choices=DISTRICT_CHOICES, blank=True, default='ঢাকা')
     address_bn = models.CharField('Full address', max_length=255, blank=True)
+    book_donation_status = models.CharField(
+        'Book donation status',
+        max_length=25,
+        choices=BookDonationStatus.choices,
+        blank=True,
+        default=BookDonationStatus.EMPTY,
+    )
     handover_method = models.CharField(
         'Handover method',
         max_length=20,
@@ -67,10 +82,9 @@ class MembershipApplication(models.Model):
     fund_amount_bdt = models.PositiveIntegerField('Development fund amount (BDT)', default=0)
     payment_method = models.CharField(
         'Payment method',
-        max_length=20,
-        choices=PaymentMethod.choices,
+        max_length=50,
         blank=True,
-        default=PaymentMethod.EMPTY,
+        default='',
     )
     sender_phone = models.CharField('Sender phone', max_length=25, blank=True)
     transaction_id = models.CharField('Transaction ID', max_length=80, blank=True)
@@ -95,7 +109,8 @@ class MembershipApplication(models.Model):
         ordering = ['-submitted_at']
 
     def __str__(self):
-        return f'{self.application_code} — {self.user} ({self.get_path_display()})'
+        applicant = self.full_name_bn or (str(self.user) if self.user_id else self.phone or 'Guest')
+        return f'{self.application_code} — {applicant} ({self.get_path_display()})'
 
     def save(self, *args, **kwargs):
         if not self.application_code:
@@ -104,6 +119,11 @@ class MembershipApplication(models.Model):
                 code = generate_application_code()
             self.application_code = code
         super().save(*args, **kwargs)
+
+    @property
+    def payment_method_label(self) -> str:
+        from apps.core.models import get_payment_method_label
+        return get_payment_method_label(self.payment_method)
 
     @property
     def contribution_bdt(self) -> int:

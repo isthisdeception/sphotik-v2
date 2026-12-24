@@ -14,11 +14,10 @@ from django.utils import timezone
 from apps.accounts.models import DeliveryAddress, normalize_bd_phone
 from apps.circulation.models import LoanOrder, LoanOrderBook, PurchasedBookItem
 from apps.circulation.validators import get_active_loan_summary, get_or_create_cart
-from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS, PAYMENT_METHODS
+from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS
+from apps.core.models import get_active_payment_methods, get_payment_method_label
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
 from apps.library.models import Book
-
-MFS_LABELS = {m['id']: m['name_bn'] for m in PAYMENT_METHODS}
 
 
 @transaction.atomic
@@ -95,8 +94,10 @@ def place_order(user, payload: dict) -> LoanOrder:
     mfs_sender = ''
     mfs_trx = ''
     if payment_method == LoanOrder.PaymentMethod.MFS:
-        provider_id = (payload.get('mfs_provider') or 'bkash').strip()
-        mfs_provider = MFS_LABELS.get(provider_id, 'বিকাশ')
+        active_methods = get_active_payment_methods()
+        default_provider = active_methods[0]['id'] if active_methods else ''
+        provider_id = (payload.get('mfs_provider') or default_provider).strip()
+        mfs_provider = get_payment_method_label(provider_id) if provider_id else 'মোবাইল ব্যাংকিং'
         mfs_sender = (payload.get('mfs_sender_phone') or '').strip()
         mfs_trx = (payload.get('mfs_trx_id') or '').strip().upper()
         if not mfs_sender or not mfs_trx:
@@ -204,39 +205,69 @@ def place_order(user, payload: dict) -> LoanOrder:
 
 @transaction.atomic
 def mark_order_dispatched(order: LoanOrder, tracking_info: str = '') -> LoanOrder:
-    """Transition a received loan order to dispatched (Step 2 of 5-step journey)."""
+    """Transition a received loan order to dispatched (Stage 2 of 6-stage journey)."""
     locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
     if locked.status == LoanOrder.Status.COMPLETED:
         return locked
     locked.status = LoanOrder.Status.DISPATCHED
+    if not locked.dispatched_at:
+        locked.dispatched_at = timezone.now()
     if tracking_info:
         locked.courier_tracking_info = tracking_info
     elif locked.courier_tracking_info == 'কুরিয়ার বুকিং প্রক্রিয়াধীন':
         locked.courier_tracking_info = f'কুরিয়ারে পাঠানো হয়েছে · {locked.order_code}'
-    locked.save(update_fields=['status', 'courier_tracking_info'])
+    locked.save(update_fields=['status', 'dispatched_at', 'courier_tracking_info'])
     return locked
 
 
 @transaction.atomic
 def mark_order_delivered(order: LoanOrder) -> LoanOrder:
-    """Mark order delivered to reader and start the 30-day reading countdown."""
+    """Mark order delivered to reader and start the 30-day reading countdown (Stage 3)."""
     locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
     if locked.status == LoanOrder.Status.COMPLETED:
         return locked
     now = timezone.now()
     loan_days = settings.SPHOTIK_RULES.get('LOAN_DAYS', 30)
     locked.status = LoanOrder.Status.DELIVERED
+    if not locked.dispatched_at:
+        locked.dispatched_at = now
     locked.delivered_at = now
     locked.due_date = timezone.localdate() + timedelta(days=loan_days)
-    locked.save(update_fields=['status', 'delivered_at', 'due_date'])
+    locked.save(update_fields=['status', 'dispatched_at', 'delivered_at', 'due_date'])
+    return locked
+
+
+@transaction.atomic
+def assign_return_courier(order: LoanOrder, return_courier_info: str = '') -> LoanOrder:
+    """Assign return pickup courier after member requests return (Stage 5 of 6-stage journey)."""
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    if locked.status == LoanOrder.Status.COMPLETED:
+        return locked
+    now = timezone.now()
+    locked.status = LoanOrder.Status.RETURN_COURIER_ASSIGNED
+    if not locked.return_requested_at:
+        locked.return_requested_at = now
+    locked.return_courier_assigned_at = now
+    if return_courier_info:
+        locked.return_courier_info = return_courier_info
+    elif not locked.return_courier_info:
+        locked.return_courier_info = f'ফেরত কুরিয়ার নির্ধারিত হয়েছে · {locked.order_code}'
+    locked.save(update_fields=[
+        'status', 'return_requested_at', 'return_courier_assigned_at', 'return_courier_info',
+    ])
+
+    from apps.circulation.models import ReturnPickupRequest
+    ReturnPickupRequest.objects.filter(order=locked).update(
+        status=ReturnPickupRequest.Status.SCHEDULED
+    )
     return locked
 
 
 @transaction.atomic
 def complete_order_and_restore_stock(order: LoanOrder) -> LoanOrder:
     """
-    Idempotently mark a returned order Completed and atomically restore
-    available_copies (capped at total_copies) for every borrowed book.
+    Idempotently mark a returned order Completed (Stage 6: Returned to Library) and
+    atomically restore available_copies (capped at total_copies) for every borrowed book.
     """
     locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
     if locked.status == LoanOrder.Status.COMPLETED:
@@ -286,3 +317,16 @@ def approve_renewal_request(renewal) -> object:
     locked_req.status = LoanRenewalRequest.Status.APPROVED
     locked_req.save(update_fields=['status'])
     return locked_req
+
+
+@transaction.atomic
+def approve_pending_renewals_for_order(order: LoanOrder) -> int:
+    """Approve all pending renewal requests belonging to an order."""
+    from apps.circulation.models import LoanRenewalRequest
+
+    pending = list(
+        LoanRenewalRequest.objects.filter(order=order, status=LoanRenewalRequest.Status.PENDING)
+    )
+    for req in pending:
+        approve_renewal_request(req)
+    return len(pending)

@@ -1,0 +1,80 @@
+"""
+SPHOTIK (স্ফটিক) — Core Site Configuration Models
+Database-driven PaymentMethod records managed via Django Admin so payment
+providers, account numbers, types, and instructions are never hardcoded.
+"""
+
+from django.db import models
+
+from apps.core.templatetags.sphotik_tags import to_bn
+
+
+class PaymentMethod(models.Model):
+    slug = models.SlugField(
+        'Identifier (slug)',
+        max_length=50,
+        unique=True,
+        help_text='Short unique key, e.g. bkash, nagad, rocket, upay, bank',
+    )
+    name_bn = models.CharField('Name (Bangla)', max_length=80, help_text='e.g. বিকাশ, নগদ, রকেট')
+    type_bn = models.CharField(
+        'Account type (Bangla)',
+        max_length=100,
+        blank=True,
+        default='পার্সোনাল (সেন্ড মানি)',
+        help_text='e.g. মার্চেন্ট / সেন্ড মানি, পার্সোনাল (সেন্ড মানি)',
+    )
+    account_number = models.CharField('Account number', max_length=60, help_text='e.g. 01711-000124')
+    account_number_bn = models.CharField(
+        'Account number (Bangla)',
+        max_length=60,
+        blank=True,
+        help_text='Leave blank to auto-convert English digits to Bangla.',
+    )
+    instruction_bn = models.TextField(
+        'Instruction (Bangla)',
+        blank=True,
+        help_text='Optional payment instruction shown to users.',
+    )
+    is_active = models.BooleanField('Active', default=True)
+    display_order = models.PositiveSmallIntegerField('Display order', default=1)
+    updated_at = models.DateTimeField('Updated at', auto_now=True)
+
+    class Meta:
+        verbose_name = 'Payment method'
+        verbose_name_plural = 'Payment methods'
+        ordering = ['display_order', 'id']
+
+    def __str__(self):
+        return f'{self.name_bn} ({self.account_number})'
+
+    def save(self, *args, **kwargs):
+        if not self.account_number_bn and self.account_number:
+            self.account_number_bn = to_bn(self.account_number)
+        if not self.instruction_bn and self.name_bn:
+            self.instruction_bn = f'{self.name_bn} থেকে সেন্ড মানি করে নিচে Transaction ID লিখুন।'
+        super().save(*args, **kwargs)
+
+    def to_dict(self) -> dict:
+        return {
+            'id': self.slug,
+            'slug': self.slug,
+            'name_bn': self.name_bn,
+            'type_bn': self.type_bn,
+            'account_number': self.account_number,
+            'account_number_bn': self.account_number_bn or to_bn(self.account_number),
+            'instruction_bn': self.instruction_bn,
+        }
+
+
+def get_active_payment_methods() -> list[dict]:
+    """Return all active payment methods ordered by display_order."""
+    return [pm.to_dict() for pm in PaymentMethod.objects.filter(is_active=True).order_by('display_order', 'id')]
+
+
+def get_payment_method_label(slug: str) -> str:
+    """Resolve a payment method slug to its Bangla display name from DB."""
+    if not slug:
+        return '—'
+    pm = PaymentMethod.objects.filter(slug=slug).only('name_bn').first()
+    return pm.name_bn if pm else slug
