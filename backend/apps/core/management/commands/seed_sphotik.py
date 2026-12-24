@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.accounts.models import DeliveryAddress, User
 from apps.donations.models import DonatedBook, Donor
 from apps.library.models import Book, BookRequest, Category, SavedBook
+from apps.memberships.models import MembershipApplication
 
 CATEGORIES_SEED = [
     (1, 'uponyas', 'উপন্যাস', 'Novel'),
@@ -533,6 +534,22 @@ class Command(BaseCommand):
                 address_line_bn='রোড নং ৪, হাউস ১৬, নাসিরাবাদ হাউজিং সোসাইটি',
                 phone='01819672310',
                 is_default=True,
+            )
+
+        # Ensure demo pending user has a pending MembershipApplication
+        if not MembershipApplication.objects.filter(user=pending_user).exists():
+            MembershipApplication.objects.create(
+                user=pending_user,
+                path=MembershipApplication.Path.FUND,
+                status=MembershipApplication.Status.PENDING,
+                full_name_bn=pending_user.full_name_bn,
+                phone=pending_user.phone or '01819672310',
+                district_bn=pending_user.district_bn,
+                fund_amount_bdt=1000,
+                payment_method=MembershipApplication.PaymentMethod.BKASH,
+                sender_phone='01819672310',
+                transaction_id='BKS9K42M8P',
+                non_refundable_accepted=True,
             )
 
         # Sample BookRequest

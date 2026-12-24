@@ -13,6 +13,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('apps.accounts.urls')),
     path('', include('apps.donations.urls')),
+    path('', include('apps.memberships.urls')),
     path('', include('apps.library.urls')),
 ]
 
