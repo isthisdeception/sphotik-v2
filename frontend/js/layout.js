@@ -4,9 +4,13 @@
    centered navigation bar, mobile menu offcanvas, cart offcanvas mount,
    minimal editorial footer, preview-mode switcher, and Bootstrap Toast helper.
 
-   Django Phase 2 Note:
-   - #app-header & #app-footer map 1:1 to base.html {% block header %} / {% block footer %}
-   - SphotikData (mock-data.js) maps to Django view context / JSON endpoints
+   Django Phase 2 Integration Guide:
+   - #app-header -> replace with {% include "partials/header.html" %} inside base.html
+   - #app-footer -> replace with {% include "partials/footer.html" %} inside base.html
+   - #sphotikCartOffcanvas -> include partial backed by Django session/cart API
+   - js/mock-data.js & js/store.js -> swap with Django template context ({{ books }},
+     {{ categories }}, {{ donors }}, {{ user }}) and DRF/Django POST endpoints while
+     keeping the exact same HTML structure, Bootstrap 5.3 markup, and sphotik.css.
    ========================================================================== */
 
 (function (global) {

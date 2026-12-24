@@ -13,15 +13,80 @@
   <link href="css/sphotik.css" rel="stylesheet">
 </head>
 <body>
+
   <div id="app-header"></div>
-  <main class="container sphotik-container py-5">
-    <p class="text-muted-ink mb-0">নতুন বইয়ের অনুরোধ পেজ — পরবর্তী ধাপে যুক্ত হবে।</p>
+
+  <main class="container sphotik-container py-4 py-md-5">
+
+    <div class="request-shell">
+
+      <!-- পেজ শিরোনাম -->
+      <header class="mb-4 pb-3 border-bottom">
+        <p class="eyebrow-label mb-1">পাঠকের চাহিদা</p>
+        <h1 class="h2 mb-1">নতুন বইয়ের অনুরোধ</h1>
+        <p class="small text-muted-ink mb-0">
+          আপনার পছন্দের কোনো বই আমাদের সংগ্রহে না থাকলে এখানে জানিয়ে রাখুন। আমরা পর্যায়ক্রমে বইগুলো লাইব্রেরিতে যুক্ত করার চেষ্টা করি।
+        </p>
+      </header>
+
+      <!-- সিঙ্গেল-কলাম অনুরোধ ফর্ম -->
+      <form id="bookRequestForm" class="sphotik-card p-4 p-md-5 mb-5" novalidate>
+        <div class="mb-3">
+          <label for="reqBookTitle" class="form-label">বইয়ের নাম *</label>
+          <input
+            id="reqBookTitle"
+            type="text"
+            class="form-control"
+            placeholder="বাংলা, ইংরেজি বা বাংলিশে বইয়ের নাম লিখুন..."
+            autocomplete="off"
+            required
+          >
+          <!-- লাইভ ক্যাটালগ ডুপ্লিকেট চেক নোটিশ -->
+          <div id="duplicateCheckBox" class="mt-2 d-none"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="reqBookAuthor" class="form-label">লেখকের নাম *</label>
+          <input id="reqBookAuthor" type="text" class="form-control" placeholder="যেমন: সৈয়দ ওয়ালীউল্লাহ" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="reqBookPublisher" class="form-label">প্রকাশনী <span class="text-muted-ink small">(ঐচ্ছিক)</span></label>
+          <input id="reqBookPublisher" type="text" class="form-control" placeholder="জানা থাকলে প্রকাশনীর নাম লিখুন">
+        </div>
+
+        <div class="mb-4">
+          <label for="reqBookNote" class="form-label">কেন পড়তে চান / মন্তব্য <span class="text-muted-ink small">(ঐচ্ছিক)</span></label>
+          <textarea id="reqBookNote" rows="3" class="form-control" placeholder="বইটি সম্পর্কে সংক্ষেপে কিছু লিখতে পারেন..."></textarea>
+        </div>
+
+        <div id="reqFormError" class="small mb-3 d-none" style="color: var(--danger-text);"></div>
+
+        <button type="submit" class="btn btn-sphotik btn-pill px-4">
+          <i class="bi bi-send" aria-hidden="true"></i> অনুরোধ জমা দিন
+        </button>
+      </form>
+
+      <!-- জমা দেওয়া অনুরোধের তালিকা -->
+      <section aria-labelledby="submittedRequestsHeading">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 id="submittedRequestsHeading" class="h5 mb-0">আপনার জমা দেওয়া অনুরোধসমূহ</h2>
+          <span id="submittedRequestsCount" class="small text-muted-ink"></span>
+        </div>
+        <div id="submittedRequestsList" class="d-flex flex-column gap-2"></div>
+      </section>
+
+    </div>
+
   </main>
+
   <div id="app-footer"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/mock-data.js"></script>
   <script src="js/store.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/pages/request.js"></script>
 </body>
 </html>

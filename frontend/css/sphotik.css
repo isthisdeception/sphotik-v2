@@ -1658,12 +1658,59 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Step 1 Verification Swatch Helper
+   Step 10: Single Unified Rulebook (ScrollSpy TOC) & Book Request
    -------------------------------------------------------------------------- */
-.token-swatch {
-  height: 52px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+.rules-toc-sticky {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.rules-toc-nav .nav-link {
+  font-size: 0.9rem;
+  color: var(--muted);
+  padding: 0.48rem 0.8rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rules-toc-nav .nav-link:hover {
+  color: var(--ink);
+  background-color: var(--bg-paper);
+}
+
+.rules-toc-nav .nav-link.active {
+  color: var(--brand);
+  font-weight: 600;
+  border-left-color: var(--brand);
+  background-color: var(--sage-tint);
+}
+
+.rules-chapter {
+  scroll-margin-top: 1.5rem;
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.rules-chapter:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.rules-chapter ul {
+  padding-left: 1.2rem;
+}
+
+.rules-chapter li {
+  margin-bottom: 0.45rem;
+}
+
+.request-shell {
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* --------------------------------------------------------------------------
