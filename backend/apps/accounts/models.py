@@ -114,7 +114,16 @@ class User(AbstractBaseUser, PermissionsMixin):
         blank=True,
         default=MembershipPath.EMPTY,
     )
-    borrow_limit_bdt = models.PositiveIntegerField('Borrow limit (BDT)', default=0)
+    borrow_limit_bdt = models.PositiveIntegerField(
+        'Max borrow value (BDT)',
+        default=0,
+        help_text='Maximum total book price (৳) this member can borrow at once.',
+    )
+    max_borrow_books_limit = models.PositiveSmallIntegerField(
+        'Max borrow books',
+        default=5,
+        help_text='Maximum number of books this member can borrow simultaneously.',
+    )
     membership_started_at = models.DateTimeField('Membership started at', null=True, blank=True)
     membership_expires_at = models.DateTimeField('Membership expires at', null=True, blank=True)
 
@@ -159,14 +168,13 @@ class User(AbstractBaseUser, PermissionsMixin):
     def effective_borrow_limit(self) -> int:
         if not self.is_active_member:
             return 0
-        cap = settings.SPHOTIK_RULES.get('MAX_BORROW_VALUE_BDT', 3000)
-        return min(int(self.borrow_limit_bdt or 0), cap)
+        return int(self.borrow_limit_bdt or 0)
 
     @property
     def max_borrow_books(self) -> int:
         if not self.is_active_member:
             return 0
-        return settings.SPHOTIK_RULES.get('MAX_BORROW_BOOKS', 5)
+        return int(self.max_borrow_books_limit or 0)
 
     def get_avatar_url(self) -> str:
         if self.profile_image:
@@ -175,6 +183,16 @@ class User(AbstractBaseUser, PermissionsMixin):
             except ValueError:
                 return ''
         return ''
+
+
+class ActiveMember(User):
+    """Proxy model providing a dedicated Active Members management view in Django Admin."""
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Active Member'
+        verbose_name_plural = 'Active Members'
+        ordering = ['-membership_started_at', '-date_joined']
 
 
 class DeliveryAddress(models.Model):

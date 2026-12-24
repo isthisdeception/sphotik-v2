@@ -170,3 +170,47 @@ class AccountsStep2Tests(TestCase):
             donor.refresh_from_db()
             self.assertFalse(bool(user.profile_image))
             self.assertEqual(donor.resolved_avatar_url, '')
+
+    def test_active_members_admin_and_custom_per_member_limits(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        admin_user = User.objects.create_superuser(
+            username='admin_lim', email='admin_lim@sphotik.com', password='password123',
+        )
+        active = User.objects.create_user(
+            email='customlim@sphotik.com',
+            phone='01722334455',
+            password='password123',
+            full_name_bn='মাহমুদ হাসান',
+            membership_status=User.MembershipStatus.ACTIVE,
+            borrow_limit_bdt=4500,
+            max_borrow_books_limit=8,
+            membership_started_at=timezone.now(),
+            membership_expires_at=timezone.now() + timedelta(days=365),
+        )
+        pending = User.objects.create_user(
+            email='pendlim@sphotik.com',
+            phone='01722334466',
+            password='password123',
+            full_name_bn='অপেক্ষমাণ পাঠক',
+            membership_status=User.MembershipStatus.PENDING,
+        )
+
+        # Custom per-member limits are respected directly without artificial 3000/5 caps
+        self.assertEqual(active.effective_borrow_limit, 4500)
+        self.assertEqual(active.max_borrow_books, 8)
+        self.assertEqual(pending.effective_borrow_limit, 0)
+        self.assertEqual(pending.max_borrow_books, 0)
+
+        # Active Members admin list displays only active members
+        self.client.force_login(admin_user)
+        url = reverse('admin:accounts_activemember_changelist')
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'মাহমুদ হাসান')
+        self.assertNotContains(resp, 'অপেক্ষমাণ পাঠক')
+
+        # Member detail edit page also renders cleanly
+        change_url = reverse('admin:accounts_activemember_change', args=[active.pk])
+        self.assertEqual(self.client.get(change_url).status_code, 200)

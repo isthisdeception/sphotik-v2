@@ -148,7 +148,7 @@
       <div class="sphotik-card p-4 p-md-5 text-center">
         <i class="bi bi-book fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
         <h2 class="h5 mb-1">এই মুহূর্তে আপনার কাছে কোনো ধারের বই নেই</h2>
-        <p class="small text-muted-ink mb-3">লাইব্রেরি থেকে আপনার সীমার মধ্যে একসাথে সর্বোচ্চ ৫টি বই ধার নিতে পারবেন।</p>
+        <p class="small text-muted-ink mb-3">লাইব্রেরি থেকে আপনার সীমার মধ্যে একসাথে সর্বোচ্চ {{ request.user.max_borrow_books|to_bn }}টি বই ধার নিতে পারবেন।</p>
         <a href="{% url 'library:catalog' %}" class="btn btn-sphotik btn-sm btn-pill">লাইব্রেরি ঘুরে দেখুন</a>
       </div>
 
