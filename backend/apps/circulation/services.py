@@ -39,6 +39,12 @@ def place_order(user, payload: dict) -> LoanOrder:
 
     active_info = get_active_loan_summary(user)
 
+    # Strict rule: member cannot borrow more books while previous borrowed books are unreturned
+    if borrow_entries and active_info['has_active_loan']:
+        raise ValidationError(
+            'আপনার কাছে বর্তমানে ধারের বই রয়েছে। আগের বইগুলো লাইব্রেরিতে ফেরত না দেওয়া পর্যন্ত নতুন করে আর বই ধার নেওয়া যাবে না।'
+        )
+
     # Enforce zero-delivery buy-new rule: must have borrow item in cart OR existing active loan
     if not borrow_entries and not active_info['has_active_loan']:
         raise ValidationError(

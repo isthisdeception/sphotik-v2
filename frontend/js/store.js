@@ -513,6 +513,15 @@
         reason_bn: 'এই বইটির কোনো কপি বর্তমানে লাইব্রেরিতে নেই — এখন ধারে আছে।'
       };
     }
+    const activeLoan = state.activeLoan;
+    if (activeLoan && activeLoan.status !== 'completed' && Array.isArray(activeLoan.books) && activeLoan.books.length > 0) {
+      return {
+        ok: false,
+        code: 'RETURN_EXISTING_LOAN_FIRST',
+        reason_bn: 'আপনার কাছে বর্তমানে ধারের বই রয়েছে। আগের বইগুলো লাইব্রেরিতে ফেরত না দেওয়া পর্যন্ত নতুন করে আর বই ধার নেওয়া যাবে না।'
+      };
+    }
+
     const alreadyInCart = state.borrowCart.some(function (item) {
       return item.bookId === book.id;
     });

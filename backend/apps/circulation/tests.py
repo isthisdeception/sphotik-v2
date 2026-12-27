@@ -302,3 +302,41 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(order.step_index, 6)
         self.assertEqual(guru.available_copies, orig_avail)
         self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.PICKED_UP)
+
+    def test_cannot_borrow_new_books_until_active_loan_returned(self):
+        from apps.circulation.services import (
+            assign_return_courier,
+            complete_order_and_restore_stock,
+            mark_order_delivered,
+            mark_order_dispatched,
+        )
+
+        active = User.objects.get(email='rafiul@sphotik.com')
+        self.client.force_login(active)
+
+        guru = Book.objects.get(slug='jodyopi-amar-guru')
+        padma = Book.objects.get(slug='padma-nadir-majhi')
+
+        # 1. Borrow first book & checkout
+        self.assertEqual(self._post_json('circulation:api_cart_borrow_add', {'book_id': guru.id}).status_code, 200)
+        addr = DeliveryAddress.objects.filter(user=active).first()
+        self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        order = LoanOrder.objects.get(user=active)
+
+        # 2. Blocked at every unreturned stage (received, dispatched, delivered, return_courier_assigned)
+        for advance_fn in (None, mark_order_dispatched, mark_order_delivered, assign_return_courier):
+            if advance_fn:
+                advance_fn(order)
+            r_block = self._post_json('circulation:api_cart_borrow_add', {'book_id': padma.id})
+            self.assertEqual(r_block.status_code, 400)
+            self.assertEqual(r_block.json()['code'], 'RETURN_EXISTING_LOAN_FIRST')
+
+        # 3. Once returned to library (COMPLETED), borrowing unlocks immediately
+        complete_order_and_restore_stock(order)
+        r_ok = self._post_json('circulation:api_cart_borrow_add', {'book_id': padma.id})
+        self.assertEqual(r_ok.status_code, 200)

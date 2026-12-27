@@ -47,7 +47,7 @@ def get_active_loan_summary(user) -> dict:
 
         held_books = list(LoanOrderBook.objects.filter(order__in=active_orders))
         return {
-            'has_active_loan': True,
+            'has_active_loan': len(held_books) > 0,
             'held_count': len(held_books),
             'held_mrp': sum(b.mrp_snapshot for b in held_books),
             'held_book_ids': {b.book_id for b in held_books if b.book_id},
@@ -130,6 +130,13 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
         )
 
     metrics = get_borrow_metrics(user, cart)
+    if metrics['has_active_loan']:
+        return ValidationResult(
+            ok=False,
+            code='RETURN_EXISTING_LOAN_FIRST',
+            message_bn='আপনার কাছে বর্তমানে ধারের বই রয়েছে। আগের বইগুলো লাইব্রেরিতে ফেরত না দেওয়া পর্যন্ত নতুন করে আর বই ধার নেওয়া যাবে না।',
+        )
+
     if book.id in metrics['held_book_ids']:
         return ValidationResult(
             ok=False,

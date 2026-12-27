@@ -112,10 +112,12 @@ def serialize_cart(user) -> dict:
     buy_subtotal = sum(i['subtotal'] for i in buy_items)
     pre_courier_total = service_fee + buy_subtotal
 
-    needs_borrow_notice = len(buy_items) > 0 and len(borrow_items) == 0
+    needs_borrow_notice = len(buy_items) > 0 and len(borrow_items) == 0 and not metrics['has_active_loan']
+    blocked_by_active_loan = len(borrow_items) > 0 and metrics['has_active_loan']
     can_checkout = (
         user.is_active_member
         and total_count > 0
+        and not blocked_by_active_loan
         and (len(borrow_items) > 0 or metrics['has_active_loan'])
     )
 
