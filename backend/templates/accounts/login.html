@@ -78,9 +78,9 @@
             {% endif %}
 
             <div class="mb-3">
-              <label for="{{ login_form.identifier.id_for_label }}" class="form-label">{{ login_form.identifier.label }}</label>
-              {{ login_form.identifier }}
-              {% for err in login_form.identifier.errors %}
+              <label for="{{ login_form.email.id_for_label }}" class="form-label">{{ login_form.email.label }}</label>
+              {{ login_form.email }}
+              {% for err in login_form.email.errors %}
                 <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
               {% endfor %}
             </div>
@@ -133,14 +133,6 @@
               <label for="{{ signup_form.email.id_for_label }}" class="form-label">{{ signup_form.email.label }}</label>
               {{ signup_form.email }}
               {% for err in signup_form.email.errors %}
-                <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
-              {% endfor %}
-            </div>
-
-            <div class="mb-3">
-              <label for="{{ signup_form.phone.id_for_label }}" class="form-label">{{ signup_form.phone.label }}</label>
-              {{ signup_form.phone }}
-              {% for err in signup_form.phone.errors %}
                 <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
               {% endfor %}
             </div>

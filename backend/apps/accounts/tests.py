@@ -61,14 +61,13 @@ class AccountsStep2Tests(TestCase):
             resp = self.client.post(reverse('accounts:signup'), {
                 'full_name_bn': 'রাফিউল ইসলাম',
                 'email': 'newreader@sphotik.com',
-                'phone': '০১৭১২-৪৫৮৯২০',
                 'password': 'secret123',
                 'profile_image': img,
                 'next': '/',
             })
             self.assertRedirects(resp, reverse('accounts:verify_email_sent'))
             user = User.objects.get(email='newreader@sphotik.com')
-            self.assertEqual(user.phone, '01712458920')
+            self.assertIsNone(user.phone)
             self.assertFalse(user.email_verified)
             self.assertTrue(bool(user.profile_image))
             self.assertTrue(user.profile_image.name.endswith('.webp'))
@@ -76,7 +75,7 @@ class AccountsStep2Tests(TestCase):
 
             # Login blocked before email verification
             r_unverified = self.client.post(reverse('accounts:login'), {
-                'identifier': 'newreader@sphotik.com',
+                'email': 'newreader@sphotik.com',
                 'password': 'secret123',
                 'next': '/',
             })
@@ -121,7 +120,7 @@ class AccountsStep2Tests(TestCase):
             self.assertEqual(user.google_sub, 'google-sub-123456')
             self.assertEqual(user.auth_provider, User.AuthProvider.GOOGLE)
 
-    def test_login_by_email_and_bangla_phone(self):
+    def test_login_by_email_only_rejects_phone(self):
         User.objects.create_user(
             email='reader@sphotik.com',
             phone='01819672310',
@@ -129,27 +128,28 @@ class AccountsStep2Tests(TestCase):
             full_name_bn='তাসনিম জাহান',
             email_verified=True,
         )
-        # Login by email
+        # Login by email succeeds
         r1 = self.client.post(reverse('accounts:login'), {
-            'identifier': 'READER@sphotik.com',
+            'email': 'READER@sphotik.com',
             'password': 'password123',
             'next': '/',
         })
         self.assertRedirects(r1, '/')
         self.client.post(reverse('accounts:logout'))
 
-        # Login by Bangla phone digits
+        # Login by phone number is rejected (email only)
         r2 = self.client.post(reverse('accounts:login'), {
-            'identifier': '০১৮১৯-৬৭২৩১০',
+            'email': '01819672310',
             'password': 'password123',
             'next': '/',
         })
-        self.assertRedirects(r2, '/')
+        self.assertEqual(r2.status_code, 200)
+        self.assertContains(r2, 'সঠিক ইমেইল')
 
     def test_open_redirect_protection_on_next(self):
         User.objects.create_user(email='safe@sphotik.com', password='password123', email_verified=True)
         resp = self.client.post(reverse('accounts:login'), {
-            'identifier': 'safe@sphotik.com',
+            'email': 'safe@sphotik.com',
             'password': 'password123',
             'next': 'https://evil.example.com/phish',
         })
@@ -311,7 +311,7 @@ class AccountsStep2Tests(TestCase):
 
             # Login succeeds with the new password
             login_resp = self.client.post(reverse('accounts:login'), {
-                'identifier': 'forgot@sphotik.com',
+                'email': 'forgot@sphotik.com',
                 'password': 'newpass456',
                 'next': '/',
             })

@@ -130,23 +130,21 @@
     if (loginForm) {
       loginForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        const idVal = (document.getElementById('loginIdentifier').value || '').trim();
+        const emailVal = (document.getElementById('loginIdentifier').value || '').trim().toLowerCase();
         const passVal = (document.getElementById('loginPassword').value || '').trim();
         const errEl = document.getElementById('loginError');
 
-        if (!idVal || !passVal) {
+        if (!emailVal || emailVal.indexOf('@') === -1 || !passVal) {
           if (errEl) {
-            errEl.textContent = 'অনুগ্রহ করে ইমেইল/মোবাইল নম্বর এবং পাসওয়ার্ড উভয়ই লিখুন।';
+            errEl.textContent = 'অনুগ্রহ করে সঠিক ইমেইল ঠিকানা এবং পাসওয়ার্ড লিখুন।';
             errEl.classList.remove('d-none');
           }
           return;
         }
 
         if (errEl) errEl.classList.add('d-none');
-        const isEmail = idVal.indexOf('@') !== -1;
         completeSimulatedAuth(store, layout, nextUrl, {
-          email: isEmail ? idVal : '',
-          phone: isEmail ? '' : idVal
+          email: emailVal
         }, false);
       });
     }
@@ -155,24 +153,22 @@
       signupForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const nameVal = (document.getElementById('signupName').value || '').trim();
-        const idVal = (document.getElementById('signupIdentifier').value || '').trim();
+        const emailVal = (document.getElementById('signupIdentifier').value || '').trim().toLowerCase();
         const passVal = (document.getElementById('signupPassword').value || '').trim();
         const errEl = document.getElementById('signupError');
 
-        if (!nameVal || !idVal || passVal.length < 6) {
+        if (!nameVal || !emailVal || emailVal.indexOf('@') === -1 || passVal.length < 6) {
           if (errEl) {
-            errEl.textContent = 'পূর্ণ নাম, ইমেইল/মোবাইল এবং কমপক্ষে 6 অক্ষরের পাসওয়ার্ড দিন।';
+            errEl.textContent = 'পূর্ণ নাম, সঠিক ইমেইল ঠিকানা এবং কমপক্ষে 6 অক্ষরের পাসওয়ার্ড দিন।';
             errEl.classList.remove('d-none');
           }
           return;
         }
 
         if (errEl) errEl.classList.add('d-none');
-        const isEmail = idVal.indexOf('@') !== -1;
         completeSimulatedAuth(store, layout, nextUrl, {
           name_bn: nameVal,
-          email: isEmail ? idVal : '',
-          phone: isEmail ? '' : idVal
+          email: emailVal
         }, true);
       });
     }

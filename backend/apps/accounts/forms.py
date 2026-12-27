@@ -1,25 +1,27 @@
-"""100% Bangla Login & Manual Registration Forms (with Email Verification) for SPHOTIK."""
+"""100% Bangla Email-Only Login & Manual Registration Forms (with Email Verification) for SPHOTIK."""
 
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
-from apps.accounts.models import is_valid_bd_phone, normalize_bd_phone
 from apps.core.images import process_avatar_image
 
 User = get_user_model()
 
 
 class BanglaLoginForm(forms.Form):
-    identifier = forms.CharField(
-        label='ইমেইল অথবা মোবাইল নম্বর',
+    email = forms.EmailField(
+        label='ইমেইল ঠিকানা',
         max_length=150,
-        error_messages={'required': 'অনুগ্রহ করে ইমেইল অথবা মোবাইল নম্বর লিখুন।'},
-        widget=forms.TextInput(attrs={
+        error_messages={
+            'required': 'অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন।',
+            'invalid': 'অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।',
+        },
+        widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': 'যেমন: name@email.com বা 01712-XXXXXX',
-            'autocomplete': 'username',
+            'placeholder': 'name@email.com',
+            'autocomplete': 'email',
         }),
     )
     password = forms.CharField(
@@ -40,13 +42,13 @@ class BanglaLoginForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        identifier = (cleaned.get('identifier') or '').strip()
+        email = (cleaned.get('email') or '').strip().lower()
         password = cleaned.get('password') or ''
 
-        if identifier and password:
-            user = authenticate(self.request, username=identifier, password=password)
+        if email and password:
+            user = authenticate(self.request, username=email, password=password)
             if user is None:
-                raise ValidationError('ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।')
+                raise ValidationError('ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।')
             if user.email and not user.email_verified and not user.is_staff:
                 self.unverified_user = user
                 raise ValidationError(
@@ -83,16 +85,6 @@ class BanglaSignupForm(forms.Form):
             'autocomplete': 'email',
         }),
     )
-    phone = forms.CharField(
-        label='মোবাইল নম্বর (ঐচ্ছিক)',
-        max_length=25,
-        required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': '017XX-XXXXXX',
-            'autocomplete': 'tel',
-        }),
-    )
     password = forms.CharField(
         label='পাসওয়ার্ড',
         min_length=6,
@@ -125,17 +117,6 @@ class BanglaSignupForm(forms.Form):
             raise ValidationError('এই ইমেইল দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
         return email
 
-    def clean_phone(self):
-        raw = (self.cleaned_data.get('phone') or '').strip()
-        if not raw:
-            return None
-        if not is_valid_bd_phone(raw):
-            raise ValidationError('সঠিক 11 অঙ্কের বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)।')
-        norm = normalize_bd_phone(raw)
-        if User.objects.filter(phone=norm).exists():
-            raise ValidationError('এই মোবাইল নম্বর দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
-        return norm
-
     def clean_profile_image(self):
         uploaded = self.cleaned_data.get('profile_image')
         if not uploaded:
@@ -145,13 +126,12 @@ class BanglaSignupForm(forms.Form):
     def save(self):
         full_name = self.cleaned_data['full_name_bn'].strip()
         email = self.cleaned_data['email']
-        phone = self.cleaned_data.get('phone')
         password = self.cleaned_data['password']
         avatar_file = self.cleaned_data.get('profile_image')
 
         user = User.objects.create_user(
             email=email,
-            phone=phone,
+            phone=None,
             password=password,
             full_name_bn=full_name,
             email_verified=False,
