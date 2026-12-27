@@ -1,6 +1,8 @@
 """
-SPHOTIK (স্ফটিক) — Pillow Image Validation, EXIF Stripping & Resizing Utilities
-Handles member profile images, donor avatars, and donated book photos cleanly.
+SPHOTIK (স্ফটিক) — Universal Image Support (HEIC/HEIF/AVIF/JPG/PNG/WebP/BMP/GIF/TIFF)
+& Automatic WebP Optimization Utilities.
+Accepts up to 30 MB per image (warning shown ONLY when exceeded), strips EXIF,
+resizes cleanly, and compresses to lightweight WebP for fast page loads.
 """
 
 import io
@@ -10,27 +12,59 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-ALLOWED_IMAGE_FORMATS = {'JPEG', 'PNG', 'WEBP'}
+MAX_IMAGE_UPLOAD_MB = 30
+ALLOWED_IMAGE_FORMATS = {
+    'JPEG', 'JPG', 'PNG', 'WEBP', 'HEIF', 'HEIC', 'AVIF',
+    'GIF', 'BMP', 'TIFF', 'MPO', 'ICO',
+}
 PAPER_BG_RGB = (247, 246, 242)  # #F7F6F2 archival paper for transparent PNG compositing
 
+_HEIF_REGISTERED = False
 
-def _open_and_validate(uploaded_file, max_mb: int) -> Image.Image:
+
+def register_image_openers() -> None:
+    """Register pillow-heif opener so Pillow & Django ImageField support .HEIC/.HEIF/.AVIF."""
+    global _HEIF_REGISTERED
+    if _HEIF_REGISTERED:
+        return
+    try:
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+    except Exception:
+        pass
+    _HEIF_REGISTERED = True
+
+
+register_image_openers()
+
+
+def validate_image_file_size(uploaded_file, max_mb: int = MAX_IMAGE_UPLOAD_MB) -> None:
+    """Raise a clear ValidationError ONLY if file size exceeds max_mb (default 30 MB)."""
+    if not uploaded_file:
+        return
+    max_bytes = max_mb * 1024 * 1024
+    if getattr(uploaded_file, 'size', 0) > max_bytes:
+        raise ValidationError(
+            f'ছবির সাইজ {max_mb} MB-এর বেশি হতে পারবে না। অনুগ্রহ করে {max_mb} MB-এর কম সাইজের ছবি আপলোড করুন।'
+        )
+
+
+def _open_and_validate(uploaded_file, max_mb: int = MAX_IMAGE_UPLOAD_MB) -> Image.Image:
     """Validate file size and image format, return EXIF-oriented RGB PIL Image."""
+    register_image_openers()
+
     if not uploaded_file:
         raise ValidationError('কোনো ছবি নির্বাচন করা হয়নি।')
 
-    max_bytes = max_mb * 1024 * 1024
-    if getattr(uploaded_file, 'size', 0) > max_bytes:
-        limit_bn = str(max_mb).translate(str.maketrans('0123456789', '0123456789'))
-        raise ValidationError(f'ছবির আকার সর্বোচ্চ {limit_bn} মেগাবাইট হতে পারবে।')
+    validate_image_file_size(uploaded_file, max_mb=max_mb)
 
     try:
         if hasattr(uploaded_file, 'seek'):
             uploaded_file.seek(0)
         img = Image.open(uploaded_file)
         img_format = (img.format or '').upper()
-        if img_format not in ALLOWED_IMAGE_FORMATS:
-            raise ValidationError('কেবল JPG, PNG অথবা WebP ফরম্যাটের ছবি আপলোড করা যাবে।')
+        if img_format and img_format not in ALLOWED_IMAGE_FORMATS:
+            raise ValidationError('সঠিক ও জনপ্রিয় ফরম্যাটের ছবি আপলোড করুন (JPG, PNG, HEIC, WebP ইত্যাদি)।')
         img.load()
     except ValidationError:
         raise
@@ -51,32 +85,36 @@ def _open_and_validate(uploaded_file, max_mb: int) -> Image.Image:
     return img
 
 
-def process_avatar_image(uploaded_file, size=(400, 400), max_mb: int = 2) -> ContentFile:
+def process_avatar_image(uploaded_file, size=(400, 400), max_mb: int = MAX_IMAGE_UPLOAD_MB) -> ContentFile:
     """
     Validate, center-crop to 1:1 square, resize to 400x400, strip EXIF,
-    and return a clean WebP ContentFile ready for ImageField storage.
+    and compress to lightweight WebP for fast loading.
     """
     img = _open_and_validate(uploaded_file, max_mb=max_mb)
     fitted = ImageOps.fit(img, size, method=Image.Resampling.LANCZOS)
 
     buffer = io.BytesIO()
-    fitted.save(buffer, format='WEBP', quality=85, method=6)
+    fitted.save(buffer, format='WEBP', quality=80, method=6)
     filename = f'{uuid.uuid4().hex}.webp'
     return ContentFile(buffer.getvalue(), name=filename)
 
 
-def process_book_photo(uploaded_file, max_width: int = 900, max_mb: int = 4) -> ContentFile:
+def process_book_photo(
+    uploaded_file,
+    max_width: int = 1000,
+    max_height: int = 1400,
+    max_mb: int = MAX_IMAGE_UPLOAD_MB,
+) -> ContentFile:
     """
-    Validate, preserve aspect ratio (max width 900px), strip EXIF,
-    and return a clean WebP ContentFile for donated/catalog book photos.
+    Validate any popular image format (including iPhone .HEIC/.HEIF),
+    downscale cleanly within max_width x max_height preserving aspect ratio,
+    strip EXIF, and optimize to lightweight WebP for fast web loading.
     """
     img = _open_and_validate(uploaded_file, max_mb=max_mb)
-    if img.width > max_width:
-        ratio = max_width / float(img.width)
-        new_height = max(1, int(round(img.height * ratio)))
-        img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
+    if img.width > max_width or img.height > max_height:
+        img.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
 
     buffer = io.BytesIO()
-    img.save(buffer, format='WEBP', quality=84, method=6)
+    img.save(buffer, format='WEBP', quality=78, method=6)
     filename = f'{uuid.uuid4().hex}.webp'
     return ContentFile(buffer.getvalue(), name=filename)

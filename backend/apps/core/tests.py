@@ -135,3 +135,38 @@ class SphotikCoreStep1Tests(TestCase):
         self.assertEqual(data['dhaka_outside_return_fee_bdt'], 120)
         self.assertEqual(data['courier_dhaka_outside_bdt'], 250)
         self.assertEqual(data['service_fee_bdt'], 5)
+
+    def test_heic_upload_optimizes_to_webp_and_enforces_30mb_limit(self):
+        import io
+        from django.core.exceptions import ValidationError
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        import pillow_heif
+
+        from apps.core.images import process_book_photo
+
+        # Create a genuine in-memory .heic image (large 2400x1800)
+        pillow_heif.register_heif_opener()
+        src_img = Image.new('RGB', (2400, 1800), color=(21, 65, 49))
+        heif_buf = io.BytesIO()
+        heif_file = pillow_heif.from_pillow(src_img)
+        heif_file.save(heif_buf)
+        heif_buf.seek(0)
+        uploaded_heic = SimpleUploadedFile('iphone_photo.heic', heif_buf.read(), content_type='image/heic')
+
+        # Should convert cleanly to lightweight resized WebP
+        optimized = process_book_photo(uploaded_heic)
+        self.assertTrue(optimized.name.endswith('.webp'))
+        out_img = Image.open(io.BytesIO(optimized.read()))
+        self.assertEqual(out_img.format, 'WEBP')
+        self.assertLessEqual(out_img.width, 1000)
+        self.assertLessEqual(out_img.height, 1400)
+
+        # File over 30 MB raises clear 30 MB warning
+        class _FakeOversizedFile:
+            size = 31 * 1024 * 1024
+            name = 'huge.heic'
+
+        with self.assertRaises(ValidationError) as ctx:
+            process_book_photo(_FakeOversizedFile())
+        self.assertIn('30 MB', ctx.exception.messages[0])

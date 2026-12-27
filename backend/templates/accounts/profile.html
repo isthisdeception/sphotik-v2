@@ -42,7 +42,7 @@
                     <i class="bi bi-camera" aria-hidden="true"></i>
                     {% if request.user.profile_image %}ছবি পরিবর্তন করুন{% else %}প্রোফাইল ছবি যুক্ত করুন{% endif %}
                   </label>
-                  <input id="profileAvatarInput" name="profile_image" type="file" accept="image/jpeg,image/png,image/webp" class="d-none">
+                  <input id="profileAvatarInput" name="profile_image" type="file" accept="image/*,.heic,.heif,.avif,.webp" class="d-none">
                 </form>
 
                 {% if request.user.profile_image %}

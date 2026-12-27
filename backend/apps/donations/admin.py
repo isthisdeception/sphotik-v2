@@ -1,9 +1,10 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.db.models import Count
 from django.utils.html import format_html
 
-from apps.core.images import process_avatar_image, process_book_photo
+from apps.core.images import process_avatar_image, process_book_photo, validate_image_file_size
 from apps.donations.models import Donor, DonorPhoto
 
 
@@ -13,23 +14,32 @@ class MultipleFileInput(forms.ClearableFileInput):
 
 class MultipleImageField(forms.FileField):
     def __init__(self, *args, **kwargs):
-        kwargs.setdefault('widget', MultipleFileInput(attrs={'accept': 'image/*', 'multiple': True}))
+        kwargs.setdefault(
+            'widget',
+            MultipleFileInput(attrs={'accept': 'image/*,.heic,.heif,.avif,.webp', 'multiple': True}),
+        )
         super().__init__(*args, **kwargs)
 
     def clean(self, data, initial=None):
         single_clean = super().clean
         if not data:
             return []
-        if isinstance(data, (list, tuple)):
-            return [single_clean(item, initial) for item in data if item]
-        return [single_clean(data, initial)]
+        items = data if isinstance(data, (list, tuple)) else [data]
+        cleaned = []
+        for item in items:
+            if not item:
+                continue
+            f = single_clean(item, initial)
+            validate_image_file_size(f)
+            cleaned.append(f)
+        return cleaned
 
 
 class DonorAdminForm(forms.ModelForm):
     bulk_photos = MultipleImageField(
         label='Upload multiple book photos at once',
         required=False,
-        help_text='Select as many book images as you want (JPG, PNG, WebP) and click Save.',
+        help_text='Select one or more book images and click Save. All popular formats (JPG, PNG, HEIC, WebP, etc.) are automatically optimized.',
     )
 
     class Meta:
@@ -46,9 +56,31 @@ class DonorAdminForm(forms.ModelForm):
             'private_admin_note',
         )
 
+    def clean_profile_image(self):
+        img = self.cleaned_data.get('profile_image')
+        if img and hasattr(img, 'size'):
+            validate_image_file_size(img)
+        return img
+
+
+class DonorPhotoInlineForm(forms.ModelForm):
+    class Meta:
+        model = DonorPhoto
+        fields = '__all__'
+        widgets = {
+            'image': forms.ClearableFileInput(attrs={'accept': 'image/*,.heic,.heif,.avif,.webp'}),
+        }
+
+    def clean_image(self):
+        img = self.cleaned_data.get('image')
+        if img and hasattr(img, 'size'):
+            validate_image_file_size(img)
+        return img
+
 
 class DonorPhotoInline(admin.TabularInline):
     model = DonorPhoto
+    form = DonorPhotoInlineForm
     extra = 1
     verbose_name = 'Donated book photo'
     verbose_name_plural = 'Donated book photos (add as many as needed)'
@@ -121,24 +153,37 @@ class DonorAdmin(admin.ModelAdmin):
         uploaded_files = form.cleaned_data.get('bulk_photos') or []
         if uploaded_files:
             start_order = obj.photos.count() + 1
+            skipped = 0
             for offset, raw_img in enumerate(uploaded_files):
-                photo = DonorPhoto(donor=obj, display_order=start_order + offset)
                 try:
                     processed = process_book_photo(raw_img)
+                    photo = DonorPhoto(donor=obj, display_order=start_order + offset)
                     photo.image.save(processed.name, processed, save=False)
-                except Exception:
-                    photo.image = raw_img
-                photo.save()
+                    photo.save()
+                except ValidationError as exc:
+                    skipped += 1
+                    self.message_user(
+                        request,
+                        f'Skipped "{getattr(raw_img, "name", "image")}": {exc.messages[0]}',
+                        level=messages.WARNING,
+                    )
+            if skipped == 0:
+                self.message_user(
+                    request,
+                    f'Uploaded & optimized {len(uploaded_files)} book photo(s) to lightweight WebP.',
+                    level=messages.SUCCESS,
+                )
 
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)
         for inst in instances:
-            if isinstance(inst, DonorPhoto) and inst.image and not str(inst.image.name).endswith('.webp'):
+            if isinstance(inst, DonorPhoto) and inst.image and not str(inst.image.name).lower().endswith('.webp'):
                 try:
                     processed = process_book_photo(inst.image)
                     inst.image.save(processed.name, processed, save=False)
-                except Exception:
-                    pass
+                except ValidationError as exc:
+                    self.message_user(request, exc.messages[0], level=messages.WARNING)
+                    continue
             inst.save()
         for deleted in formset.deleted_objects:
             deleted.delete()

@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 
@@ -6,8 +7,23 @@ from apps.core.admin_mixins import (
     bilingual_label,
     make_bilingual_filter,
 )
-from apps.core.images import process_book_photo
+from apps.core.images import process_book_photo, validate_image_file_size
 from apps.library.models import Book, BookRequest, Category, SavedBook
+
+
+class BookAdminForm(forms.ModelForm):
+    class Meta:
+        model = Book
+        fields = '__all__'
+        widgets = {
+            'cover_image': forms.ClearableFileInput(attrs={'accept': 'image/*,.heic,.heif,.avif,.webp'}),
+        }
+
+    def clean_cover_image(self):
+        img = self.cleaned_data.get('cover_image')
+        if img and hasattr(img, 'size'):
+            validate_image_file_size(img)
+        return img
 
 
 @admin.register(Category)
@@ -20,6 +36,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Book)
 class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
+    form = BookAdminForm
     list_display = (
         'cover_preview',
         'title_bn',

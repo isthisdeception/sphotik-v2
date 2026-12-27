@@ -111,7 +111,7 @@ class BanglaSignupForm(forms.Form):
         required=False,
         widget=forms.ClearableFileInput(attrs={
             'class': 'form-control form-control-sm',
-            'accept': 'image/jpeg,image/png,image/webp',
+            'accept': 'image/*,.heic,.heif,.avif,.webp',
         }),
     )
 
