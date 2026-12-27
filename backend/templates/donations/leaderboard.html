@@ -182,7 +182,7 @@
         <div id="donorBooksModalGrid" class="row row-cols-2 row-cols-md-3 g-3"></div>
       </div>
       <div class="modal-footer justify-content-between">
-        <span class="small text-muted-ink">ছবিতে ক্লিক করলে বড় করে দেখা যাবে</span>
+        <span class="small text-muted-ink">স্ফটিক পাঠাগারে প্রদত্ত বইয়ের ছবি</span>
         <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বন্ধ করুন</button>
       </div>
     </div>
@@ -262,10 +262,10 @@
             gridEl.innerHTML = photos.map(function (p) {
               return (
                 '<div class="col">' +
-                  '<a href="' + escapeHtml(p.image_url) + '" target="_blank" rel="noopener noreferrer" class="d-block text-decoration-none border rounded overflow-hidden bg-paper h-100">' +
-                    '<img src="' + escapeHtml(p.image_url) + '" alt="' + escapeHtml(p.caption_bn || d.name_bn) + '" loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:cover;display:block;">' +
+                  '<div class="border rounded overflow-hidden bg-paper h-100" style="user-select: none;">' +
+                    '<img src="' + escapeHtml(p.image_url) + '" alt="' + escapeHtml(p.caption_bn || d.name_bn) + '" loading="lazy" draggable="false" style="width:100%;aspect-ratio:4/5;object-fit:cover;display:block;pointer-events:none;">' +
                     (p.caption_bn ? '<div class="p-2 small text-muted-ink">' + escapeHtml(p.caption_bn) + '</div>' : '') +
-                  '</a>' +
+                  '</div>' +
                 '</div>'
               );
             }).join('');
