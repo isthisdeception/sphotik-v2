@@ -28,7 +28,7 @@
         {% csrf_token %}
         {% if not pending_email %}
           <div class="mb-2 text-start">
-            <label for="resendEmailInput" class="form-label small">ইমেইল ঠিকানা</label>
+            <label for="resendEmailInput" class="form-label small">ইমেইল</label>
             <input id="resendEmailInput" name="email" type="email" class="form-control" placeholder="name@email.com" required>
           </div>
         {% else %}

@@ -12,7 +12,7 @@ User = get_user_model()
 
 class BanglaLoginForm(forms.Form):
     email = forms.EmailField(
-        label='ইমেইল ঠিকানা',
+        label='ইমেইল',
         max_length=150,
         error_messages={
             'required': 'অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন।',
@@ -63,17 +63,17 @@ class BanglaLoginForm(forms.Form):
 
 class BanglaSignupForm(forms.Form):
     full_name_bn = forms.CharField(
-        label='পূর্ণ নাম',
+        label='আপনার নাম',
         max_length=150,
-        error_messages={'required': 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।'},
+        error_messages={'required': 'অনুগ্রহ করে আপনার নাম লিখুন।'},
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'আপনার পূর্ণ নাম লিখুন',
+            'placeholder': 'আপনার নাম লিখুন',
             'autocomplete': 'name',
         }),
     )
     email = forms.EmailField(
-        label='ইমেইল ঠিকানা',
+        label='ইমেইল',
         max_length=150,
         error_messages={
             'required': 'ইমেইল ঠিকানা আবশ্যক (ভেরিফিকেশনের জন্য)।',
