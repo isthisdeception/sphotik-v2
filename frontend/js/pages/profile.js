@@ -105,8 +105,8 @@
     const pathText = m ? m.path_bn : 'এখনো আবেদন করা হয়নি';
     const validityText = m
       ? (isActive
-          ? 'শুরু: ' + m.start_date_bn + ' · শেষ: ' + m.end_date_bn + ' (৩ বছর)'
-          : 'যাচাইয়ের পর ৩ বছর মেয়াদ শুরু হবে')
+          ? 'শুরু: ' + m.start_date_bn + ' · শেষ: ' + m.end_date_bn + ' (3 বছর)'
+          : 'যাচাইয়ের পর 3 বছর মেয়াদ শুরু হবে')
       : '—';
     const limitText = m
       ? store.formatBDT(user.borrowLimitBDT) + ' পর্যন্ত · সর্বোচ্চ ' + store.toBnDigits(user.maxBorrowBooks) + 'টি বই'
@@ -218,7 +218,7 @@
         '<div class="sphotik-card p-4 p-md-5 text-center">' +
           '<i class="bi bi-book fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>' +
           '<h2 class="h5 mb-1">এই মুহূর্তে আপনার কাছে কোনো ধারের বই নেই</h2>' +
-          '<p class="small text-muted-ink mb-3">লাইব্রেরি থেকে আপনার সীমার মধ্যে একসাথে সর্বোচ্চ ৫টি বই ধার নিতে পারবেন।</p>' +
+          '<p class="small text-muted-ink mb-3">লাইব্রেরি থেকে আপনার সীমার মধ্যে একসাথে সর্বোচ্চ 5টি বই ধার নিতে পারবেন।</p>' +
           '<a href="catalog.html" class="btn btn-sphotik btn-sm btn-pill">লাইব্রেরি ঘুরে দেখুন</a>' +
         '</div>';
       return;
@@ -323,7 +323,7 @@
                   '<i class="bi bi-arrow-repeat" aria-hidden="true"></i> সময় বাড়ানোর অনুরোধ (রিনিউ)' +
                 '</button>') +
           '</div>' +
-          '<span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳০ ডেলিভারিতে পাবেন</span>' +
+          '<span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳0 ডেলিভারিতে পাবেন</span>' +
         '</div>' +
       '</div>';
 
@@ -479,7 +479,7 @@
                       '</a>' +
                       '<span class="small text-muted-ink">' + layout.escapeHtml(p.author_bn) + '</span>' +
                     '</td>' +
-                    '<td class="small text-brand">ফ্রি (৳০)</td>' +
+                    '<td class="small text-brand">ফ্রি (৳0)</td>' +
                     '<td class="text-end fw-semibold">' + store.formatBDT(p.paid_bdt) + '</td>' +
                   '</tr>'
                 );
@@ -612,7 +612,7 @@
             '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">' +
               '<div>' +
                 '<h2 class="h6 mb-0">সংরক্ষিত ডেলিভারি ঠিকানা</h2>' +
-                '<div class="small text-muted-ink">সর্বোচ্চ ৩টি ঠিকানা সংরক্ষণ করা যাবে (' + store.toBnDigits(addresses.length) + '/৩)</div>' +
+                '<div class="small text-muted-ink">সর্বোচ্চ 3টি ঠিকানা সংরক্ষণ করা যাবে (' + store.toBnDigits(addresses.length) + '/3)</div>' +
               '</div>' +
               (canAddMore
                 ? '<button type="button" id="profileToggleAddrBtn" class="btn btn-sphotik-outline btn-sm">' +

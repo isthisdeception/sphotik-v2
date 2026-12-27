@@ -49,8 +49,8 @@ BILINGUAL_CHOICE_LABELS = {
         'mfs': 'Advance Mobile Banking (অগ্রিম মোবাইল ব্যাংকিং)',
     },
     'requested_extra_days': {
-        7: '7 Days (৭ দিন)',
-        15: '15 Days (১৫ দিন)',
+        7: '7 Days (7 দিন)',
+        15: '15 Days (15 দিন)',
     },
     # Book condition & cover palette
     'condition_bn': {

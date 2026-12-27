@@ -89,7 +89,7 @@
           <div class="sphotik-notice-amber small mb-4" role="alert">{{ form_error }}</div>
         {% endif %}
 
-        <!-- ১. নাম -->
+        <!-- 1. নাম -->
         <div class="mb-3">
           <label for="memberName" class="form-label">নাম <span class="text-danger">*</span></label>
           <input
@@ -103,7 +103,7 @@
           >
         </div>
 
-        <!-- ২. ফোন নম্বর -->
+        <!-- 2. ফোন নম্বর -->
         <div class="mb-3">
           <label for="memberPhone" class="form-label">ফোন নম্বর <span class="text-danger">*</span></label>
           <input
@@ -112,12 +112,12 @@
             type="tel"
             class="form-control"
             value="{{ form_data.phone }}"
-            placeholder="০১৭XX-XXXXXX"
+            placeholder="017XX-XXXXXX"
             required
           >
         </div>
 
-        <!-- ৩. হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক) -->
+        <!-- 3. হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক) -->
         <div class="mb-3">
           <label for="memberWhatsapp" class="form-label">
             হোয়াটসঅ্যাপ নম্বর <span class="text-muted-ink fw-normal">(ঐচ্ছিক)</span>
@@ -132,7 +132,7 @@
           >
         </div>
 
-        <!-- ৪. সদস্য হওয়ার মাধ্যম (ড্রপডাউন) -->
+        <!-- 4. সদস্য হওয়ার মাধ্যম (ড্রপডাউন) -->
         <div class="mb-4">
           <label for="membershipPathSelect" class="form-label">সদস্য হওয়ার মাধ্যম <span class="text-danger">*</span></label>
           <select id="membershipPathSelect" name="path" class="form-select" required>
@@ -207,7 +207,7 @@
 
         <!-- শর্তসাপেক্ষ অংশ খ: টাকা দিয়ে -->
         <div id="fundPathFields" class="mb-4 pt-3 border-top {% if form_data.path != 'fund' %}d-none{% endif %}">
-          <!-- ৫টি নির্ধারিত পরিমাণ (৳৩০০ – ৳২,৫০০) -->
+          <!-- 5টি নির্ধারিত পরিমাণ (৳300 – ৳2,500) -->
           <div class="mb-3">
             <label class="form-label d-block mb-2">টাকার পরিমাণ নির্বাচন করুন <span class="text-danger">*</span></label>
             <div class="d-flex flex-wrap gap-2 mb-3">
@@ -232,7 +232,7 @@
                 inputmode="numeric"
                 class="form-control"
                 value="{{ form_data.custom_amount }}"
-                placeholder="যেমন: ৭৫০ বা ৩০০০"
+                placeholder="যেমন: 750 বা 3000"
               >
             </div>
           </div>

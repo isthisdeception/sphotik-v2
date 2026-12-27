@@ -149,7 +149,7 @@ class CirculationCartStep7Tests(TestCase):
         # Success receipt renders
         r_succ = self.client.get(reverse('circulation:checkout_success', kwargs={'order_code': order.order_code}))
         self.assertEqual(r_succ.status_code, 200)
-        self.assertContains(r_succ, '৳৭৪৩')
+        self.assertContains(r_succ, '৳743')
 
     def test_checkout_blocks_if_last_copy_ran_out_before_confirm(self):
         active = User.objects.get(email='rafiul@sphotik.com')

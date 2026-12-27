@@ -38,7 +38,7 @@
               {% for p in order.purchased_items.all %}
                 <div>{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }} — <strong>{{ p.subtotal_bdt|format_bdt }}</strong></div>
               {% endfor %}
-              <div class="small text-brand">অতিরিক্ত ডেলিভারি চার্জ ৳০</div>
+              <div class="small text-brand">অতিরিক্ত ডেলিভারি চার্জ ৳0</div>
             </td>
           </tr>
         {% endif %}

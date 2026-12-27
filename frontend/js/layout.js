@@ -179,7 +179,7 @@
     const cartBadgeHtml =
       cartCount > 0
         ? '<span class="sphotik-cart-badge" data-cart-badge>' + store.toBnDigits(cartCount) + '</span>'
-        : '<span class="sphotik-cart-badge d-none" data-cart-badge>০</span>';
+        : '<span class="sphotik-cart-badge d-none" data-cart-badge>0</span>';
 
     return (
       '<header class="sphotik-header">' +
@@ -417,7 +417,7 @@
                 '<img src="' + escapeHtml(lockupSrc) + '" alt="SPHOTIK" class="sphotik-lockup-img">' +
               '</a>' +
               '<p class="small text-muted-ink mb-2" style="max-width: 340px;">' +
-                'সদস্যভিত্তিক বাংলা পাঠাগার। পুরোনো বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে ৩ বছরের জন্য সদস্য হোন—মাত্র ৳১ সেবা ফিতে ৩০ দিনের জন্য বই ধার নিন।' +
+                'সদস্যভিত্তিক বাংলা পাঠাগার। পুরোনো বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে 3 বছরের জন্য সদস্য হোন—মাত্র ৳1 সেবা ফিতে 30 দিনের জন্য বই ধার নিন।' +
               '</p>' +
               '<div class="small text-muted-ink">সদস্যভিত্তিক লাইব্রেরি · বাংলাদেশ</div>' +
             '</div>' +
@@ -460,7 +460,7 @@
         '<!-- Discreet Bottom Bar + Role Preview Switcher -->' +
         '<div class="sphotik-preview-bar py-3">' +
           '<div class="container sphotik-container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">' +
-            '<div class="small text-muted-ink">© ২০২৬ SPHOTIK · সর্বস্বত্ব সংরক্ষিত</div>' +
+            '<div class="small text-muted-ink">© 2026 SPHOTIK · সর্বস্বত্ব সংরক্ষিত</div>' +
             '<div class="d-flex align-items-center flex-wrap justify-content-center gap-2">' +
               '<span class="small text-muted-ink">প্রিভিউ মোড:</span>' +
               '<button type="button" class="sphotik-preview-btn ' + (persona === 'guest' ? 'is-active' : '') + '" data-persona-switch="guest">অতিথি</button>' +
@@ -627,7 +627,7 @@
         badge.textContent = store.toBnDigits(count);
         badge.classList.remove('d-none');
       } else {
-        badge.textContent = '০';
+        badge.textContent = '0';
         badge.classList.add('d-none');
       }
     });

@@ -76,7 +76,7 @@ class LibraryStep3Tests(TestCase):
         r_cat = self.client.get(reverse('library:catalog'), {'q': 'jodyopi'})
         self.assertEqual(r_cat.status_code, 200)
         self.assertContains(r_cat, 'যদ্যপি আমার গুরু')
-        self.assertContains(r_cat, 'মোট ১টি বই পাওয়া গেছে')
+        self.assertContains(r_cat, 'মোট 1টি বই পাওয়া গেছে')
 
         # Catalog empty state
         r_empty = self.client.get(reverse('library:catalog'), {'q': 'no-such-book-xyz'})
@@ -87,7 +87,7 @@ class LibraryStep3Tests(TestCase):
         r_detail = self.client.get(reverse('library:book_detail', kwargs={'slug': 'jodyopi-amar-guru'}))
         self.assertEqual(r_detail.status_code, 200)
         self.assertContains(r_detail, 'আহমদ ছফা')
-        self.assertContains(r_detail, 'অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳০)')
+        self.assertContains(r_detail, 'অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳0)')
 
     def test_live_search_api_and_saved_toggle_api(self):
         # /api/search/
@@ -96,7 +96,7 @@ class LibraryStep3Tests(TestCase):
         data = r_api.json()
         self.assertGreater(len(data['results']), 0)
         self.assertEqual(data['results'][0]['slug'], 'nineteen-eighty-four-bn')
-        self.assertEqual(data['results'][0]['mrp_bn'], '৳৪৪০')
+        self.assertEqual(data['results'][0]['mrp_bn'], '৳440')
 
         # /api/saved/toggle/ requires auth
         book = Book.objects.get(slug='jodyopi-amar-guru')

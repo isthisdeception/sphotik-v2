@@ -42,7 +42,7 @@ def place_order(user, payload: dict) -> LoanOrder:
     # Enforce zero-delivery buy-new rule: must have borrow item in cart OR existing active loan
     if not borrow_entries and not active_info['has_active_loan']:
         raise ValidationError(
-            'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন।'
+            'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।'
         )
 
     # 1. Resolve & validate delivery address

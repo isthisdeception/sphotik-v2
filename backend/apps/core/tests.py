@@ -6,16 +6,16 @@ from apps.core.templatetags.sphotik_tags import first_initial, format_bdt, to_bn
 
 class SphotikCoreStep1Tests(TestCase):
     def test_to_bn_filter(self):
-        self.assertEqual(to_bn(1234), '১২৩৪')
-        self.assertEqual(to_bn('2026-12-24'), '২০২৬-১২-২৪')
+        self.assertEqual(to_bn(1234), '1234')
+        self.assertEqual(to_bn('২০২৬-১২-২৪'), '2026-12-24')
         self.assertEqual(to_bn(None), '')
 
     def test_format_bdt_filter(self):
-        self.assertEqual(format_bdt(1), '৳১')
-        self.assertEqual(format_bdt(300), '৳৩০০')
-        self.assertEqual(format_bdt(1500), '৳১,৫০০')
-        self.assertEqual(format_bdt(3000), '৳৩,০০০')
-        self.assertEqual(format_bdt(125000), '৳১,২৫,০০০')
+        self.assertEqual(format_bdt(1), '৳1')
+        self.assertEqual(format_bdt(300), '৳300')
+        self.assertEqual(format_bdt(1500), '৳1,500')
+        self.assertEqual(format_bdt(3000), '৳3,000')
+        self.assertEqual(format_bdt(125000), '৳1,25,000')
 
     def test_first_initial_filter(self):
         self.assertEqual(first_initial('রাফিউল ইসলাম'), 'র')
@@ -37,7 +37,7 @@ class SphotikCoreStep1Tests(TestCase):
         for i in range(1, 8):
             self.assertContains(response, f'id="chapter-{i}"')
         self.assertContains(response, 'অফেরতযোগ্য')
-        self.assertContains(response, '৳১')
+        self.assertContains(response, '৳1')
 
     def test_payment_methods_api_and_membership_reflect_backend_db(self):
         from apps.core.models import PaymentMethod
@@ -68,7 +68,7 @@ class SphotikCoreStep1Tests(TestCase):
         mem_resp = self.client.get(reverse('memberships:membership'))
         self.assertEqual(mem_resp.status_code, 200)
         self.assertContains(mem_resp, 'উপায়')
-        self.assertContains(mem_resp, '০১৬১১-৯৯৮৮৭৭')
+        self.assertContains(mem_resp, '01611-998877')
         self.assertNotContains(mem_resp, 'লুকানো মাধ্যম')
 
     def test_auto_slug_generation_for_category_book_and_payment_method(self):

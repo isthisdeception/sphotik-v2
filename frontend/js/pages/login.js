@@ -122,7 +122,7 @@
         completeSimulatedAuth(store, layout, nextUrl, {
           name_bn: 'নাবিল আহমেদ',
           email: 'nabil.ahmed@gmail.com',
-          phone: '০১৭১৫-৮৮৯০১২'
+          phone: '01715-889012'
         }, isMembershipRedirect(nextUrl));
       });
     }
@@ -161,7 +161,7 @@
 
         if (!nameVal || !idVal || passVal.length < 6) {
           if (errEl) {
-            errEl.textContent = 'পূর্ণ নাম, ইমেইল/মোবাইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';
+            errEl.textContent = 'পূর্ণ নাম, ইমেইল/মোবাইল এবং কমপক্ষে 6 অক্ষরের পাসওয়ার্ড দিন।';
             errEl.classList.remove('d-none');
           }
           return;

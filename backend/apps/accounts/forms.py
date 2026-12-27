@@ -18,7 +18,7 @@ class BanglaLoginForm(forms.Form):
         error_messages={'required': 'অনুগ্রহ করে ইমেইল অথবা মোবাইল নম্বর লিখুন।'},
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'যেমন: name@email.com বা ০১৭১২-XXXXXX',
+            'placeholder': 'যেমন: name@email.com বা 01712-XXXXXX',
             'autocomplete': 'username',
         }),
     )
@@ -89,7 +89,7 @@ class BanglaSignupForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': '০১৭XX-XXXXXX',
+            'placeholder': '017XX-XXXXXX',
             'autocomplete': 'tel',
         }),
     )
@@ -98,11 +98,11 @@ class BanglaSignupForm(forms.Form):
         min_length=6,
         error_messages={
             'required': 'অনুগ্রহ করে পাসওয়ার্ড লিখুন।',
-            'min_length': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+            'min_length': 'পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে।',
         },
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': 'কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড',
+            'placeholder': 'কমপক্ষে 6 অক্ষরের পাসওয়ার্ড',
             'autocomplete': 'new-password',
         }),
     )
@@ -130,7 +130,7 @@ class BanglaSignupForm(forms.Form):
         if not raw:
             return None
         if not is_valid_bd_phone(raw):
-            raise ValidationError('সঠিক ১১ অঙ্কের বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: ০১৭XXXXXXXX)।')
+            raise ValidationError('সঠিক 11 অঙ্কের বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)।')
         norm = normalize_bd_phone(raw)
         if User.objects.filter(phone=norm).exists():
             raise ValidationError('এই মোবাইল নম্বর দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')

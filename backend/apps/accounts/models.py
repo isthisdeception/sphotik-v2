@@ -245,7 +245,7 @@ class DeliveryAddress(models.Model):
         if not self.pk and self.user_id:
             existing = DeliveryAddress.objects.filter(user_id=self.user_id).count()
             if existing >= self.MAX_ADDRESSES_PER_USER:
-                raise ValidationError('সর্বোচ্চ ৩টি ডেলিভারি ঠিকানা সংরক্ষণ করা যাবে।')
+                raise ValidationError('সর্বোচ্চ 3টি ডেলিভারি ঠিকানা সংরক্ষণ করা যাবে।')
 
     def save(self, *args, **kwargs):
         self.full_clean()

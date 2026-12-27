@@ -102,8 +102,8 @@ class CartBuyItem(models.Model):
 
 class LoanOrder(models.Model):
     class CourierZone(models.TextChoices):
-        DHAKA_INSIDE = 'dhaka_inside', 'ঢাকার ভেতরে (৳১৫০)'
-        DHAKA_OUTSIDE = 'dhaka_outside', 'ঢাকার বাইরে (৳২৩০)'
+        DHAKA_INSIDE = 'dhaka_inside', 'ঢাকার ভেতরে (৳150)'
+        DHAKA_OUTSIDE = 'dhaka_outside', 'ঢাকার বাইরে (৳230)'
 
     class PaymentMethod(models.TextChoices):
         COD = 'cod', 'ক্যাশ অন ডেলিভারি'
@@ -311,7 +311,7 @@ class ReturnPickupRequest(models.Model):
         verbose_name='Loan order',
     )
     preferred_date = models.DateField('Preferred pickup date')
-    time_slot_bn = models.CharField('Time slot', max_length=60, default='সকাল ১০টা – দুপুর ২টা')
+    time_slot_bn = models.CharField('Time slot', max_length=60, default='সকাল 10টা – দুপুর 2টা')
     pickup_address_bn = models.CharField('Pickup address', max_length=300)
     note_bn = models.CharField('Note', max_length=255, blank=True)
     status = models.CharField('Status', max_length=20, choices=Status.choices, default=Status.REQUESTED)
@@ -340,7 +340,7 @@ class LoanRenewalRequest(models.Model):
     )
     requested_extra_days = models.PositiveSmallIntegerField(
         'Extra days requested',
-        choices=((7, '৭ দিন'), (15, '১৫ দিন')),
+        choices=((7, '7 দিন'), (15, '15 দিন')),
         default=15,
     )
     note_bn = models.TextField('Note', blank=True)

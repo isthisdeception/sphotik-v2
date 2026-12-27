@@ -104,7 +104,7 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
         return ValidationResult(
             ok=False,
             code='MEMBERSHIP_EXPIRED',
-            message_bn='আপনার ৩ বছর মেয়াদি সদস্যপদের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে সদস্যপদ নবায়ন করুন।',
+            message_bn='আপনার 3 বছর মেয়াদি সদস্যপদের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে সদস্যপদ নবায়ন করুন।',
         )
 
     if not user.is_active_member:
@@ -195,7 +195,7 @@ def validate_add_buy(user, book: Book) -> ValidationResult:
         return ValidationResult(
             ok=False,
             code='NEEDS_BORROW_ORDER',
-            message_bn='নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন।',
+            message_bn='নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।',
         )
 
     return ValidationResult(ok=True, code='OK')

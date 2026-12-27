@@ -21,7 +21,7 @@ def _open_and_validate(uploaded_file, max_mb: int) -> Image.Image:
 
     max_bytes = max_mb * 1024 * 1024
     if getattr(uploaded_file, 'size', 0) > max_bytes:
-        limit_bn = str(max_mb).translate(str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯'))
+        limit_bn = str(max_mb).translate(str.maketrans('0123456789', '0123456789'))
         raise ValidationError(f'ছবির আকার সর্বোচ্চ {limit_bn} মেগাবাইট হতে পারবে।')
 
     try:

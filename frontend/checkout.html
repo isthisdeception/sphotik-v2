@@ -29,17 +29,17 @@
     <!-- অর্ডার সফল রসিদ -->
     <section id="checkoutReceiptSection" class="d-none"></section>
 
-    <!-- মূল ২-কলাম সিঙ্গেল-পেজ চেকআউট -->
+    <!-- মূল 2-কলাম সিঙ্গেল-পেজ চেকআউট -->
     <form id="checkoutForm" class="d-none" novalidate>
       <div class="row g-4 align-items-start">
 
         <!-- বাম কলাম: ঠিকানা, ডেলিভারি এলাকা, পেমেন্ট মাধ্যম -->
         <div class="col-lg-7 d-flex flex-column gap-4">
 
-          <!-- ১. ডেলিভারি ঠিকানা -->
+          <!-- 1. ডেলিভারি ঠিকানা -->
           <section class="sphotik-card p-4">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h2 class="h5 mb-0">১. ডেলিভারি ঠিকানা</h2>
+              <h2 class="h5 mb-0">1. ডেলিভারি ঠিকানা</h2>
               <button type="button" id="toggleNewAddressBtn" class="btn btn-ghost btn-sm">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা যোগ করুন
               </button>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="col-sm-6">
                   <label for="newAddrPhone" class="form-label">ফোন নম্বর</label>
-                  <input id="newAddrPhone" type="tel" class="form-control" placeholder="০১৭XX-XXXXXX">
+                  <input id="newAddrPhone" type="tel" class="form-control" placeholder="017XX-XXXXXX">
                 </div>
                 <div class="col-12">
                   <label for="newAddrLine" class="form-label">বিস্তারিত ঠিকানা</label>
@@ -80,9 +80,9 @@
             </div>
           </section>
 
-          <!-- ২. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা) -->
+          <!-- 2. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা) -->
           <section class="sphotik-card p-4">
-            <h2 class="h5 mb-1">২. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা)</h2>
+            <h2 class="h5 mb-1">2. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা)</h2>
             <p class="small text-muted-ink mb-3">বই পৌঁছানো এবং পড়া শেষে ফেরত আনার চার্জ একসাথে অন্তর্ভুক্ত।</p>
 
             <div class="d-flex flex-column gap-2">
@@ -90,10 +90,10 @@
                 <input class="form-check-input mt-1" type="radio" name="courierZone" value="dhaka_inside" checked>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="small text-ink">ঢাকার ভেতরে — ৳১৫০ (যাওয়া ও আসা)</strong>
-                    <span class="fw-semibold small text-brand">৳১৫০</span>
+                    <strong class="small text-ink">ঢাকার ভেতরে — ৳150 (যাওয়া ও আসা)</strong>
+                    <span class="fw-semibold small text-brand">৳150</span>
                   </span>
-                  <span class="small text-muted-ink d-block">ঢাকা সিটি কর্পোরেশন এলাকা · সাধারণত ২৪–৪৮ ঘণ্টায় ডেলিভারি</span>
+                  <span class="small text-muted-ink d-block">ঢাকা সিটি কর্পোরেশন এলাকা · সাধারণত 24–48 ঘণ্টায় ডেলিভারি</span>
                 </span>
               </label>
 
@@ -101,18 +101,18 @@
                 <input class="form-check-input mt-1" type="radio" name="courierZone" value="dhaka_outside">
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="small text-ink">ঢাকার বাইরে — ৳২৩০ (যাওয়া ও আসা)</strong>
-                    <span class="fw-semibold small text-brand">৳২৩০</span>
+                    <strong class="small text-ink">ঢাকার বাইরে — ৳230 (যাওয়া ও আসা)</strong>
+                    <span class="fw-semibold small text-brand">৳230</span>
                   </span>
-                  <span class="small text-muted-ink d-block">বাংলাদেশের যেকোনো জেলা ও উপজেলা · ২–৪ কার্যদিবসে ডেলিভারি</span>
+                  <span class="small text-muted-ink d-block">বাংলাদেশের যেকোনো জেলা ও উপজেলা · 2–4 কার্যদিবসে ডেলিভারি</span>
                 </span>
               </label>
             </div>
           </section>
 
-          <!-- ৩. পেমেন্ট মাধ্যম -->
+          <!-- 3. পেমেন্ট মাধ্যম -->
           <section class="sphotik-card p-4">
-            <h2 class="h5 mb-3">৩. পেমেন্ট মাধ্যম</h2>
+            <h2 class="h5 mb-3">3. পেমেন্ট মাধ্যম</h2>
 
             <div class="d-flex flex-column gap-2">
               <label class="checkout-choice-card" id="payCardCod">
@@ -139,7 +139,7 @@
               <div class="row g-3">
                 <div class="col-sm-6">
                   <label for="checkoutMfsSender" class="form-label">প্রেরকের মোবাইল নম্বর</label>
-                  <input id="checkoutMfsSender" type="tel" class="form-control" placeholder="০১৭XX-XXXXXX">
+                  <input id="checkoutMfsSender" type="tel" class="form-control" placeholder="017XX-XXXXXX">
                 </div>
                 <div class="col-sm-6">
                   <label for="checkoutMfsTrx" class="form-label">Transaction ID</label>
@@ -167,7 +167,7 @@
             </button>
 
             <p class="small text-muted-ink text-center mt-3 mb-0">
-              ধার নেওয়া বইয়ের সময়সীমা ৩০ দিন — প্রয়োজন হলে প্রোফাইল থেকে সময় বাড়ানো যাবে।
+              ধার নেওয়া বইয়ের সময়সীমা 30 দিন — প্রয়োজন হলে প্রোফাইল থেকে সময় বাড়ানো যাবে।
             </p>
           </aside>
         </div>

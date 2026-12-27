@@ -123,7 +123,7 @@ class MinimalMembershipTests(TestCase):
             'payment_method': 'bkash',
             'transaction_id': 'TRX01',
         })
-        self.assertContains(r_low, '৳৩০০')
+        self.assertContains(r_low, '৳300')
         self.assertEqual(MembershipApplication.objects.count(), 0)
 
         # Missing Transaction ID rejected

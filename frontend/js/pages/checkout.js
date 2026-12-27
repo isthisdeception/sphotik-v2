@@ -120,8 +120,8 @@
       gateEl.innerHTML =
         '<div class="sphotik-card p-5 text-center">' +
           '<i class="bi bi-info-circle fs-2 d-block mb-2" style="color: var(--amber-text);" aria-hidden="true"></i>' +
-          '<h2 class="h4 mb-2">অন্তত ১টি ধারের বই যোগ করুন</h2>' +
-          '<p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন।</p>' +
+          '<h2 class="h4 mb-2">অন্তত 1টি ধারের বই যোগ করুন</h2>' +
+          '<p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।</p>' +
           '<a href="catalog.html" class="btn btn-sphotik btn-pill">ধারের বই বাছাই করুন</a>' +
         '</div>';
       return;
@@ -332,7 +332,7 @@
     if (borrowBooks.length > 0) {
       itemsHtml +=
         '<div class="mb-3">' +
-          '<div class="small fw-semibold text-muted-ink mb-2">ধারের বই (৩০ দিন · ' + store.toBnDigits(borrowBooks.length) + 'টি)</div>' +
+          '<div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · ' + store.toBnDigits(borrowBooks.length) + 'টি)</div>' +
           borrowBooks.map(function (b) {
             return (
               '<div class="cart-item-row py-2">' +
@@ -353,7 +353,7 @@
         '<div>' +
           '<div class="d-flex justify-content-between align-items-center mb-2">' +
             '<span class="small fw-semibold text-muted-ink">কেনার নতুন বই (স্থায়ী মালিকানা)</span>' +
-            '<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি — ৳০</span>' +
+            '<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি — ৳0</span>' +
           '</div>' +
           buyItems.map(function (item) {
             const b = item.book;
@@ -390,7 +390,7 @@
           : '') +
         (buyItems.length > 0
           ? '<div class="d-flex justify-content-between">' +
-              '<span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি — ৳০)</em></span>' +
+              '<span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি — ৳0)</em></span>' +
               '<span class="fw-medium">' + store.formatBDT(buySubtotal) + '</span>' +
             '</div>'
           : '') +
@@ -543,7 +543,7 @@
             '<tr><th>লাইব্রেরি সেবা ফি</th><td>' + store.formatBDT(res.service_fee_bdt) + '</td></tr>' +
             '<tr><th>কুরিয়ার চার্জ (যাওয়া-আসা)</th><td>' + store.formatBDT(res.courier_fee_bdt) + '</td></tr>' +
             (res.buy_subtotal_bdt > 0
-              ? '<tr><th>নতুন বইয়ের মূল্য</th><td>' + store.formatBDT(res.buy_subtotal_bdt) + ' (অতিরিক্ত ডেলিভারি ৳০)</td></tr>'
+              ? '<tr><th>নতুন বইয়ের মূল্য</th><td>' + store.formatBDT(res.buy_subtotal_bdt) + ' (অতিরিক্ত ডেলিভারি ৳0)</td></tr>'
               : '') +
             '<tr><th>সর্বমোট প্রদেয়</th><td class="text-brand fw-semibold fs-5">' + store.formatBDT(res.total_payable_bdt) + '</td></tr>' +
           '</tbody>' +

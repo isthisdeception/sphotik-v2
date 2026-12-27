@@ -204,11 +204,11 @@
         '<div class="book-action-box book-action-box-borrow">' +
           '<div class="d-flex align-items-center justify-content-between mb-2">' +
             '<h2 class="h6 mb-0">বইটি ধার নিন</h2>' +
-            '<span class="sphotik-badge badge-sage">৳১ সেবা ফি</span>' +
+            '<span class="sphotik-badge badge-sage">৳1 সেবা ফি</span>' +
           '</div>' +
           '<ul class="list-unstyled small text-muted-ink mb-3 d-flex flex-column gap-1">' +
-            '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>লাইব্রেরি সেবা ফি: <strong class="text-ink">৳১</strong></li>' +
-            '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">৩০ দিন</strong> (নবায়নযোগ্য)</li>' +
+            '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>লাইব্রেরি সেবা ফি: <strong class="text-ink">৳1</strong></li>' +
+            '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">30 দিন</strong> (নবায়নযোগ্য)</li>' +
             '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>আপনার ধারের সীমা থেকে <strong class="text-ink">' + store.formatBDT(book.mrp) + '</strong> গণনা হবে</li>' +
           '</ul>' +
           '<div class="mt-auto">' +
@@ -247,7 +247,7 @@
             '</div>' +
             '<p class="small text-muted-ink mb-3">' +
               '<i class="bi bi-truck text-brand me-1" aria-hidden="true"></i>' +
-              '<strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳০)</strong>' +
+              '<strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳0)</strong>' +
             '</p>' +
             '<div class="mt-auto">' +
               buyBtnHtml +

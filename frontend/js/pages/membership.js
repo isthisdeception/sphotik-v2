@@ -176,7 +176,7 @@
         '<div class="mb-3 pb-3 border-bottom">' +
           '<span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>' +
           '<h2 class="h4 mb-1">আপনার আবেদনটি গৃহীত হয়েছে</h2>' +
-          '<div class="small text-muted-ink">আবেদন নম্বর: <strong>' + layout.escapeHtml(app.id || 'APP-২০২৬') + '</strong> · ' + layout.escapeHtml(app.submitted_at_bn || 'আজ') + '</div>' +
+          '<div class="small text-muted-ink">আবেদন নম্বর: <strong>' + layout.escapeHtml(app.id || 'APP-2026') + '</strong> · ' + layout.escapeHtml(app.submitted_at_bn || 'আজ') + '</div>' +
         '</div>' +
         '<table class="book-meta-table mb-4"><tbody>' + rows + '</tbody></table>' +
         '<p class="small text-muted-ink mb-4">অ্যাডমিন আপনার তথ্য যাচাই করে শীঘ্রই সদস্যপদ নিশ্চিত করবেন।</p>' +
@@ -383,7 +383,7 @@
           const trxId = (document.getElementById('memberTrxId').value || '').trim();
 
           if (amount < 300) {
-            showError(errEl, 'অনুগ্রহ করে সর্বনিম্ন ৳৩০০ বা তার বেশি একটি পরিমাণ নির্বাচন করুন অথবা লিখুন।');
+            showError(errEl, 'অনুগ্রহ করে সর্বনিম্ন ৳300 বা তার বেশি একটি পরিমাণ নির্বাচন করুন অথবা লিখুন।');
             return;
           }
           if (!trxId) {

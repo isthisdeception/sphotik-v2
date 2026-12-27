@@ -6,13 +6,13 @@
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
 
-  <!-- ১. সদস্য পরিচিতি, প্রোফাইল ছবি ও সদস্যপদ সারাংশ কার্ড -->
+  <!-- 1. সদস্য পরিচিতি, প্রোফাইল ছবি ও সদস্যপদ সারাংশ কার্ড -->
   <section class="mb-4">
     <div class="sphotik-card overflow-hidden">
       <div class="p-4 border-bottom">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
           <div class="d-flex align-items-center gap-3 flex-wrap">
-            <!-- ৭২×৭২ সার্কুলার প্রোফাইল ছবি / বাংলা আদ্যক্ষর ফলব্যাক -->
+            <!-- 72×72 সার্কুলার প্রোফাইল ছবি / বাংলা আদ্যক্ষর ফলব্যাক -->
             <div class="position-relative">
               {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='lg' %}
             </div>
@@ -83,9 +83,9 @@
           <div class="small text-muted-ink">মেয়াদ</div>
           <div class="fw-semibold small text-ink">
             {% if request.user.is_active_member and request.user.membership_started_at %}
-              শুরু: {{ request.user.membership_started_at|format_date_bn }} · শেষ: {{ request.user.membership_expires_at|format_date_bn }} (৩ বছর)
+              শুরু: {{ request.user.membership_started_at|format_date_bn }} · শেষ: {{ request.user.membership_expires_at|format_date_bn }} (3 বছর)
             {% elif request.user.membership_status == 'pending' %}
-              যাচাইয়ের পর ৩ বছর মেয়াদ শুরু হবে
+              যাচাইয়ের পর 3 বছর মেয়াদ শুরু হবে
             {% else %}
               —
             {% endif %}
@@ -103,7 +103,7 @@
         </div>
       </div>
 
-      <!-- ৩টি পরিচ্ছন্ন পরিসংখ্যান ঘর -->
+      <!-- 3টি পরিচ্ছন্ন পরিসংখ্যান ঘর -->
       <div class="row g-0">
         <div class="col-md-4 profile-metric-cell">
           <div class="small text-muted-ink mb-1">আজ পর্যন্ত মোট ধার নেওয়া বই</div>
@@ -121,7 +121,7 @@
     </div>
   </section>
 
-  <!-- ২. বর্তমানে ধার নেওয়া বই — ৫ ধাপের জার্নি কার্ড -->
+  <!-- 2. বর্তমানে ধার নেওয়া বই — 5 ধাপের জার্নি কার্ড -->
   <section class="mb-5">
     {% if not request.user.is_active_member %}
       <div class="sphotik-card p-4">
@@ -135,7 +135,7 @@
               </p>
             {% else %}
               <h2 class="h5 mb-1">আপনার সদস্যপদ এখনো সক্রিয় হয়নি</h2>
-              <p class="small text-muted-ink mb-0">বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে ৩ বছরের সদস্যপদ নিন।</p>
+              <p class="small text-muted-ink mb-0">বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে 3 বছরের সদস্যপদ নিন।</p>
             {% endif %}
           </div>
           <a href="{% url 'memberships:membership' %}" class="btn btn-sphotik-outline btn-sm flex-shrink-0">
@@ -177,7 +177,7 @@
           {% endif %}
         </div>
 
-        <!-- ৫ ধাপের প্রগ্রেস স্টেপার -->
+        <!-- 5 ধাপের প্রগ্রেস স্টেপার -->
         <div class="loan-stepper loan-stepper-track mb-4 pb-2">
           {% for idx, label in loan_steps %}
             <div class="loan-step {% if idx < active_loan.step_index %}is-done{% elif idx == active_loan.step_index %}is-current{% endif %}">
@@ -265,13 +265,13 @@
               </button>
             {% endif %}
           </div>
-          <span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳০ ডেলিভারিতে পাবেন</span>
+          <span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳0 ডেলিভারিতে পাবেন</span>
         </div>
       </div>
     {% endif %}
   </section>
 
-  <!-- ৩. সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
+  <!-- 3. সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
   <section aria-label="প্রোফাইল বিভাগসমূহ">
     <div class="nav nav-pills-sphotik mb-4" role="tablist">
       <button type="button" class="nav-link {% if active_tab == 'history' %}active{% endif %}" data-profile-tab="history" role="tab">ইতিহাস</button>
@@ -279,7 +279,7 @@
       <button type="button" class="nav-link {% if active_tab == 'account' %}active{% endif %}" data-profile-tab="account" role="tab">ঠিকানা ও তথ্য</button>
     </div>
 
-    <!-- ট্যাব ১: ইতিহাস -->
+    <!-- ট্যাব 1: ইতিহাস -->
     <div id="profileTabHistory" class="{% if active_tab != 'history' %}d-none{% endif %} d-flex flex-column gap-4">
       <div class="sphotik-card overflow-hidden">
         <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
@@ -337,7 +337,7 @@
                       {% endif %}
                       <span class="small text-muted-ink">{{ p.author_bn_snapshot }}</span>
                     </td>
-                    <td class="small text-brand">ফ্রি (৳০)</td>
+                    <td class="small text-brand">ফ্রি (৳0)</td>
                     <td class="text-end fw-semibold">{{ p.subtotal_bdt|format_bdt }}</td>
                   </tr>
                 {% endfor %}
@@ -350,7 +350,7 @@
       </div>
     </div>
 
-    <!-- ট্যাব ২: সংরক্ষিত বই -->
+    <!-- ট্যাব 2: সংরক্ষিত বই -->
     <div id="profileTabSaved" class="{% if active_tab != 'saved' %}d-none{% endif %}">
       {% if saved_entries %}
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
@@ -384,7 +384,7 @@
       {% endif %}
     </div>
 
-    <!-- ট্যাব ৩: ঠিকানা ও তথ্য -->
+    <!-- ট্যাব 3: ঠিকানা ও তথ্য -->
     <div id="profileTabAccount" class="{% if active_tab != 'account' %}d-none{% endif %}">
       <div class="row g-4 align-items-start">
         <div class="col-lg-7">
@@ -392,7 +392,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <div>
                 <h2 class="h6 mb-0">সংরক্ষিত ডেলিভারি ঠিকানা</h2>
-                <div class="small text-muted-ink">সর্বোচ্চ ৩টি ঠিকানা সংরক্ষণ করা যাবে ({{ addresses|length|to_bn }}/৩)</div>
+                <div class="small text-muted-ink">সর্বোচ্চ 3টি ঠিকানা সংরক্ষণ করা যাবে ({{ addresses|length|to_bn }}/3)</div>
               </div>
               {% if addresses|length < 3 %}
                 <button type="button" id="toggleProfAddrFormBtn" class="btn btn-sphotik-outline btn-sm">+ নতুন ঠিকানা</button>
@@ -491,7 +491,7 @@
 </div>
 
 {% if active_loan %}
-  <!-- মডাল ১: বই ফেরত দেওয়ার অনুরোধ -->
+  <!-- মডাল 1: বই ফেরত দেওয়ার অনুরোধ -->
   <div class="modal fade" id="returnPickupModal" tabindex="-1" aria-labelledby="returnPickupModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form method="post" action="{% url 'circulation:request_return_pickup' active_loan.order_code %}" class="modal-content">
@@ -511,8 +511,8 @@
           <div class="mb-3">
             <label for="pickupSlotSelect" class="form-label">পিকআপ সময়</label>
             <select id="pickupSlotSelect" name="time_slot_bn" class="form-select">
-              <option value="সকাল ১০টা – দুপুর ২টা">সকাল ১০টা – দুপুর ২টা</option>
-              <option value="দুপুর ২টা – সন্ধ্যা ৬টা">দুপুর ২টা – সন্ধ্যা ৬টা</option>
+              <option value="সকাল 10টা – দুপুর 2টা">সকাল 10টা – দুপুর 2টা</option>
+              <option value="দুপুর 2টা – সন্ধ্যা 6টা">দুপুর 2টা – সন্ধ্যা 6টা</option>
             </select>
           </div>
           <div class="mb-3">
@@ -540,7 +540,7 @@
     </div>
   </div>
 
-  <!-- মডাল ২: সময় বাড়ানোর অনুরোধ (রিনিউ) -->
+  <!-- মডাল 2: সময় বাড়ানোর অনুরোধ (রিনিউ) -->
   <div class="modal fade" id="renewLoanModal" tabindex="-1" aria-labelledby="renewLoanModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form method="post" action="{% url 'circulation:request_loan_renewal' active_loan.order_code %}" class="modal-content">
@@ -548,7 +548,7 @@
         <div class="modal-header">
           <div>
             <h2 class="modal-title h5 mb-0" id="renewLoanModalLabel">সময় বাড়ানোর অনুরোধ (রিনিউ)</h2>
-            <div class="small text-muted-ink">৩০ দিনের মধ্যে পড়া শেষ না হলে সময় বাড়ানো যাবে</div>
+            <div class="small text-muted-ink">30 দিনের মধ্যে পড়া শেষ না হলে সময় বাড়ানো যাবে</div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
         </div>
@@ -556,8 +556,8 @@
           <div class="mb-3">
             <label for="renewDaysSelect" class="form-label">কত দিন সময় বাড়াতে চান?</label>
             <select id="renewDaysSelect" name="requested_extra_days" class="form-select">
-              <option value="7">৭ দিন অতিরিক্ত সময়</option>
-              <option value="15" selected>১৫ দিন অতিরিক্ত সময়</option>
+              <option value="7">7 দিন অতিরিক্ত সময়</option>
+              <option value="15" selected>15 দিন অতিরিক্ত সময়</option>
             </select>
           </div>
           <div class="mb-0">

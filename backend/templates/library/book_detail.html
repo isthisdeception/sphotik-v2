@@ -16,7 +16,7 @@
     </ol>
   </nav>
 
-  <!-- মূল ২-কলাম এডিটোরিয়াল বিবরণ -->
+  <!-- মূল 2-কলাম এডিটোরিয়াল বিবরণ -->
   <section class="mb-5">
     <div class="row g-4 g-lg-5 align-items-start">
       <!-- বাম দিক: বড় প্রচ্ছদ ও সংরক্ষণ বাটন -->
@@ -82,16 +82,16 @@
 
         <!-- একীভূত ধার ও নতুন কপি ক্রয় বক্স -->
         <div class="row g-3 mb-4">
-          <!-- বক্স ১: বইটি ধার নিন -->
+          <!-- বক্স 1: বইটি ধার নিন -->
           <div class="{% if book.can_buy_new %}col-md-6{% else %}col-12{% endif %}">
             <div class="book-action-box book-action-box-borrow">
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <h2 class="h6 mb-0">বইটি ধার নিন</h2>
-                <span class="sphotik-badge badge-sage">৳১ সেবা ফি</span>
+                <span class="sphotik-badge badge-sage">৳1 সেবা ফি</span>
               </div>
               <ul class="list-unstyled small text-muted-ink mb-3 d-flex flex-column gap-1">
-                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>লাইব্রেরি সেবা ফি: <strong class="text-ink">৳১</strong></li>
-                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">৩০ দিন</strong> (নবায়নযোগ্য)</li>
+                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>লাইব্রেরি সেবা ফি: <strong class="text-ink">৳1</strong></li>
+                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">30 দিন</strong> (নবায়নযোগ্য)</li>
                 <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>আপনার ধারের সীমা থেকে <strong class="text-ink">{{ book.mrp|format_bdt }}</strong> গণনা হবে</li>
               </ul>
               <div class="mt-auto">
@@ -122,7 +122,7 @@
             </div>
           </div>
 
-          <!-- বক্স ২: নতুন কপি কিনুন -->
+          <!-- বক্স 2: নতুন কপি কিনুন -->
           {% if book.can_buy_new %}
             <div class="col-md-6">
               <div class="book-action-box">
@@ -136,7 +136,7 @@
                 </div>
                 <p class="small text-muted-ink mb-3">
                   <i class="bi bi-truck text-brand me-1" aria-hidden="true"></i>
-                  <strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳০)</strong>
+                  <strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳0)</strong>
                 </p>
                 <div class="mt-auto">
                   {% if request.user.is_authenticated and request.user.is_active_member %}

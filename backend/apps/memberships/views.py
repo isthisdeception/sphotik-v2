@@ -176,7 +176,7 @@ def _handle_membership_submission(request, data, payment_methods):
     raw_amount = data['custom_amount'] or data['fund_amount_bdt']
     amount = _parse_int(raw_amount)
     if amount < min_fund:
-        return 'অনুগ্রহ করে সর্বনিম্ন ৳৩০০ বা তার বেশি একটি পরিমাণ নির্বাচন করুন অথবা লিখুন।', None
+        return 'অনুগ্রহ করে সর্বনিম্ন ৳300 বা তার বেশি একটি পরিমাণ নির্বাচন করুন অথবা লিখুন।', None
 
     valid_methods = {m['id'] for m in payment_methods}
     fallback_method = payment_methods[0]['id'] if payment_methods else ''

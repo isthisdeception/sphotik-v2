@@ -49,8 +49,8 @@
   {% elif gate == 'needs_borrow' %}
     <div class="sphotik-card p-5 text-center">
       <i class="bi bi-info-circle fs-2 d-block mb-2" style="color: var(--amber-text);" aria-hidden="true"></i>
-      <h2 class="h4 mb-2">অন্তত ১টি ধারের বই যোগ করুন</h2>
-      <p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন।</p>
+      <h2 class="h4 mb-2">অন্তত 1টি ধারের বই যোগ করুন</h2>
+      <p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।</p>
       <a href="{% url 'library:catalog' %}" class="btn btn-sphotik btn-pill">ধারের বই বাছাই করুন</a>
     </div>
 
@@ -64,10 +64,10 @@
         <!-- বাম কলাম: ঠিকানা, কুরিয়ার এলাকা, পেমেন্ট মাধ্যম -->
         <div class="col-lg-7 d-flex flex-column gap-4">
 
-          <!-- ১. ডেলিভারি ঠিকানা -->
+          <!-- 1. ডেলিভারি ঠিকানা -->
           <section class="sphotik-card p-4">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h2 class="h5 mb-0">১. ডেলিভারি ঠিকানা</h2>
+              <h2 class="h5 mb-0">1. ডেলিভারি ঠিকানা</h2>
               {% if addresses %}
                 <button type="button" id="toggleNewAddressBtn" class="btn btn-ghost btn-sm">
                   <i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা যোগ করুন
@@ -120,7 +120,7 @@
                 </div>
                 <div class="col-sm-6">
                   <label for="newAddrPhone" class="form-label">ফোন নম্বর</label>
-                  <input id="newAddrPhone" name="phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}" placeholder="০১৭XX-XXXXXX">
+                  <input id="newAddrPhone" name="phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}" placeholder="017XX-XXXXXX">
                 </div>
                 <div class="col-12">
                   <label for="newAddrLine" class="form-label">বিস্তারিত ঠিকানা</label>
@@ -136,9 +136,9 @@
             </div>
           </section>
 
-          <!-- ২. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা) -->
+          <!-- 2. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা) -->
           <section class="sphotik-card p-4">
-            <h2 class="h5 mb-1">২. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা)</h2>
+            <h2 class="h5 mb-1">2. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা)</h2>
             <p class="small text-muted-ink mb-3">বই পৌঁছানো এবং পড়া শেষে ফেরত আনার চার্জ একসাথে অন্তর্ভুক্ত।</p>
 
             <div class="d-flex flex-column gap-2">
@@ -146,10 +146,10 @@
                 <input class="form-check-input mt-1" type="radio" name="courier_zone" value="dhaka_inside" {% if default_zone == 'dhaka_inside' %}checked{% endif %}>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="small text-ink">ঢাকার ভেতরে — ৳১৫০ (যাওয়া ও আসা)</strong>
-                    <span class="fw-semibold small text-brand">৳১৫০</span>
+                    <strong class="small text-ink">ঢাকার ভেতরে — ৳150 (যাওয়া ও আসা)</strong>
+                    <span class="fw-semibold small text-brand">৳150</span>
                   </span>
-                  <span class="small text-muted-ink d-block">ঢাকা সিটি কর্পোরেশন এলাকা · সাধারণত ২৪–৪৮ ঘণ্টায় ডেলিভারি</span>
+                  <span class="small text-muted-ink d-block">ঢাকা সিটি কর্পোরেশন এলাকা · সাধারণত 24–48 ঘণ্টায় ডেলিভারি</span>
                 </span>
               </label>
 
@@ -157,18 +157,18 @@
                 <input class="form-check-input mt-1" type="radio" name="courier_zone" value="dhaka_outside" {% if default_zone == 'dhaka_outside' %}checked{% endif %}>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="small text-ink">ঢাকার বাইরে — ৳২৩০ (যাওয়া ও আসা)</strong>
-                    <span class="fw-semibold small text-brand">৳২৩০</span>
+                    <strong class="small text-ink">ঢাকার বাইরে — ৳230 (যাওয়া ও আসা)</strong>
+                    <span class="fw-semibold small text-brand">৳230</span>
                   </span>
-                  <span class="small text-muted-ink d-block">বাংলাদেশের যেকোনো জেলা ও উপজেলা · ২–৪ কার্যদিবসে ডেলিভারি</span>
+                  <span class="small text-muted-ink d-block">বাংলাদেশের যেকোনো জেলা ও উপজেলা · 2–4 কার্যদিবসে ডেলিভারি</span>
                 </span>
               </label>
             </div>
           </section>
 
-          <!-- ৩. পেমেন্ট মাধ্যম -->
+          <!-- 3. পেমেন্ট মাধ্যম -->
           <section class="sphotik-card p-4">
-            <h2 class="h5 mb-3">৩. পেমেন্ট মাধ্যম</h2>
+            <h2 class="h5 mb-3">3. পেমেন্ট মাধ্যম</h2>
             <div class="d-flex flex-column gap-2">
               <label class="checkout-choice-card is-selected" id="payCardCod">
                 <input class="form-check-input mt-1" type="radio" name="payment_method" value="cod" checked>
@@ -218,7 +218,7 @@
               <div class="row g-3">
                 <div class="col-sm-6">
                   <label for="checkoutMfsSender" class="form-label">প্রেরকের মোবাইল নম্বর</label>
-                  <input id="checkoutMfsSender" name="mfs_sender_phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}" placeholder="০১৭XX-XXXXXX">
+                  <input id="checkoutMfsSender" name="mfs_sender_phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}" placeholder="017XX-XXXXXX">
                 </div>
                 <div class="col-sm-6">
                   <label for="checkoutMfsTrx" class="form-label">Transaction ID</label>
@@ -237,7 +237,7 @@
 
             {% if borrow_items %}
               <div class="mb-3">
-                <div class="small fw-semibold text-muted-ink mb-2">ধারের বই (৩০ দিন · {{ borrow_items|length|to_bn }}টি)</div>
+                <div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · {{ borrow_items|length|to_bn }}টি)</div>
                 {% for item in borrow_items %}
                   <div class="cart-item-row py-2">
                     <div class="cart-thumb">
@@ -257,7 +257,7 @@
               <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <span class="small fw-semibold text-muted-ink">কেনার নতুন বই (স্থায়ী মালিকানা)</span>
-                  <span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি — ৳০</span>
+                  <span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি — ৳0</span>
                 </div>
                 {% for item in buy_items %}
                   <div class="cart-item-row py-2">
@@ -287,7 +287,7 @@
               {% endif %}
               {% if buy_items %}
                 <div class="d-flex justify-content-between">
-                  <span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি — ৳০)</em></span>
+                  <span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি — ৳0)</em></span>
                   <span class="fw-medium">{{ buy_subtotal|format_bdt }}</span>
                 </div>
               {% endif %}
@@ -303,7 +303,7 @@
 
             <button type="submit" class="btn btn-sphotik w-100 btn-pill">অর্ডার নিশ্চিত করুন</button>
             <p class="small text-muted-ink text-center mt-3 mb-0">
-              ধার নেওয়া বইয়ের সময়সীমা ৩০ দিন — প্রয়োজন হলে প্রোফাইল থেকে সময় বাড়ানো যাবে।
+              ধার নেওয়া বইয়ের সময়সীমা 30 দিন — প্রয়োজন হলে প্রোফাইল থেকে সময় বাড়ানো যাবে।
             </p>
           </aside>
         </div>
@@ -318,9 +318,7 @@
 {% if not gate %}
 <script>
   (function () {
-    var BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
-    function toBn(v) { return String(v).replace(/[0-9]/g, function (d) { return BN[Number(d)]; }); }
-    function formatBDT(n) { return '৳' + toBn(Math.round(n || 0).toLocaleString('en-IN')); }
+    function formatBDT(n) { return '৳' + Math.round(n || 0).toLocaleString('en-IN'); }
 
     var hasBorrow = {% if has_borrow %}true{% else %}false{% endif %};
     var serviceFee = {{ service_fee }};

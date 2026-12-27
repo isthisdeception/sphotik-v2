@@ -70,9 +70,9 @@ class PaymentMethod(models.Model):
             'slug': self.slug,
             'name_bn': self.name_bn,
             'type_bn': self.type_bn,
-            'account_number': self.account_number,
-            'account_number_bn': self.account_number_bn or to_bn(self.account_number),
-            'instruction_bn': self.instruction_bn,
+            'account_number': to_bn(self.account_number),
+            'account_number_bn': to_bn(self.account_number_bn or self.account_number),
+            'instruction_bn': to_bn(self.instruction_bn),
         }
 
 

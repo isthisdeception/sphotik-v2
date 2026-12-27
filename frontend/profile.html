@@ -35,13 +35,13 @@
     <!-- লগইন করা সদস্যের মূল প্রোফাইল কনটেন্ট -->
     <div id="profileMainContent" class="d-none">
 
-      <!-- ১. সদস্য পরিচিতি ও সদস্যপদ সারাংশ কার্ড -->
+      <!-- 1. সদস্য পরিচিতি ও সদস্যপদ সারাংশ কার্ড -->
       <section id="profileOverviewSection" class="mb-4"></section>
 
-      <!-- ২. বর্তমানে ধার নেওয়া বই — ৫ ধাপের জার্নি কার্ড -->
+      <!-- 2. বর্তমানে ধার নেওয়া বই — 5 ধাপের জার্নি কার্ড -->
       <section id="profileActiveLoanSection" class="mb-5"></section>
 
-      <!-- ৩. পরিচ্ছন্ন সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
+      <!-- 3. পরিচ্ছন্ন সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
       <section aria-label="প্রোফাইল বিভাগসমূহ">
         <div class="nav nav-pills-sphotik mb-4" role="tablist">
           <button type="button" class="nav-link active" data-profile-tab="history" role="tab" aria-selected="true">
@@ -64,7 +64,7 @@
 
   </main>
 
-  <!-- মডাল ১: বই ফেরত দেওয়ার (পিকআপ) অনুরোধ -->
+  <!-- মডাল 1: বই ফেরত দেওয়ার (পিকআপ) অনুরোধ -->
   <div class="modal fade" id="returnPickupModal" tabindex="-1" aria-labelledby="returnPickupModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form id="returnPickupForm" class="modal-content" novalidate>
@@ -83,8 +83,8 @@
           <div class="mb-3">
             <label for="pickupSlotSelect" class="form-label">পিকআপ সময়</label>
             <select id="pickupSlotSelect" class="form-select">
-              <option value="সকাল ১০টা – দুপুর ২টা">সকাল ১০টা – দুপুর ২টা</option>
-              <option value="দুপুর ২টা – সন্ধ্যা ৬টা">দুপুর ২টা – সন্ধ্যা ৬টা</option>
+              <option value="সকাল 10টা – দুপুর 2টা">সকাল 10টা – দুপুর 2টা</option>
+              <option value="দুপুর 2টা – সন্ধ্যা 6টা">দুপুর 2টা – সন্ধ্যা 6টা</option>
             </select>
           </div>
           <div class="mb-3">
@@ -104,14 +104,14 @@
     </div>
   </div>
 
-  <!-- মডাল ২: সময় বাড়ানোর অনুরোধ (রিনিউ) -->
+  <!-- মডাল 2: সময় বাড়ানোর অনুরোধ (রিনিউ) -->
   <div class="modal fade" id="renewLoanModal" tabindex="-1" aria-labelledby="renewLoanModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form id="renewLoanForm" class="modal-content" novalidate>
         <div class="modal-header">
           <div>
             <h2 class="modal-title h5 mb-0" id="renewLoanModalLabel">সময় বাড়ানোর অনুরোধ (রিনিউ)</h2>
-            <div class="small text-muted-ink">৩০ দিনের মধ্যে পড়া শেষ না হলে সময় বাড়ানো যাবে</div>
+            <div class="small text-muted-ink">30 দিনের মধ্যে পড়া শেষ না হলে সময় বাড়ানো যাবে</div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
         </div>
@@ -119,8 +119,8 @@
           <div class="mb-3">
             <label for="renewDaysSelect" class="form-label">কত দিন সময় বাড়াতে চান?</label>
             <select id="renewDaysSelect" class="form-select">
-              <option value="৭ দিন">৭ দিন অতিরিক্ত সময়</option>
-              <option value="১৫ দিন" selected>১৫ দিন অতিরিক্ত সময়</option>
+              <option value="7 দিন">7 দিন অতিরিক্ত সময়</option>
+              <option value="15 দিন" selected>15 দিন অতিরিক্ত সময়</option>
             </select>
           </div>
           <div class="mb-0">

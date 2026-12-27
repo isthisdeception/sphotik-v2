@@ -52,18 +52,18 @@ def serialize_cart(user) -> dict:
             'authenticated': False,
             'is_active_member': False,
             'total_count': 0,
-            'total_count_bn': '০',
+            'total_count_bn': '0',
             'borrow_items': [],
             'buy_items': [],
             'metrics': None,
             'needs_borrow_notice': False,
             'can_checkout': False,
             'service_fee_bdt': 0,
-            'service_fee_bn': '৳০',
+            'service_fee_bn': '৳0',
             'buy_subtotal_bdt': 0,
-            'buy_subtotal_bn': '৳০',
+            'buy_subtotal_bn': '৳0',
             'pre_courier_total_bdt': 0,
-            'pre_courier_total_bn': '৳০',
+            'pre_courier_total_bn': '৳0',
         }
 
     cart = get_or_create_cart(user)
@@ -220,7 +220,7 @@ def api_cart_buy_add(request):
     return JsonResponse({
         'ok': True,
         'code': 'ADDED',
-        'message_bn': 'নতুন কপি কার্টে যোগ হয়েছে (অতিরিক্ত ডেলিভারি চার্জ ৳০)।',
+        'message_bn': 'নতুন কপি কার্টে যোগ হয়েছে (অতিরিক্ত ডেলিভারি চার্জ ৳0)।',
         'cart': serialize_cart(request.user),
     })
 
@@ -367,7 +367,7 @@ def request_return_pickup_view(request, order_code):
         return redirect('accounts:profile')
 
     preferred_date = (request.POST.get('preferred_date') or '').strip()
-    time_slot = (request.POST.get('time_slot_bn') or 'সকাল ১০টা – দুপুর ২টা').strip()
+    time_slot = (request.POST.get('time_slot_bn') or 'সকাল 10টা – দুপুর 2টা').strip()
     pickup_address = (request.POST.get('pickup_address_bn') or order.delivery_address_summary).strip()
     note = (request.POST.get('note_bn') or '').strip()
 

@@ -153,7 +153,7 @@ BOOKS_SEED = [
         'mrp': 450, 'sale_discount_percent': 20, 'can_buy_new': True,
         'total_copies': 4, 'available_copies': 3,
         'cover_palette': 'cover-indigo', 'is_featured': True,
-        'summary_bn': '১৯৭১ সালের মার্চ থেকে ডিসেম্বর—অবরুদ্ধ ঢাকায় মুক্তিযুদ্ধ, গেরিলা প্রতিরোধ ও শহীদ রুমীর স্মৃতিকে ঘিরে রচিত অসামান্য দিনলিপি।',
+        'summary_bn': '1971 সালের মার্চ থেকে ডিসেম্বর—অবরুদ্ধ ঢাকায় মুক্তিযুদ্ধ, গেরিলা প্রতিরোধ ও শহীদ রুমীর স্মৃতিকে ঘিরে রচিত অসামান্য দিনলিপি।',
     },
     {
         'slug': 'osomapto-attojiboni',
@@ -255,7 +255,7 @@ BOOKS_SEED = [
     },
     {
         'slug': 'nineteen-eighty-four-bn',
-        'title_bn': '১৯৮৪ (অনুবাদ)',
+        'title_bn': '1984 (অনুবাদ)',
         'title_banglish': ['1984', 'nineteen eighty four', 'unishsho churashi', 'big brother'],
         'author_bn': 'জর্জ অরওয়েল',
         'author_banglish': ['george orwell', 'orwell', 'jorj orwel'],
@@ -342,7 +342,7 @@ DONORS_SEED = [
     {
         'name': 'মাহমুদুল হাসান সিদ্দিকী', 'district': 'রাজশাহী', 'joined': date(2024, 6, 8),
         'books': [
-            ('১৯৮৪ (অনুবাদ)', 'জর্জ অরওয়েল', 440, 'নতুনের মতো', date(2024, 6, 8), 'cover-charcoal'),
+            ('1984 (অনুবাদ)', 'জর্জ অরওয়েল', 440, 'নতুনের মতো', date(2024, 6, 8), 'cover-charcoal'),
             ('অ্যানিম্যাল ফার্ম (অনুবাদ)', 'জর্জ অরওয়েল', 220, 'ভালো', date(2024, 6, 8), 'cover-slate'),
             ('কসমস (অনুবাদ)', 'কার্ল সাগান', 590, 'নতুনের মতো', date(2024, 6, 8), 'cover-indigo'),
             ('অসমাপ্ত আত্মজীবনী', 'শেখ মুজিবুর রহমান', 500, 'নতুনের মতো', date(2024, 10, 18), 'cover-forest'),
@@ -389,7 +389,7 @@ DONORS_SEED = [
             ('সেই সময়', 'সুনীল গঙ্গোপাধ্যায়', 720, 'ভালো', date(2024, 10, 15), 'cover-terracotta'),
             ('প্রথম আলো', 'সুনীল গঙ্গোপাধ্যায়', 780, 'নতুনের মতো', date(2024, 10, 15), 'cover-ochre'),
             ('পূর্ব-পশ্চিম', 'সুনীল গঙ্গোপাধ্যায়', 820, 'ভালো', date(2024, 10, 15), 'cover-slate'),
-            ('কাকাবাবু সমগ্র (১ম খণ্ড)', 'সুনীল গঙ্গোপাধ্যায়', 540, 'ভালো', date(2024, 10, 15), 'cover-forest'),
+            ('কাকাবাবু সমগ্র (1ম খণ্ড)', 'সুনীল গঙ্গোপাধ্যায়', 540, 'ভালো', date(2024, 10, 15), 'cover-forest'),
             ('অরণ্যের দিনরাত্রি', 'সুনীল গঙ্গোপাধ্যায়', 260, 'ভালো', date(2024, 10, 15), 'cover-parchment'),
         ],
     },
@@ -495,7 +495,7 @@ class Command(BaseCommand):
                 division_bn='ঢাকা',
                 district_bn='ঢাকা',
                 area_bn='ধানমন্ডি',
-                address_line_bn='রোড ৯/এ, বাড়ি ৪২, ফ্ল্যাট ৩বি, ধানমন্ডি, ঢাকা-১২০৯',
+                address_line_bn='রোড 9/এ, বাড়ি 42, ফ্ল্যাট 3বি, ধানমন্ডি, ঢাকা-1209',
                 phone='01712458920',
                 is_default=True,
             )
@@ -505,7 +505,7 @@ class Command(BaseCommand):
                 division_bn='ঢাকা',
                 district_bn='ঢাকা',
                 area_bn='তেজগাঁও',
-                address_line_bn='৫ম তলা, টিসিবি ভবন সংলগ্ন, কারওয়ান বাজার, ঢাকা-১২১৫',
+                address_line_bn='5ম তলা, টিসিবি ভবন সংলগ্ন, কারওয়ান বাজার, ঢাকা-1215',
                 phone='01712458920',
                 is_default=False,
             )
@@ -537,7 +537,7 @@ class Command(BaseCommand):
                 division_bn='চট্টগ্রাম',
                 district_bn='চট্টগ্রাম',
                 area_bn='নাসিরাবাদ',
-                address_line_bn='রোড নং ৪, হাউস ১৬, নাসিরাবাদ হাউজিং সোসাইটি',
+                address_line_bn='রোড নং 4, হাউস 16, নাসিরাবাদ হাউজিং সোসাইটি',
                 phone='01819672310',
                 is_default=True,
             )

@@ -26,15 +26,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. Bangla Digit & Currency Formatters
+     1. Digit & Currency Formatters (English numerals 0-9 everywhere)
      ------------------------------------------------------------------------ */
-  function toBnDigits(input) {
-    if (input === null || input === undefined) return '';
-    return String(input).replace(/[0-9]/g, function (d) {
-      return BN_DIGITS[Number(d)];
-    });
-  }
-
   function toEnDigits(input) {
     if (input === null || input === undefined) return '';
     return String(input).replace(/[০-৯]/g, function (ch) {
@@ -42,14 +35,18 @@
     });
   }
 
+  function toBnDigits(input) {
+    return toEnDigits(input);
+  }
+
   function formatNumberBn(num) {
     const n = Number(num);
-    if (!Number.isFinite(n)) return toBnDigits(num);
+    if (!Number.isFinite(n)) return toEnDigits(num);
     const isNeg = n < 0;
     const abs = Math.abs(Math.round(n));
     // Bangladeshi / South Asian comma grouping (e.g. 1,500 | 1,25,000)
     const formatted = abs.toLocaleString('en-IN');
-    return (isNeg ? '-' : '') + toBnDigits(formatted);
+    return (isNeg ? '-' : '') + formatted;
   }
 
   function formatBDT(amount) {
@@ -283,12 +280,12 @@
       addresses: seed.addresses || [],
       bookRequests: [
         {
-          id: 'REQ-১',
+          id: 'REQ-1',
           title_bn: 'দিবারাত্রির কাব্য',
           author_bn: 'মানিক বন্দ্যোপাধ্যায়',
           publisher_bn: 'ঐতিহ্য',
           note_bn: 'অনেক দিন ধরে খুঁজছি, লাইব্রেরিতে যুক্ত হলে খুব উপকার হতো।',
-          created_at_bn: '১৯ ডিসেম্বর ২০২৬',
+          created_at_bn: '19 ডিসেম্বর 2026',
           status_bn: 'তালিকাভুক্ত'
         }
       ]
@@ -581,7 +578,7 @@
       return {
         ok: false,
         code: 'NEEDS_BORROW_ORDER',
-        reason_bn: 'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত ১টি ধারের বই কার্টে যোগ করুন অথবা সক্রিয় ধার থাকতে হবে।'
+        reason_bn: 'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন অথবা সক্রিয় ধার থাকতে হবে।'
       };
     }
 
@@ -620,7 +617,7 @@
       next.buyCart.push({ bookId: Number(bookId), qty: Math.min(5, addQty), addedAt: Date.now() });
     }
     saveState(next);
-    return { ok: true, code: 'ADDED', reason_bn: 'নতুন কপি কার্টে যোগ হয়েছে (অতিরিক্ত ডেলিভারি চার্জ ৳০)।' };
+    return { ok: true, code: 'ADDED', reason_bn: 'নতুন কপি কার্টে যোগ হয়েছে (অতিরিক্ত ডেলিভারি চার্জ ৳0)।' };
   }
 
   function updateBuyQty(bookId, delta) {
@@ -704,8 +701,8 @@
 
     next.membershipApplication = Object.assign(
       {
-        id: 'APP-২০২৬-' + toBnDigits(Math.floor(100 + Math.random() * 899)),
-        submitted_at_bn: '২৪ ডিসেম্বর ২০২৬',
+        id: 'APP-2026-' + toBnDigits(Math.floor(100 + Math.random() * 899)),
+        submitted_at_bn: '24 ডিসেম্বর 2026',
         status_bn: 'অ্যাডমিন যাচাইকরণ অপেক্ষমাণ'
       },
       payload
@@ -745,7 +742,7 @@
     if (borrowBooks.length === 0 && !state.activeLoan) {
       return {
         ok: false,
-        reason_bn: 'অর্ডার নিশ্চিত করতে অন্তত ১টি ধারের বই থাকতে হবে।'
+        reason_bn: 'অর্ডার নিশ্চিত করতে অন্তত 1টি ধারের বই থাকতে হবে।'
       };
     }
 
@@ -759,14 +756,14 @@
     }, 0);
     const totalPayable = serviceFee + (borrowBooks.length > 0 ? courierFee : 0) + buySubtotal;
 
-    const orderId = 'SPH-২০২৬-' + toBnDigits(Math.floor(1000 + Math.random() * 8999));
+    const orderId = 'SPH-2026-' + toBnDigits(Math.floor(1000 + Math.random() * 8999));
     const next = deepClone(state);
 
     if (borrowBooks.length > 0) {
       next.activeLoan = {
         order_id: orderId,
-        ordered_date_bn: '২৪ ডিসেম্বর ২০২৬',
-        due_date_bn: '২৩ জানুয়ারী ২০২৭',
+        ordered_date_bn: '24 ডিসেম্বর 2026',
+        due_date_bn: '23 জানুয়ারী 2027',
         days_left: rules.LOAN_DAYS,
         step_index: 1,
         status_bn: 'অর্ডার গৃহীত হয়েছে',
@@ -799,7 +796,7 @@
           book_id: item.book.id,
           title_bn: item.book.title_bn + (item.qty > 1 ? ' × ' + toBnDigits(item.qty) : ' (নতুন কপি)'),
           author_bn: item.book.author_bn,
-          date_bn: '২৪ ডিসেম্বর ২০২৬',
+          date_bn: '24 ডিসেম্বর 2026',
           paid_bdt: item.subtotal,
           delivery_bdt: 0
         });
@@ -843,7 +840,7 @@
   function addAddress(addr) {
     const next = deepClone(state);
     if (next.addresses.length >= 3) {
-      return { ok: false, reason_bn: 'সর্বোচ্চ ৩টি ঠিকানা সংরক্ষণ করা যাবে।' };
+      return { ok: false, reason_bn: 'সর্বোচ্চ 3টি ঠিকানা সংরক্ষণ করা যাবে।' };
     }
     const newAddr = Object.assign(
       {
@@ -898,7 +895,7 @@
       author_bn: reqPayload.author_bn,
       publisher_bn: reqPayload.publisher_bn || '',
       note_bn: reqPayload.note_bn || '',
-      created_at_bn: '২৪ ডিসেম্বর ২০২৬',
+      created_at_bn: '24 ডিসেম্বর 2026',
       status_bn: 'অনুরোধ গৃহীত'
     };
     next.bookRequests.unshift(entry);

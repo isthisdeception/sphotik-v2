@@ -232,7 +232,7 @@
       available_copies: 3,
       cover_palette: 'cover-indigo',
       cover_image: null,
-      summary_bn: '১৯৭১ সালের মার্চ থেকে ডিসেম্বর—অবরুদ্ধ ঢাকায় মুক্তিযুদ্ধ, গেরিলা প্রতিরোধ ও শহীদ রুমীর স্মৃতিকে ঘিরে রচিত অসামান্য দিনলিপি।'
+      summary_bn: '1971 সালের মার্চ থেকে ডিসেম্বর—অবরুদ্ধ ঢাকায় মুক্তিযুদ্ধ, গেরিলা প্রতিরোধ ও শহীদ রুমীর স্মৃতিকে ঘিরে রচিত অসামান্য দিনলিপি।'
     },
     {
       id: 10,
@@ -384,7 +384,7 @@
     {
       id: 17,
       slug: 'nineteen-eighty-four-bn',
-      title_bn: '১৯৮৪ (অনুবাদ)',
+      title_bn: '1984 (অনুবাদ)',
       title_banglish: ['1984', 'nineteen eighty four', 'unishsho churashi', 'big brother'],
       author_bn: 'জর্জ অরওয়েল',
       author_banglish: ['george orwell', 'orwell', 'jorj orwel'],
@@ -482,160 +482,160 @@
       id: 'd-01',
       name_bn: 'তানভীর আহমেদ চৌধুরী',
       district_bn: 'ঢাকা',
-      joined_date_bn: '১৪ মার্চ ২০২৪',
+      joined_date_bn: '14 মার্চ 2024',
       donated_books: [
-        { title_bn: 'চিলেকোঠার সেপাই', author_bn: 'আখতারুজ্জামান ইলিয়াস', mrp: 550, condition_bn: 'নতুনের মতো', donated_date_bn: '১৪ মার্চ ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'খোয়াবনামা', author_bn: 'আখতারুজ্জামান ইলিয়াস', mrp: 620, condition_bn: 'ভালো', donated_date_bn: '১৪ মার্চ ২০২৪', cover_palette: 'cover-charcoal' },
-        { title_bn: 'যদ্যপি আমার গুরু', author_bn: 'আহমদ ছফা', mrp: 320, condition_bn: 'নতুনের মতো', donated_date_bn: '১৪ মার্চ ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'গাভী বিত্তান্ত', author_bn: 'আহমদ ছফা', mrp: 260, condition_bn: 'ভালো', donated_date_bn: '১৯ আগস্ট ২০২৪', cover_palette: 'cover-slate' },
-        { title_bn: 'একাত্তরের দিনগুলি', author_bn: 'জাহানারা ইমাম', mrp: 450, condition_bn: 'নতুনের মতো', donated_date_bn: '১৯ আগস্ট ২০২৪', cover_palette: 'cover-indigo' },
-        { title_bn: 'পুতুলনাচের ইতিকথা', author_bn: 'মানিক বন্দ্যোপাধ্যায়', mrp: 380, condition_bn: 'ভালো', donated_date_bn: '১৯ আগস্ট ২০২৪', cover_palette: 'cover-parchment' },
-        { title_bn: 'সেপিয়েন্স (অনুবাদ)', author_bn: 'ইউভাল নোয়া হারারি', mrp: 680, condition_bn: 'নতুনের মতো', donated_date_bn: '০৫ জানুয়ারী ২০২৫', cover_palette: 'cover-indigo' },
-        { title_bn: 'আরণ্যক', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 360, condition_bn: 'ভালো', donated_date_bn: '০৫ জানুয়ারী ২০২৫', cover_palette: 'cover-forest' },
-        { title_bn: 'তিতাস একটি নদীর নাম', author_bn: 'অদ্বৈত মল্লবর্মণ', mrp: 420, condition_bn: 'ভালো', donated_date_bn: '০৫ জানুয়ারী ২০২৫', cover_palette: 'cover-ochre' }
+        { title_bn: 'চিলেকোঠার সেপাই', author_bn: 'আখতারুজ্জামান ইলিয়াস', mrp: 550, condition_bn: 'নতুনের মতো', donated_date_bn: '14 মার্চ 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'খোয়াবনামা', author_bn: 'আখতারুজ্জামান ইলিয়াস', mrp: 620, condition_bn: 'ভালো', donated_date_bn: '14 মার্চ 2024', cover_palette: 'cover-charcoal' },
+        { title_bn: 'যদ্যপি আমার গুরু', author_bn: 'আহমদ ছফা', mrp: 320, condition_bn: 'নতুনের মতো', donated_date_bn: '14 মার্চ 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'গাভী বিত্তান্ত', author_bn: 'আহমদ ছফা', mrp: 260, condition_bn: 'ভালো', donated_date_bn: '19 আগস্ট 2024', cover_palette: 'cover-slate' },
+        { title_bn: 'একাত্তরের দিনগুলি', author_bn: 'জাহানারা ইমাম', mrp: 450, condition_bn: 'নতুনের মতো', donated_date_bn: '19 আগস্ট 2024', cover_palette: 'cover-indigo' },
+        { title_bn: 'পুতুলনাচের ইতিকথা', author_bn: 'মানিক বন্দ্যোপাধ্যায়', mrp: 380, condition_bn: 'ভালো', donated_date_bn: '19 আগস্ট 2024', cover_palette: 'cover-parchment' },
+        { title_bn: 'সেপিয়েন্স (অনুবাদ)', author_bn: 'ইউভাল নোয়া হারারি', mrp: 680, condition_bn: 'নতুনের মতো', donated_date_bn: '05 জানুয়ারী 2025', cover_palette: 'cover-indigo' },
+        { title_bn: 'আরণ্যক', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 360, condition_bn: 'ভালো', donated_date_bn: '05 জানুয়ারী 2025', cover_palette: 'cover-forest' },
+        { title_bn: 'তিতাস একটি নদীর নাম', author_bn: 'অদ্বৈত মল্লবর্মণ', mrp: 420, condition_bn: 'ভালো', donated_date_bn: '05 জানুয়ারী 2025', cover_palette: 'cover-ochre' }
       ]
     },
     {
       id: 'd-02',
       name_bn: 'নুসরাত জাহান মিম',
       district_bn: 'চট্টগ্রাম',
-      joined_date_bn: '২২ মে ২০২৪',
+      joined_date_bn: '22 মে 2024',
       donated_books: [
-        { title_bn: 'গল্পগুচ্ছ', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 780, condition_bn: 'নতুনের মতো', donated_date_bn: '২২ মে ২০২৪', cover_palette: 'cover-ochre' },
-        { title_bn: 'শেষের কবিতা', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 240, condition_bn: 'ভালো', donated_date_bn: '২২ মে ২০২৪', cover_palette: 'cover-parchment' },
-        { title_bn: 'বনলতা সেন', author_bn: 'জীবনানন্দ দাশ', mrp: 220, condition_bn: 'নতুনের মতো', donated_date_bn: '২২ মে ২০২৪', cover_palette: 'cover-parchment' },
-        { title_bn: 'সাঁঝবাতির রূপকথারা', author_bn: 'জয় গোস্বামী', mrp: 300, condition_bn: 'ভালো', donated_date_bn: '১১ নভেম্বর ২০২৪', cover_palette: 'cover-plum' },
-        { title_bn: 'অপেক্ষা', author_bn: 'হুমায়ূন আহমেদ', mrp: 340, condition_bn: 'নতুনের মতো', donated_date_bn: '১১ নভেম্বর ২০২৪', cover_palette: 'cover-plum' },
-        { title_bn: 'নন্দিত নরকে', author_bn: 'হুমায়ূন আহমেদ', mrp: 250, condition_bn: 'ভালো', donated_date_bn: '১১ নভেম্বর ২০২৪', cover_palette: 'cover-slate' },
-        { title_bn: 'কবি', author_bn: 'তারাশঙ্কর বন্দ্যোপাধ্যায়', mrp: 350, condition_bn: 'ভালো', donated_date_bn: '১১ নভেম্বর ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'দ্যা অ্যালকেমিস্ট (অনুবাদ)', author_bn: 'পাউলো কোয়েলহো', mrp: 310, condition_bn: 'নতুনের মতো', donated_date_bn: '১১ নভেম্বর ২০২৪', cover_palette: 'cover-ochre' }
+        { title_bn: 'গল্পগুচ্ছ', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 780, condition_bn: 'নতুনের মতো', donated_date_bn: '22 মে 2024', cover_palette: 'cover-ochre' },
+        { title_bn: 'শেষের কবিতা', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 240, condition_bn: 'ভালো', donated_date_bn: '22 মে 2024', cover_palette: 'cover-parchment' },
+        { title_bn: 'বনলতা সেন', author_bn: 'জীবনানন্দ দাশ', mrp: 220, condition_bn: 'নতুনের মতো', donated_date_bn: '22 মে 2024', cover_palette: 'cover-parchment' },
+        { title_bn: 'সাঁঝবাতির রূপকথারা', author_bn: 'জয় গোস্বামী', mrp: 300, condition_bn: 'ভালো', donated_date_bn: '11 নভেম্বর 2024', cover_palette: 'cover-plum' },
+        { title_bn: 'অপেক্ষা', author_bn: 'হুমায়ূন আহমেদ', mrp: 340, condition_bn: 'নতুনের মতো', donated_date_bn: '11 নভেম্বর 2024', cover_palette: 'cover-plum' },
+        { title_bn: 'নন্দিত নরকে', author_bn: 'হুমায়ূন আহমেদ', mrp: 250, condition_bn: 'ভালো', donated_date_bn: '11 নভেম্বর 2024', cover_palette: 'cover-slate' },
+        { title_bn: 'কবি', author_bn: 'তারাশঙ্কর বন্দ্যোপাধ্যায়', mrp: 350, condition_bn: 'ভালো', donated_date_bn: '11 নভেম্বর 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'দ্যা অ্যালকেমিস্ট (অনুবাদ)', author_bn: 'পাউলো কোয়েলহো', mrp: 310, condition_bn: 'নতুনের মতো', donated_date_bn: '11 নভেম্বর 2024', cover_palette: 'cover-ochre' }
       ]
     },
     {
       id: 'd-03',
       name_bn: 'মাহমুদুল হাসান সিদ্দিকী',
       district_bn: 'রাজশাহী',
-      joined_date_bn: '০৮ জুন ২০২৪',
+      joined_date_bn: '08 জুন 2024',
       donated_books: [
-        { title_bn: '১৯৮৪ (অনুবাদ)', author_bn: 'জর্জ অরওয়েল', mrp: 440, condition_bn: 'নতুনের মতো', donated_date_bn: '০৮ জুন ২০২৪', cover_palette: 'cover-charcoal' },
-        { title_bn: 'অ্যানিম্যাল ফার্ম (অনুবাদ)', author_bn: 'জর্জ অরওয়েল', mrp: 220, condition_bn: 'ভালো', donated_date_bn: '০৮ জুন ২০২৪', cover_palette: 'cover-slate' },
-        { title_bn: 'কসমস (অনুবাদ)', author_bn: 'কার্ল সাগান', mrp: 590, condition_bn: 'নতুনের মতো', donated_date_bn: '০৮ জুন ২০২৪', cover_palette: 'cover-indigo' },
-        { title_bn: 'অসমাপ্ত আত্মজীবনী', author_bn: 'শেখ মুজিবুর রহমান', mrp: 500, condition_bn: 'নতুনের মতো', donated_date_bn: '১৮ অক্টোবর ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'বাঙালির ইতিহাস (আদিপর্ব)', author_bn: 'নীহাররঞ্জন রায়', mrp: 850, condition_bn: 'ভালো', donated_date_bn: '১৮ অক্টোবর ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'পদ্মানদীর মাঝি', author_bn: 'মানিক বন্দ্যোপাধ্যায়', mrp: 280, condition_bn: 'ভালো', donated_date_bn: '১৮ অক্টোবর ২০২৪', cover_palette: 'cover-indigo' },
-        { title_bn: 'লালসালু', author_bn: 'সৈয়দ ওয়ালীউল্লাহ', mrp: 230, condition_bn: 'পড়ার যোগ্য', donated_date_bn: '১৮ অক্টোবর ২০২৪', cover_palette: 'cover-ochre' }
+        { title_bn: '1984 (অনুবাদ)', author_bn: 'জর্জ অরওয়েল', mrp: 440, condition_bn: 'নতুনের মতো', donated_date_bn: '08 জুন 2024', cover_palette: 'cover-charcoal' },
+        { title_bn: 'অ্যানিম্যাল ফার্ম (অনুবাদ)', author_bn: 'জর্জ অরওয়েল', mrp: 220, condition_bn: 'ভালো', donated_date_bn: '08 জুন 2024', cover_palette: 'cover-slate' },
+        { title_bn: 'কসমস (অনুবাদ)', author_bn: 'কার্ল সাগান', mrp: 590, condition_bn: 'নতুনের মতো', donated_date_bn: '08 জুন 2024', cover_palette: 'cover-indigo' },
+        { title_bn: 'অসমাপ্ত আত্মজীবনী', author_bn: 'শেখ মুজিবুর রহমান', mrp: 500, condition_bn: 'নতুনের মতো', donated_date_bn: '18 অক্টোবর 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'বাঙালির ইতিহাস (আদিপর্ব)', author_bn: 'নীহাররঞ্জন রায়', mrp: 850, condition_bn: 'ভালো', donated_date_bn: '18 অক্টোবর 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'পদ্মানদীর মাঝি', author_bn: 'মানিক বন্দ্যোপাধ্যায়', mrp: 280, condition_bn: 'ভালো', donated_date_bn: '18 অক্টোবর 2024', cover_palette: 'cover-indigo' },
+        { title_bn: 'লালসালু', author_bn: 'সৈয়দ ওয়ালীউল্লাহ', mrp: 230, condition_bn: 'পড়ার যোগ্য', donated_date_bn: '18 অক্টোবর 2024', cover_palette: 'cover-ochre' }
       ]
     },
     {
       id: 'd-04',
       name_bn: 'ফারজানা আক্তার',
       district_bn: 'সিলেট',
-      joined_date_bn: '১৯ জুলাই ২০২৪',
+      joined_date_bn: '19 জুলাই 2024',
       donated_books: [
-        { title_bn: 'শঙ্খনীল কারাগার', author_bn: 'হুমায়ূন আহমেদ', mrp: 260, condition_bn: 'ভালো', donated_date_bn: '১৯ জুলাই ২০২৪', cover_palette: 'cover-slate' },
-        { title_bn: 'জোছনা ও জননীর গল্প', author_bn: 'হুমায়ূন আহমেদ', mrp: 650, condition_bn: 'নতুনের মতো', donated_date_bn: '১৯ জুলাই ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'পথের পাঁচালী', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 380, condition_bn: 'ভালো', donated_date_bn: '১৯ জুলাই ২০২৪', cover_palette: 'cover-ochre' },
-        { title_bn: 'অপরাজিত', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 480, condition_bn: 'ভালো', donated_date_bn: '১২ ডিসেম্বর ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'দৃষ্টিপ্রদীপ', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 290, condition_bn: 'পড়ার যোগ্য', donated_date_bn: '১২ ডিসেম্বর ২০২৪', cover_palette: 'cover-parchment' },
-        { title_bn: 'আদর্শ হিন্দু হোটেল', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 270, condition_bn: 'ভালো', donated_date_bn: '১২ ডিসেম্বর ২০২৪', cover_palette: 'cover-terracotta' }
+        { title_bn: 'শঙ্খনীল কারাগার', author_bn: 'হুমায়ূন আহমেদ', mrp: 260, condition_bn: 'ভালো', donated_date_bn: '19 জুলাই 2024', cover_palette: 'cover-slate' },
+        { title_bn: 'জোছনা ও জননীর গল্প', author_bn: 'হুমায়ূন আহমেদ', mrp: 650, condition_bn: 'নতুনের মতো', donated_date_bn: '19 জুলাই 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'পথের পাঁচালী', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 380, condition_bn: 'ভালো', donated_date_bn: '19 জুলাই 2024', cover_palette: 'cover-ochre' },
+        { title_bn: 'অপরাজিত', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 480, condition_bn: 'ভালো', donated_date_bn: '12 ডিসেম্বর 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'দৃষ্টিপ্রদীপ', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 290, condition_bn: 'পড়ার যোগ্য', donated_date_bn: '12 ডিসেম্বর 2024', cover_palette: 'cover-parchment' },
+        { title_bn: 'আদর্শ হিন্দু হোটেল', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', mrp: 270, condition_bn: 'ভালো', donated_date_bn: '12 ডিসেম্বর 2024', cover_palette: 'cover-terracotta' }
       ]
     },
     {
       id: 'd-05',
       name_bn: 'সাদমান সাকিব',
       district_bn: 'ঢাকা',
-      joined_date_bn: '০৩ সেপ্টেম্বর ২০২৪',
+      joined_date_bn: '03 সেপ্টেম্বর 2024',
       donated_books: [
-        { title_bn: 'যদ্যপি আমার গুরু', author_bn: 'আহমদ ছফা', mrp: 320, condition_bn: 'নতুনের মতো', donated_date_bn: '০৩ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'বাঙালি মুসলমানের মন', author_bn: 'আহমদ ছফা', mrp: 360, condition_bn: 'নতুনের মতো', donated_date_bn: '০৩ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-charcoal' },
-        { title_bn: 'অর্ধেক নারী অর্ধেক ঈশ্বরী', author_bn: 'আহমদ ছফা', mrp: 340, condition_bn: 'ভালো', donated_date_bn: '০৩ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-plum' },
-        { title_bn: 'পুষ্প বৃক্ষ এবং বিহঙ্গ পুরাণ', author_bn: 'আহমদ ছফা', mrp: 240, condition_bn: 'ভালো', donated_date_bn: '০৩ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'ওঙ্কার', author_bn: 'আহমদ ছফা', mrp: 200, condition_bn: 'ভালো', donated_date_bn: '০৩ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'চাঁদের অমাবস্যা', author_bn: 'সৈয়দ ওয়ালীউল্লাহ', mrp: 260, condition_bn: 'নতুনের মতো', donated_date_bn: '০৩ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-indigo' }
+        { title_bn: 'যদ্যপি আমার গুরু', author_bn: 'আহমদ ছফা', mrp: 320, condition_bn: 'নতুনের মতো', donated_date_bn: '03 সেপ্টেম্বর 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'বাঙালি মুসলমানের মন', author_bn: 'আহমদ ছফা', mrp: 360, condition_bn: 'নতুনের মতো', donated_date_bn: '03 সেপ্টেম্বর 2024', cover_palette: 'cover-charcoal' },
+        { title_bn: 'অর্ধেক নারী অর্ধেক ঈশ্বরী', author_bn: 'আহমদ ছফা', mrp: 340, condition_bn: 'ভালো', donated_date_bn: '03 সেপ্টেম্বর 2024', cover_palette: 'cover-plum' },
+        { title_bn: 'পুষ্প বৃক্ষ এবং বিহঙ্গ পুরাণ', author_bn: 'আহমদ ছফা', mrp: 240, condition_bn: 'ভালো', donated_date_bn: '03 সেপ্টেম্বর 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'ওঙ্কার', author_bn: 'আহমদ ছফা', mrp: 200, condition_bn: 'ভালো', donated_date_bn: '03 সেপ্টেম্বর 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'চাঁদের অমাবস্যা', author_bn: 'সৈয়দ ওয়ালীউল্লাহ', mrp: 260, condition_bn: 'নতুনের মতো', donated_date_bn: '03 সেপ্টেম্বর 2024', cover_palette: 'cover-indigo' }
       ]
     },
     {
       id: 'd-06',
       name_bn: 'রুবাইয়াত করিম',
       district_bn: 'খুলনা',
-      joined_date_bn: '২৭ সেপ্টেম্বর ২০২৪',
+      joined_date_bn: '27 সেপ্টেম্বর 2024',
       donated_books: [
-        { title_bn: 'হাজার বছর ধরে', author_bn: 'জহির রায়হান', mrp: 220, condition_bn: 'ভালো', donated_date_bn: '২৭ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-ochre' },
-        { title_bn: 'আরেক ফাল্গুন', author_bn: 'জহির রায়হান', mrp: 200, condition_bn: 'ভালো', donated_date_bn: '২৭ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'বরফ গলা নদী', author_bn: 'জহির রায়হান', mrp: 240, condition_bn: 'নতুনের মতো', donated_date_bn: '২৭ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-indigo' },
-        { title_bn: 'একাত্তরের দিনগুলি', author_bn: 'জাহানারা ইমাম', mrp: 450, condition_bn: 'ভালো', donated_date_bn: '২৭ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-indigo' },
-        { title_bn: 'মা', author_bn: 'আনিসুল হক', mrp: 350, condition_bn: 'নতুনের মতো', donated_date_bn: '২৭ সেপ্টেম্বর ২০২৪', cover_palette: 'cover-charcoal' }
+        { title_bn: 'হাজার বছর ধরে', author_bn: 'জহির রায়হান', mrp: 220, condition_bn: 'ভালো', donated_date_bn: '27 সেপ্টেম্বর 2024', cover_palette: 'cover-ochre' },
+        { title_bn: 'আরেক ফাল্গুন', author_bn: 'জহির রায়হান', mrp: 200, condition_bn: 'ভালো', donated_date_bn: '27 সেপ্টেম্বর 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'বরফ গলা নদী', author_bn: 'জহির রায়হান', mrp: 240, condition_bn: 'নতুনের মতো', donated_date_bn: '27 সেপ্টেম্বর 2024', cover_palette: 'cover-indigo' },
+        { title_bn: 'একাত্তরের দিনগুলি', author_bn: 'জাহানারা ইমাম', mrp: 450, condition_bn: 'ভালো', donated_date_bn: '27 সেপ্টেম্বর 2024', cover_palette: 'cover-indigo' },
+        { title_bn: 'মা', author_bn: 'আনিসুল হক', mrp: 350, condition_bn: 'নতুনের মতো', donated_date_bn: '27 সেপ্টেম্বর 2024', cover_palette: 'cover-charcoal' }
       ]
     },
     {
       id: 'd-07',
       name_bn: 'আশরাফুল ইসলাম',
       district_bn: 'কুমিল্লা',
-      joined_date_bn: '১৫ অক্টোবর ২০২৪',
+      joined_date_bn: '15 অক্টোবর 2024',
       donated_books: [
-        { title_bn: 'সেই সময়', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 720, condition_bn: 'ভালো', donated_date_bn: '১৫ অক্টোবর ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'প্রথম আলো', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 780, condition_bn: 'নতুনের মতো', donated_date_bn: '১৫ অক্টোবর ২০২৪', cover_palette: 'cover-ochre' },
-        { title_bn: 'পূর্ব-পশ্চিম', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 820, condition_bn: 'ভালো', donated_date_bn: '১৫ অক্টোবর ২০২৪', cover_palette: 'cover-slate' },
-        { title_bn: 'কাকাবাবু সমগ্র (১ম খণ্ড)', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 540, condition_bn: 'ভালো', donated_date_bn: '১৫ অক্টোবর ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'অরণ্যের দিনরাত্রি', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 260, condition_bn: 'ভালো', donated_date_bn: '১৫ অক্টোবর ২০২৪', cover_palette: 'cover-parchment' }
+        { title_bn: 'সেই সময়', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 720, condition_bn: 'ভালো', donated_date_bn: '15 অক্টোবর 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'প্রথম আলো', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 780, condition_bn: 'নতুনের মতো', donated_date_bn: '15 অক্টোবর 2024', cover_palette: 'cover-ochre' },
+        { title_bn: 'পূর্ব-পশ্চিম', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 820, condition_bn: 'ভালো', donated_date_bn: '15 অক্টোবর 2024', cover_palette: 'cover-slate' },
+        { title_bn: 'কাকাবাবু সমগ্র (1ম খণ্ড)', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 540, condition_bn: 'ভালো', donated_date_bn: '15 অক্টোবর 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'অরণ্যের দিনরাত্রি', author_bn: 'সুনীল গঙ্গোপাধ্যায়', mrp: 260, condition_bn: 'ভালো', donated_date_bn: '15 অক্টোবর 2024', cover_palette: 'cover-parchment' }
       ]
     },
     {
       id: 'd-08',
       name_bn: 'সুমাইয়া রহমান',
       district_bn: 'বগুড়া',
-      joined_date_bn: '০৪ নভেম্বর ২০২৪',
+      joined_date_bn: '04 নভেম্বর 2024',
       donated_books: [
-        { title_bn: 'সাতকাহন', author_bn: 'সমরেশ মজুমদার', mrp: 680, condition_bn: 'নতুনের মতো', donated_date_bn: '০৪ নভেম্বর ২০২৪', cover_palette: 'cover-plum' },
-        { title_bn: 'উত্তরাধিকার', author_bn: 'সমরেশ মজুমদার', mrp: 450, condition_bn: 'ভালো', donated_date_bn: '০৪ নভেম্বর ২০২৪', cover_palette: 'cover-indigo' },
-        { title_bn: 'কালবেলা', author_bn: 'সমরেশ মজুমদার', mrp: 480, condition_bn: 'ভালো', donated_date_bn: '০৪ নভেম্বর ২০২৪', cover_palette: 'cover-charcoal' },
-        { title_bn: 'কালপুরুষ', author_bn: 'সমরেশ মজুমদার', mrp: 520, condition_bn: 'ভালো', donated_date_bn: '০৪ নভেম্বর ২০২৪', cover_palette: 'cover-slate' }
+        { title_bn: 'সাতকাহন', author_bn: 'সমরেশ মজুমদার', mrp: 680, condition_bn: 'নতুনের মতো', donated_date_bn: '04 নভেম্বর 2024', cover_palette: 'cover-plum' },
+        { title_bn: 'উত্তরাধিকার', author_bn: 'সমরেশ মজুমদার', mrp: 450, condition_bn: 'ভালো', donated_date_bn: '04 নভেম্বর 2024', cover_palette: 'cover-indigo' },
+        { title_bn: 'কালবেলা', author_bn: 'সমরেশ মজুমদার', mrp: 480, condition_bn: 'ভালো', donated_date_bn: '04 নভেম্বর 2024', cover_palette: 'cover-charcoal' },
+        { title_bn: 'কালপুরুষ', author_bn: 'সমরেশ মজুমদার', mrp: 520, condition_bn: 'ভালো', donated_date_bn: '04 নভেম্বর 2024', cover_palette: 'cover-slate' }
       ]
     },
     {
       id: 'd-09',
       name_bn: 'নাফিস ইকবাল',
       district_bn: 'বরিশাল',
-      joined_date_bn: '২৯ নভেম্বর ২০২৪',
+      joined_date_bn: '29 নভেম্বর 2024',
       donated_books: [
-        { title_bn: 'বনলতা সেন', author_bn: 'জীবনানন্দ দাশ', mrp: 220, condition_bn: 'নতুনের মতো', donated_date_bn: '২৯ নভেম্বর ২০২৪', cover_palette: 'cover-parchment' },
-        { title_bn: 'রূপসী বাংলা', author_bn: 'জীবনানন্দ দাশ', mrp: 240, condition_bn: 'নতুনের মতো', donated_date_bn: '২৯ নভেম্বর ২০২৪', cover_palette: 'cover-forest' },
-        { title_bn: 'ধূসর পাণ্ডুলিপি', author_bn: 'জীবনানন্দ দাশ', mrp: 250, condition_bn: 'ভালো', donated_date_bn: '২৯ নভেম্বর ২০২৪', cover_palette: 'cover-slate' },
-        { title_bn: 'মাল্যবান', author_bn: 'জীবনানন্দ দাশ', mrp: 310, condition_bn: 'ভালো', donated_date_bn: '২৯ নভেম্বর ২০২৪', cover_palette: 'cover-ochre' }
+        { title_bn: 'বনলতা সেন', author_bn: 'জীবনানন্দ দাশ', mrp: 220, condition_bn: 'নতুনের মতো', donated_date_bn: '29 নভেম্বর 2024', cover_palette: 'cover-parchment' },
+        { title_bn: 'রূপসী বাংলা', author_bn: 'জীবনানন্দ দাশ', mrp: 240, condition_bn: 'নতুনের মতো', donated_date_bn: '29 নভেম্বর 2024', cover_palette: 'cover-forest' },
+        { title_bn: 'ধূসর পাণ্ডুলিপি', author_bn: 'জীবনানন্দ দাশ', mrp: 250, condition_bn: 'ভালো', donated_date_bn: '29 নভেম্বর 2024', cover_palette: 'cover-slate' },
+        { title_bn: 'মাল্যবান', author_bn: 'জীবনানন্দ দাশ', mrp: 310, condition_bn: 'ভালো', donated_date_bn: '29 নভেম্বর 2024', cover_palette: 'cover-ochre' }
       ]
     },
     {
       id: 'd-10',
       name_bn: 'মেহেদী হাসান রনি',
       district_bn: 'ময়মনসিংহ',
-      joined_date_bn: '১৪ ডিসেম্বর ২০২৪',
+      joined_date_bn: '14 ডিসেম্বর 2024',
       donated_books: [
-        { title_bn: 'দেশে বিদেশে', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 420, condition_bn: 'নতুনের মতো', donated_date_bn: '১৪ ডিসেম্বর ২০২৪', cover_palette: 'cover-ochre' },
-        { title_bn: 'শবনম', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 320, condition_bn: 'ভালো', donated_date_bn: '১৪ ডিসেম্বর ২০২৪', cover_palette: 'cover-plum' },
-        { title_bn: 'চাচা কাহিনী', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 300, condition_bn: 'ভালো', donated_date_bn: '১৪ ডিসেম্বর ২০২৪', cover_palette: 'cover-terracotta' },
-        { title_bn: 'পঞ্চতন্ত্র', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 350, condition_bn: 'ভালো', donated_date_bn: '১৪ ডিসেম্বর ২০২৪', cover_palette: 'cover-forest' }
+        { title_bn: 'দেশে বিদেশে', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 420, condition_bn: 'নতুনের মতো', donated_date_bn: '14 ডিসেম্বর 2024', cover_palette: 'cover-ochre' },
+        { title_bn: 'শবনম', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 320, condition_bn: 'ভালো', donated_date_bn: '14 ডিসেম্বর 2024', cover_palette: 'cover-plum' },
+        { title_bn: 'চাচা কাহিনী', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 300, condition_bn: 'ভালো', donated_date_bn: '14 ডিসেম্বর 2024', cover_palette: 'cover-terracotta' },
+        { title_bn: 'পঞ্চতন্ত্র', author_bn: 'সৈয়দ মুজতবা আলী', mrp: 350, condition_bn: 'ভালো', donated_date_bn: '14 ডিসেম্বর 2024', cover_palette: 'cover-forest' }
       ]
     },
     {
       id: 'd-11',
       name_bn: 'অর্পিতা সেনগুপ্ত',
       district_bn: 'গাজীপুর',
-      joined_date_bn: '০৯ জানুয়ারী ২০২৫',
+      joined_date_bn: '09 জানুয়ারী 2025',
       donated_books: [
-        { title_bn: 'চোখের বালি', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 340, condition_bn: 'নতুনের মতো', donated_date_bn: '০৯ জানুয়ারী ২০২৫', cover_palette: 'cover-parchment' },
-        { title_bn: 'গোরা', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 480, condition_bn: 'ভালো', donated_date_bn: '০৯ জানুয়ারী ২০২৫', cover_palette: 'cover-indigo' },
-        { title_bn: 'ঘরে-বাইরে', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 320, condition_bn: 'ভালো', donated_date_bn: '০৯ জানুয়ারী ২০২৫', cover_palette: 'cover-terracotta' }
+        { title_bn: 'চোখের বালি', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 340, condition_bn: 'নতুনের মতো', donated_date_bn: '09 জানুয়ারী 2025', cover_palette: 'cover-parchment' },
+        { title_bn: 'গোরা', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 480, condition_bn: 'ভালো', donated_date_bn: '09 জানুয়ারী 2025', cover_palette: 'cover-indigo' },
+        { title_bn: 'ঘরে-বাইরে', author_bn: 'রবীন্দ্রনাথ ঠাকুর', mrp: 320, condition_bn: 'ভালো', donated_date_bn: '09 জানুয়ারী 2025', cover_palette: 'cover-terracotta' }
       ]
     },
     {
       id: 'd-12',
       name_bn: 'ইমরান হোসেন নাবিল',
       district_bn: 'চট্টগ্রাম',
-      joined_date_bn: '২৪ জানুয়ারী ২০২৫',
+      joined_date_bn: '24 জানুয়ারী 2025',
       donated_books: [
-        { title_bn: 'সোফির জগৎ (অনুবাদ)', author_bn: 'ইয়স্তাইন গার্ডার', mrp: 640, condition_bn: 'নতুনের মতো', donated_date_bn: '২৪ জানুয়ারী ২০২৫', cover_palette: 'cover-indigo' },
-        { title_bn: 'দ্যা অ্যালকেমিস্ট (অনুবাদ)', author_bn: 'পাউলো কোয়েলহো', mrp: 310, condition_bn: 'নতুনের মতো', donated_date_bn: '২৪ জানুয়ারী ২০২৫', cover_palette: 'cover-ochre' },
-        { title_bn: 'কাইট রানার (অনুবাদ)', author_bn: 'খালেদ হোসেইনি', mrp: 420, condition_bn: 'ভালো', donated_date_bn: '২৪ জানুয়ারী ২০২৫', cover_palette: 'cover-slate' }
+        { title_bn: 'সোফির জগৎ (অনুবাদ)', author_bn: 'ইয়স্তাইন গার্ডার', mrp: 640, condition_bn: 'নতুনের মতো', donated_date_bn: '24 জানুয়ারী 2025', cover_palette: 'cover-indigo' },
+        { title_bn: 'দ্যা অ্যালকেমিস্ট (অনুবাদ)', author_bn: 'পাউলো কোয়েলহো', mrp: 310, condition_bn: 'নতুনের মতো', donated_date_bn: '24 জানুয়ারী 2025', cover_palette: 'cover-ochre' },
+        { title_bn: 'কাইট রানার (অনুবাদ)', author_bn: 'খালেদ হোসেইনি', mrp: 420, condition_bn: 'ভালো', donated_date_bn: '24 জানুয়ারী 2025', cover_palette: 'cover-slate' }
       ]
     }
   ];
@@ -666,23 +666,23 @@
   ];
 
   const BANGLADESH_DISTRICTS = [
-    // ঢাকা বিভাগ (১৩)
+    // ঢাকা বিভাগ (13)
     'ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মানিকগঞ্জ', 'মুন্সীগঞ্জ',
     'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ', 'মাদারীপুর', 'রাজবাড়ী', 'শরীয়তপুর',
-    // চট্টগ্রাম বিভাগ (১১)
+    // চট্টগ্রাম বিভাগ (11)
     'চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর', 'ফেনী',
     'নোয়াখালী', 'লক্ষ্মীপুর', 'রাঙ্গামাটি', 'খাগড়াছড়ি', 'বান্দরবান',
-    // রাজশাহী বিভাগ (৮)
+    // রাজশাহী বিভাগ (8)
     'রাজশাহী', 'বগুড়া', 'পাবনা', 'সিরাজগঞ্জ', 'নাটোর', 'নওগাঁ', 'চাঁপাইনবাবগঞ্জ', 'জয়পুরহাট',
-    // খুলনা বিভাগ (১০)
+    // খুলনা বিভাগ (10)
     'খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'কুষ্টিয়া', 'ঝিনাইদহ', 'মাগুরা', 'নড়াইল', 'চুয়াডাঙ্গা', 'মেহেরপুর',
-    // বরিশাল বিভাগ (৬)
+    // বরিশাল বিভাগ (6)
     'বরিশাল', 'পটুয়াখালী', 'ভোলা', 'পিরোজপুর', 'বরগুনা', 'ঝালকাঠি',
-    // সিলেট বিভাগ (৪)
+    // সিলেট বিভাগ (4)
     'সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ',
-    // রংপুর বিভাগ (৮)
+    // রংপুর বিভাগ (8)
     'রংপুর', 'দিনাজপুর', 'কুড়িগ্রাম', 'লালমনিরহাট', 'নীলফামারী', 'গাইবান্ধা', 'ঠাকুরগাঁও', 'পঞ্চগড়',
-    // ময়মনসিংহ বিভাগ (৪)
+    // ময়মনসিংহ বিভাগ (4)
     'ময়মনসিংহ', 'জামালপুর', 'নেত্রকোনা', 'শেরপুর'
   ];
 
@@ -734,7 +734,7 @@
       status_bn: 'যাচাইকরণ অপেক্ষমাণ',
       name_bn: 'তাসনিম জাহান',
       email: 'tasnim.jahan@example.com',
-      phone: '০১৮১৯-৬৭২৩১০',
+      phone: '01819-672310',
       district_bn: 'চট্টগ্রাম',
       membership: {
         path: 'fund',
@@ -762,20 +762,20 @@
           division_bn: 'চট্টগ্রাম',
           district_bn: 'চট্টগ্রাম',
           area_bn: 'নাসিরাবাদ',
-          address_line_bn: 'রোড নং ৪, হাউস ১৬, নাসিরাবাদ হাউজিং সোসাইটি',
-          phone: '০১৮১৯-৬৭২৩১০',
+          address_line_bn: 'রোড নং 4, হাউস 16, নাসিরাবাদ হাউজিং সোসাইটি',
+          phone: '01819-672310',
           is_default: true
         }
       ],
       membershipApplication: {
-        id: 'APP-২০২৬-০১৯',
+        id: 'APP-2026-019',
         path: 'fund',
         path_bn: 'লাইব্রেরি উন্নয়ন তহবিল',
         amount_bdt: 1000,
         payment_method_bn: 'বিকাশ',
-        sender_phone: '০১৮১৯-৬৭২৩১০',
+        sender_phone: '01819-672310',
         trx_id: 'BKS9K42M8P',
-        submitted_at_bn: '২২ ডিসেম্বর ২০২৬',
+        submitted_at_bn: '22 ডিসেম্বর 2026',
         status_bn: 'অ্যাডমিন যাচাইকরণ অপেক্ষমাণ'
       }
     },
@@ -788,7 +788,7 @@
       status_bn: 'সক্রিয় সদস্য',
       name_bn: 'রাফিউল ইসলাম',
       email: 'rafiul.islam@example.com',
-      phone: '০১৭১২-৪৫৮৯২০',
+      phone: '01712-458920',
       district_bn: 'ঢাকা',
       membership: {
         path: 'donate',
@@ -797,8 +797,8 @@
         borrow_limit_bdt: 1500,
         max_books: 5,
         validity_years: 3,
-        start_date_bn: '১২ জানুয়ারী ২০২৫',
-        end_date_bn: '১২ জানুয়ারী ২০২৮'
+        start_date_bn: '12 জানুয়ারী 2025',
+        end_date_bn: '12 জানুয়ারী 2028'
       },
       stats: {
         lifetime_borrowed: 9,
@@ -806,13 +806,13 @@
         total_purchased_new: 2
       },
       activeLoan: {
-        order_id: 'SPH-২০২৬-০৪১২',
-        ordered_date_bn: '০৮ ডিসেম্বর ২০২৬',
-        due_date_bn: '০৭ জানুয়ারী ২০২৭',
+        order_id: 'SPH-2026-0412',
+        ordered_date_bn: '08 ডিসেম্বর 2026',
+        due_date_bn: '07 জানুয়ারী 2027',
         days_left: 14,
         step_index: 3, // 1: অর্ডার গৃহীত, 2: পথে আছে, 3: আপনার হাতে, 4: ফেরত পিকআপ, 5: সম্পন্ন
         status_bn: 'আপনার হাতে আছে',
-        courier_bn: 'স্টেডফাস্ট কুরিয়ার · ট্র্যাকিং #SF-৮৪৯২১',
+        courier_bn: 'স্টেডফাস্ট কুরিয়ার · ট্র্যাকিং #SF-84921',
         courier_zone: 'dhaka_inside',
         service_fee_bdt: 1,
         courier_fee_bdt: 150,
@@ -826,18 +826,18 @@
       },
       // 7 completed past borrowed books (+ 2 currently held = 9 lifetime borrowed books)
       loanHistory: [
-        { order_id: 'SPH-২০২৬-০৩৪০', book_id: 2, title_bn: 'চিলেকোঠার সেপাই', author_bn: 'আখতারুজ্জামান ইলিয়াস', borrowed_date_bn: '১৪ অক্টোবর ২০২৬', returned_date_bn: '০৯ নভেম্বর ২০২৬', status_bn: 'ফেরত সম্পন্ন' },
-        { order_id: 'SPH-২০২৬-০৩৪০', book_id: 5, title_bn: 'নন্দিত নরকে', author_bn: 'হুমায়ূন আহমেদ', borrowed_date_bn: '১৪ অক্টোবর ২০২৬', returned_date_bn: '০৯ নভেম্বর ২০২৬', status_bn: 'ফেরত সম্পন্ন' },
-        { order_id: 'SPH-২০২৬-০২১৫', book_id: 11, title_bn: 'আরণ্যক', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', borrowed_date_bn: '০৫ আগস্ট ২০২৬', returned_date_bn: '০১ সেপ্টেম্বর ২০২৬', status_bn: 'ফেরত সম্পন্ন' },
-        { order_id: 'SPH-২০২৬-০২১৫', book_id: 17, title_bn: '১৯৮৪ (অনুবাদ)', author_bn: 'জর্জ অরওয়েল', borrowed_date_bn: '০৫ আগস্ট ২০২৬', returned_date_bn: '০১ সেপ্টেম্বর ২০২৬', status_bn: 'ফেরত সম্পন্ন' },
-        { order_id: 'SPH-২০২৬-০১০৮', book_id: 4, title_bn: 'পদ্মানদীর মাঝি', author_bn: 'মানিক বন্দ্যোপাধ্যায়', borrowed_date_bn: '১০ মে ২০২৬', returned_date_bn: '০৪ জুন ২০২৬', status_bn: 'ফেরত সম্পন্ন' },
-        { order_id: 'SPH-২০২৫-০৮৮৪', book_id: 14, title_bn: 'তিতাস একটি নদীর নাম', author_bn: 'অদ্বৈত মল্লবর্মণ', borrowed_date_bn: '১৮ ফেব্রুয়ারি ২০২৬', returned_date_bn: '১৬ মার্চ ২০২৬', status_bn: 'ফেরত সম্পন্ন' },
-        { order_id: 'SPH-২০২৫-০৭১২', book_id: 16, title_bn: 'বনলতা সেন', author_bn: 'জীবনানন্দ দাশ', borrowed_date_bn: '২২ নভেম্বর ২০২৫', returned_date_bn: '১৮ ডিসেম্বর ২০২৫', status_bn: 'ফেরত সম্পন্ন' }
+        { order_id: 'SPH-2026-0340', book_id: 2, title_bn: 'চিলেকোঠার সেপাই', author_bn: 'আখতারুজ্জামান ইলিয়াস', borrowed_date_bn: '14 অক্টোবর 2026', returned_date_bn: '09 নভেম্বর 2026', status_bn: 'ফেরত সম্পন্ন' },
+        { order_id: 'SPH-2026-0340', book_id: 5, title_bn: 'নন্দিত নরকে', author_bn: 'হুমায়ূন আহমেদ', borrowed_date_bn: '14 অক্টোবর 2026', returned_date_bn: '09 নভেম্বর 2026', status_bn: 'ফেরত সম্পন্ন' },
+        { order_id: 'SPH-2026-0215', book_id: 11, title_bn: 'আরণ্যক', author_bn: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়', borrowed_date_bn: '05 আগস্ট 2026', returned_date_bn: '01 সেপ্টেম্বর 2026', status_bn: 'ফেরত সম্পন্ন' },
+        { order_id: 'SPH-2026-0215', book_id: 17, title_bn: '1984 (অনুবাদ)', author_bn: 'জর্জ অরওয়েল', borrowed_date_bn: '05 আগস্ট 2026', returned_date_bn: '01 সেপ্টেম্বর 2026', status_bn: 'ফেরত সম্পন্ন' },
+        { order_id: 'SPH-2026-0108', book_id: 4, title_bn: 'পদ্মানদীর মাঝি', author_bn: 'মানিক বন্দ্যোপাধ্যায়', borrowed_date_bn: '10 মে 2026', returned_date_bn: '04 জুন 2026', status_bn: 'ফেরত সম্পন্ন' },
+        { order_id: 'SPH-2025-0884', book_id: 14, title_bn: 'তিতাস একটি নদীর নাম', author_bn: 'অদ্বৈত মল্লবর্মণ', borrowed_date_bn: '18 ফেব্রুয়ারি 2026', returned_date_bn: '16 মার্চ 2026', status_bn: 'ফেরত সম্পন্ন' },
+        { order_id: 'SPH-2025-0712', book_id: 16, title_bn: 'বনলতা সেন', author_bn: 'জীবনানন্দ দাশ', borrowed_date_bn: '22 নভেম্বর 2025', returned_date_bn: '18 ডিসেম্বর 2025', status_bn: 'ফেরত সম্পন্ন' }
       ],
       // 2 past purchased new copies
       purchasedHistory: [
-        { order_id: 'SPH-২০২৬-০৩৪০', book_id: 1, title_bn: 'যদ্যপি আমার গুরু (নতুন কপি)', author_bn: 'আহমদ ছফা', date_bn: '১৪ অক্টোবর ২০২৬', paid_bdt: 256, delivery_bdt: 0 },
-        { order_id: 'SPH-২০২৬-০২১৫', book_id: 18, title_bn: 'দ্যা অ্যালকেমিস্ট (নতুন কপি)', author_bn: 'পাউলো কোয়েলহো', date_bn: '০৫ আগস্ট ২০২৬', paid_bdt: 248, delivery_bdt: 0 }
+        { order_id: 'SPH-2026-0340', book_id: 1, title_bn: 'যদ্যপি আমার গুরু (নতুন কপি)', author_bn: 'আহমদ ছফা', date_bn: '14 অক্টোবর 2026', paid_bdt: 256, delivery_bdt: 0 },
+        { order_id: 'SPH-2026-0215', book_id: 18, title_bn: 'দ্যা অ্যালকেমিস্ট (নতুন কপি)', author_bn: 'পাউলো কোয়েলহো', date_bn: '05 আগস্ট 2026', paid_bdt: 248, delivery_bdt: 0 }
       ],
       savedBookIds: [2, 8, 19],
       addresses: [
@@ -847,8 +847,8 @@
           division_bn: 'ঢাকা',
           district_bn: 'ঢাকা',
           area_bn: 'ধানমন্ডি',
-          address_line_bn: 'রোড ৯/এ, বাড়ি ৪২, ফ্ল্যাট ৩বি, ধানমন্ডি, ঢাকা-১২০৯',
-          phone: '০১৭১২-৪৫৮৯২০',
+          address_line_bn: 'রোড 9/এ, বাড়ি 42, ফ্ল্যাট 3বি, ধানমন্ডি, ঢাকা-1209',
+          phone: '01712-458920',
           is_default: true
         },
         {
@@ -857,8 +857,8 @@
           division_bn: 'ঢাকা',
           district_bn: 'ঢাকা',
           area_bn: 'তেজগাঁও',
-          address_line_bn: '৫ম তলা, টিসিবি ভবন সংলগ্ন, কারওয়ান বাজার, ঢাকা-১২১৫',
-          phone: '০১৭১২-৪৫৮৯২০',
+          address_line_bn: '5ম তলা, টিসিবি ভবন সংলগ্ন, কারওয়ান বাজার, ঢাকা-1215',
+          phone: '01712-458920',
           is_default: false
         }
       ],
