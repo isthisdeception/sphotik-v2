@@ -7,26 +7,55 @@ from apps.core.models import DeliveryFeeConfig, PaymentMethod
 class DeliveryFeeConfigAdmin(admin.ModelAdmin):
     list_display = (
         'config_label',
-        'courier_dhaka_inside_bdt',
-        'courier_dhaka_outside_bdt',
+        'dhaka_inside_send_fee_bdt',
+        'dhaka_inside_return_fee_bdt',
+        'inside_total_display',
+        'dhaka_outside_send_fee_bdt',
+        'dhaka_outside_return_fee_bdt',
+        'outside_total_display',
         'service_fee_bdt',
         'updated_at',
     )
     list_display_links = ('config_label',)
-    list_editable = ('courier_dhaka_inside_bdt', 'courier_dhaka_outside_bdt', 'service_fee_bdt')
-    readonly_fields = ('updated_at',)
-    fields = (
-        'courier_dhaka_inside_bdt',
-        'dhaka_inside_note_bn',
-        'courier_dhaka_outside_bdt',
-        'dhaka_outside_note_bn',
+    list_editable = (
+        'dhaka_inside_send_fee_bdt',
+        'dhaka_inside_return_fee_bdt',
+        'dhaka_outside_send_fee_bdt',
+        'dhaka_outside_return_fee_bdt',
         'service_fee_bdt',
-        'updated_at',
+    )
+    readonly_fields = ('courier_dhaka_inside_bdt', 'courier_dhaka_outside_bdt', 'updated_at')
+    fieldsets = (
+        ('Inside Dhaka (ঢাকার ভেতরে)', {
+            'fields': (
+                ('dhaka_inside_send_fee_bdt', 'dhaka_inside_return_fee_bdt', 'courier_dhaka_inside_bdt'),
+                'dhaka_inside_note_bn',
+            ),
+            'description': 'Set Send & Return fees separately; Total (Send + Return) updates automatically on Save.',
+        }),
+        ('Outside Dhaka (ঢাকার বাইরে)', {
+            'fields': (
+                ('dhaka_outside_send_fee_bdt', 'dhaka_outside_return_fee_bdt', 'courier_dhaka_outside_bdt'),
+                'dhaka_outside_note_bn',
+            ),
+            'description': 'Set Send & Return fees separately; Total (Send + Return) updates automatically on Save.',
+        }),
+        ('Library Service Fee', {
+            'fields': ('service_fee_bdt', 'updated_at'),
+        }),
     )
 
     @admin.display(description='Configuration')
     def config_label(self, obj):
         return 'Courier & Service Fees'
+
+    @admin.display(description='Inside Total')
+    def inside_total_display(self, obj):
+        return f'৳{obj.courier_dhaka_inside_bdt}'
+
+    @admin.display(description='Outside Total')
+    def outside_total_display(self, obj):
+        return f'৳{obj.courier_dhaka_outside_bdt}'
 
     def has_add_permission(self, request):
         return not DeliveryFeeConfig.objects.exists()

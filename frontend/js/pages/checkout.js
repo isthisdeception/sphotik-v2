@@ -259,17 +259,21 @@
           data.BUSINESS_RULES.SERVICE_FEE_BDT = cf.service_fee_bdt;
         }
         const inPrice = store.formatBDT(cf.courier_dhaka_inside_bdt);
+        const inSend = store.formatBDT(cf.dhaka_inside_send_fee_bdt);
+        const inRet = store.formatBDT(cf.dhaka_inside_return_fee_bdt);
         const outPrice = store.formatBDT(cf.courier_dhaka_outside_bdt);
+        const outSend = store.formatBDT(cf.dhaka_outside_send_fee_bdt);
+        const outRet = store.formatBDT(cf.dhaka_outside_return_fee_bdt);
         const elInTitle = document.getElementById('zoneInsideTitle');
         const elInPrice = document.getElementById('zoneInsidePrice');
         const elInNote = document.getElementById('zoneInsideNote');
         const elOutTitle = document.getElementById('zoneOutsideTitle');
         const elOutPrice = document.getElementById('zoneOutsidePrice');
         const elOutNote = document.getElementById('zoneOutsideNote');
-        if (elInTitle) elInTitle.textContent = 'ঢাকার ভেতরে — ' + inPrice + ' (যাওয়া ও আসা)';
+        if (elInTitle) elInTitle.textContent = 'ঢাকার ভেতরে — ' + inPrice + ' (পাঠানো ' + inSend + ' + ফেরত ' + inRet + ')';
         if (elInPrice) elInPrice.textContent = inPrice;
         if (elInNote && cf.dhaka_inside_note_bn) elInNote.textContent = cf.dhaka_inside_note_bn;
-        if (elOutTitle) elOutTitle.textContent = 'ঢাকার বাইরে — ' + outPrice + ' (যাওয়া ও আসা)';
+        if (elOutTitle) elOutTitle.textContent = 'ঢাকার বাইরে — ' + outPrice + ' (পাঠানো ' + outSend + ' + ফেরত ' + outRet + ')';
         if (elOutPrice) elOutPrice.textContent = outPrice;
         if (elOutNote && cf.dhaka_outside_note_bn) elOutNote.textContent = cf.dhaka_outside_note_bn;
         renderOrderSummary(data, store, layout);

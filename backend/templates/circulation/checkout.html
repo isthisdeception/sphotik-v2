@@ -146,7 +146,7 @@
                 <input class="form-check-input mt-1" type="radio" name="courier_zone" value="dhaka_inside" {% if default_zone == 'dhaka_inside' %}checked{% endif %}>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="small text-ink">ঢাকার ভেতরে — {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }} (যাওয়া ও আসা)</strong>
+                    <strong class="small text-ink">ঢাকার ভেতরে — {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }} (পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_RETURN_BDT|format_bdt }})</strong>
                     <span class="fw-semibold small text-brand">{{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }}</span>
                   </span>
                   <span class="small text-muted-ink d-block">{{ courier_config.dhaka_inside_note_bn }}</span>
@@ -157,7 +157,7 @@
                 <input class="form-check-input mt-1" type="radio" name="courier_zone" value="dhaka_outside" {% if default_zone == 'dhaka_outside' %}checked{% endif %}>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="small text-ink">ঢাকার বাইরে — {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }} (যাওয়া ও আসা)</strong>
+                    <strong class="small text-ink">ঢাকার বাইরে — {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }} (পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_RETURN_BDT|format_bdt }})</strong>
                     <span class="fw-semibold small text-brand">{{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }}</span>
                   </span>
                   <span class="small text-muted-ink d-block">{{ courier_config.dhaka_outside_note_bn }}</span>
@@ -281,7 +281,12 @@
                   <span class="fw-medium">{{ service_fee|format_bdt }}</span>
                 </div>
                 <div class="d-flex justify-content-between">
-                  <span class="text-muted-ink">কুরিয়ার চার্জ (যাওয়া-আসা)</span>
+                  <span class="text-muted-ink">
+                    কুরিয়ার চার্জ
+                    <em id="summaryCourierSplit" class="fst-normal text-muted-ink">
+                      ({% if default_zone == 'dhaka_outside' %}পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_RETURN_BDT|format_bdt }}{% else %}পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_RETURN_BDT|format_bdt }}{% endif %})
+                    </em>
+                  </span>
                   <span id="summaryCourierFee" class="fw-medium">{{ courier_fee|format_bdt }}</span>
                 </div>
               {% endif %}
@@ -323,10 +328,15 @@
     var hasBorrow = {% if has_borrow %}true{% else %}false{% endif %};
     var serviceFee = {{ service_fee }};
     var buySubtotal = {{ buy_subtotal }};
+    var feeInsideSend = {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT }};
+    var feeInsideReturn = {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_RETURN_BDT }};
     var feeInside = {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT }};
+    var feeOutsideSend = {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT }};
+    var feeOutsideReturn = {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_RETURN_BDT }};
     var feeOutside = {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT }};
 
     var courierEl = document.getElementById('summaryCourierFee');
+    var courierSplitEl = document.getElementById('summaryCourierSplit');
     var totalEl = document.getElementById('summaryTotalPayable');
     var zoneInsideCard = document.getElementById('zoneCardInside');
     var zoneOutsideCard = document.getElementById('zoneCardOutside');
@@ -336,8 +346,14 @@
       if (r) r.checked = true;
       if (zoneInsideCard) zoneInsideCard.classList.toggle('is-selected', zone === 'dhaka_inside');
       if (zoneOutsideCard) zoneOutsideCard.classList.toggle('is-selected', zone === 'dhaka_outside');
-      var cf = hasBorrow ? (zone === 'dhaka_outside' ? feeOutside : feeInside) : 0;
+      var isOut = zone === 'dhaka_outside';
+      var cf = hasBorrow ? (isOut ? feeOutside : feeInside) : 0;
       if (courierEl) courierEl.textContent = formatBDT(cf);
+      if (courierSplitEl) {
+        courierSplitEl.textContent = isOut
+          ? '(পাঠানো ' + formatBDT(feeOutsideSend) + ' + ফেরত ' + formatBDT(feeOutsideReturn) + ')'
+          : '(পাঠানো ' + formatBDT(feeInsideSend) + ' + ফেরত ' + formatBDT(feeInsideReturn) + ')';
+      }
       if (totalEl) totalEl.textContent = formatBDT(serviceFee + cf + buySubtotal);
     }
 

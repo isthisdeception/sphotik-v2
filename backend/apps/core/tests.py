@@ -107,19 +107,31 @@ class SphotikCoreStep1Tests(TestCase):
         from apps.core.models import DeliveryFeeConfig, get_effective_rules
 
         cfg = DeliveryFeeConfig.objects.create(
-            courier_dhaka_inside_bdt=120,
-            courier_dhaka_outside_bdt=260,
+            dhaka_inside_send_fee_bdt=70,
+            dhaka_inside_return_fee_bdt=60,
+            dhaka_outside_send_fee_bdt=130,
+            dhaka_outside_return_fee_bdt=120,
             service_fee_bdt=5,
         )
+        self.assertEqual(cfg.courier_dhaka_inside_bdt, 130)
+        self.assertEqual(cfg.courier_dhaka_outside_bdt, 250)
+
         rules = get_effective_rules()
-        self.assertEqual(rules['COURIER_DHAKA_INSIDE_BDT'], 120)
-        self.assertEqual(rules['COURIER_DHAKA_OUTSIDE_BDT'], 260)
+        self.assertEqual(rules['COURIER_DHAKA_INSIDE_SEND_BDT'], 70)
+        self.assertEqual(rules['COURIER_DHAKA_INSIDE_RETURN_BDT'], 60)
+        self.assertEqual(rules['COURIER_DHAKA_INSIDE_BDT'], 130)
+        self.assertEqual(rules['COURIER_DHAKA_OUTSIDE_SEND_BDT'], 130)
+        self.assertEqual(rules['COURIER_DHAKA_OUTSIDE_RETURN_BDT'], 120)
+        self.assertEqual(rules['COURIER_DHAKA_OUTSIDE_BDT'], 250)
         self.assertEqual(rules['SERVICE_FEE_BDT'], 5)
 
         resp = self.client.get(reverse('api_courier_fees'))
         self.assertEqual(resp.status_code, 200)
         data = resp.json()['courier_fees']
-        self.assertEqual(data['courier_dhaka_inside_bdt'], 120)
-        self.assertEqual(data['courier_dhaka_outside_bdt'], 260)
+        self.assertEqual(data['dhaka_inside_send_fee_bdt'], 70)
+        self.assertEqual(data['dhaka_inside_return_fee_bdt'], 60)
+        self.assertEqual(data['courier_dhaka_inside_bdt'], 130)
+        self.assertEqual(data['dhaka_outside_send_fee_bdt'], 130)
+        self.assertEqual(data['dhaka_outside_return_fee_bdt'], 120)
+        self.assertEqual(data['courier_dhaka_outside_bdt'], 250)
         self.assertEqual(data['service_fee_bdt'], 5)
-        self.assertTrue(bool(cfg.pk))

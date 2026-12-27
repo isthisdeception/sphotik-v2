@@ -90,18 +90,42 @@ def get_payment_method_label(slug: str) -> str:
 
 
 class DeliveryFeeConfig(models.Model):
-    """Singleton DB config for editable courier charges and library service fee."""
+    """Singleton DB config for editable send/return courier charges and library service fee."""
 
+    dhaka_inside_send_fee_bdt = models.PositiveIntegerField(
+        'Inside Dhaka — Send fee (BDT)',
+        default=75,
+        help_text='Courier charge to send books inside Dhaka (৳).',
+    )
+    dhaka_inside_return_fee_bdt = models.PositiveIntegerField(
+        'Inside Dhaka — Return fee (BDT)',
+        default=75,
+        help_text='Courier charge to pick up / return books inside Dhaka (৳).',
+    )
     courier_dhaka_inside_bdt = models.PositiveIntegerField(
-        'Inside Dhaka courier fee (BDT)',
+        'Inside Dhaka total (BDT)',
         default=150,
-        help_text='Up & down courier charge inside Dhaka City Corporation (৳).',
+        editable=False,
+        help_text='Auto-calculated: Inside Dhaka Send + Return.',
+    )
+
+    dhaka_outside_send_fee_bdt = models.PositiveIntegerField(
+        'Outside Dhaka — Send fee (BDT)',
+        default=115,
+        help_text='Courier charge to send books outside Dhaka (৳).',
+    )
+    dhaka_outside_return_fee_bdt = models.PositiveIntegerField(
+        'Outside Dhaka — Return fee (BDT)',
+        default=115,
+        help_text='Courier charge to pick up / return books outside Dhaka (৳).',
     )
     courier_dhaka_outside_bdt = models.PositiveIntegerField(
-        'Outside Dhaka courier fee (BDT)',
+        'Outside Dhaka total (BDT)',
         default=230,
-        help_text='Up & down courier charge outside Dhaka (৳).',
+        editable=False,
+        help_text='Auto-calculated: Outside Dhaka Send + Return.',
     )
+
     dhaka_inside_note_bn = models.CharField(
         'Inside Dhaka subtitle (Bangla)',
         max_length=180,
@@ -125,17 +149,29 @@ class DeliveryFeeConfig(models.Model):
         verbose_name = 'Courier & Fee Setting'
         verbose_name_plural = 'Courier & Fee Settings'
 
+    def save(self, *args, **kwargs):
+        self.courier_dhaka_inside_bdt = int(self.dhaka_inside_send_fee_bdt or 0) + int(self.dhaka_inside_return_fee_bdt or 0)
+        self.courier_dhaka_outside_bdt = int(self.dhaka_outside_send_fee_bdt or 0) + int(self.dhaka_outside_return_fee_bdt or 0)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return (
-            f'Dhaka Inside: ৳{self.courier_dhaka_inside_bdt} · '
-            f'Outside: ৳{self.courier_dhaka_outside_bdt} · '
-            f'Service Fee: ৳{self.service_fee_bdt}'
+            f'Dhaka Inside: ৳{self.courier_dhaka_inside_bdt} '
+            f'(Send ৳{self.dhaka_inside_send_fee_bdt} + Return ৳{self.dhaka_inside_return_fee_bdt}) · '
+            f'Outside: ৳{self.courier_dhaka_outside_bdt} '
+            f'(Send ৳{self.dhaka_outside_send_fee_bdt} + Return ৳{self.dhaka_outside_return_fee_bdt})'
         )
 
     def to_dict(self) -> dict:
+        in_total = int(self.dhaka_inside_send_fee_bdt or 0) + int(self.dhaka_inside_return_fee_bdt or 0)
+        out_total = int(self.dhaka_outside_send_fee_bdt or 0) + int(self.dhaka_outside_return_fee_bdt or 0)
         return {
-            'courier_dhaka_inside_bdt': self.courier_dhaka_inside_bdt,
-            'courier_dhaka_outside_bdt': self.courier_dhaka_outside_bdt,
+            'dhaka_inside_send_fee_bdt': self.dhaka_inside_send_fee_bdt,
+            'dhaka_inside_return_fee_bdt': self.dhaka_inside_return_fee_bdt,
+            'courier_dhaka_inside_bdt': in_total,
+            'dhaka_outside_send_fee_bdt': self.dhaka_outside_send_fee_bdt,
+            'dhaka_outside_return_fee_bdt': self.dhaka_outside_return_fee_bdt,
+            'courier_dhaka_outside_bdt': out_total,
             'dhaka_inside_note_bn': self.dhaka_inside_note_bn,
             'dhaka_outside_note_bn': self.dhaka_outside_note_bn,
             'service_fee_bdt': self.service_fee_bdt,
@@ -146,9 +182,13 @@ def get_delivery_fee_config() -> DeliveryFeeConfig:
     """Return the singleton DeliveryFeeConfig row (auto-creating defaults if empty)."""
     from django.conf import settings
 
+    default_in = settings.SPHOTIK_RULES.get('COURIER_DHAKA_INSIDE_BDT', 150)
+    default_out = settings.SPHOTIK_RULES.get('COURIER_DHAKA_OUTSIDE_BDT', 230)
     defaults = {
-        'courier_dhaka_inside_bdt': settings.SPHOTIK_RULES.get('COURIER_DHAKA_INSIDE_BDT', 150),
-        'courier_dhaka_outside_bdt': settings.SPHOTIK_RULES.get('COURIER_DHAKA_OUTSIDE_BDT', 230),
+        'dhaka_inside_send_fee_bdt': default_in // 2,
+        'dhaka_inside_return_fee_bdt': default_in - (default_in // 2),
+        'dhaka_outside_send_fee_bdt': default_out // 2,
+        'dhaka_outside_return_fee_bdt': default_out - (default_out // 2),
         'service_fee_bdt': settings.SPHOTIK_RULES.get('SERVICE_FEE_BDT', 1),
     }
     try:
@@ -157,16 +197,23 @@ def get_delivery_fee_config() -> DeliveryFeeConfig:
             cfg = DeliveryFeeConfig.objects.create(**defaults)
         return cfg
     except Exception:
-        return DeliveryFeeConfig(**defaults)
+        cfg = DeliveryFeeConfig(**defaults)
+        cfg.courier_dhaka_inside_bdt = cfg.dhaka_inside_send_fee_bdt + cfg.dhaka_inside_return_fee_bdt
+        cfg.courier_dhaka_outside_bdt = cfg.dhaka_outside_send_fee_bdt + cfg.dhaka_outside_return_fee_bdt
+        return cfg
 
 
 def get_effective_rules() -> dict:
-    """Return SPHOTIK_RULES merged with live database-edited courier & service fees."""
+    """Return SPHOTIK_RULES merged with live database-edited send/return courier & service fees."""
     from django.conf import settings
 
     rules = dict(settings.SPHOTIK_RULES)
     cfg = get_delivery_fee_config()
+    rules['COURIER_DHAKA_INSIDE_SEND_BDT'] = cfg.dhaka_inside_send_fee_bdt
+    rules['COURIER_DHAKA_INSIDE_RETURN_BDT'] = cfg.dhaka_inside_return_fee_bdt
     rules['COURIER_DHAKA_INSIDE_BDT'] = cfg.courier_dhaka_inside_bdt
+    rules['COURIER_DHAKA_OUTSIDE_SEND_BDT'] = cfg.dhaka_outside_send_fee_bdt
+    rules['COURIER_DHAKA_OUTSIDE_RETURN_BDT'] = cfg.dhaka_outside_return_fee_bdt
     rules['COURIER_DHAKA_OUTSIDE_BDT'] = cfg.courier_dhaka_outside_bdt
     rules['SERVICE_FEE_BDT'] = cfg.service_fee_bdt
     return rules
