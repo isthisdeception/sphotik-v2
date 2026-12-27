@@ -60,18 +60,37 @@ class MinimalMembershipTests(TestCase):
         )
         self.client.force_login(user)
 
-        resp = self.client.post(reverse('memberships:membership'), {
+        # Missing address is rejected when want_to_donate is selected
+        r_missing = self.client.post(reverse('memberships:membership'), {
             'full_name_bn': 'সাদিয়া আফরিন',
             'phone': '০১৭১৫-০০০২২২',
             'whatsapp_number': '০১৭১৫-০০০২২২',
             'path': 'donate',
             'book_donation_status': 'want_to_donate',
         })
+        self.assertEqual(r_missing.status_code, 200)
+        self.assertContains(r_missing, 'জেলা, থানা এবং বিস্তারিত ঠিকানা')
+        self.assertEqual(MembershipApplication.objects.count(), 0)
+
+        # Valid submission with district, thana, and detailed address
+        resp = self.client.post(reverse('memberships:membership'), {
+            'full_name_bn': 'সাদিয়া আফরিন',
+            'phone': '০১৭১৫-০০০২২২',
+            'whatsapp_number': '০১৭১৫-০০০২২২',
+            'path': 'donate',
+            'book_donation_status': 'want_to_donate',
+            'district_bn': 'ঢাকা',
+            'thana_bn': 'ধানমন্ডি',
+            'address_bn': 'রোড ৯/এ, বাড়ি ৪২',
+        })
         self.assertRedirects(resp, reverse('memberships:membership'))
 
         app = MembershipApplication.objects.get(user=user)
         self.assertEqual(app.whatsapp_number, '01715000222')
         self.assertEqual(app.book_donation_status, MembershipApplication.BookDonationStatus.WANT_TO_DONATE)
+        self.assertEqual(app.district_bn, 'ঢাকা')
+        self.assertEqual(app.thana_bn, 'ধানমন্ডি')
+        self.assertEqual(app.address_bn, 'রোড ৯/এ, বাড়ি ৪২')
 
         user.refresh_from_db()
         self.assertEqual(user.membership_status, User.MembershipStatus.PENDING)

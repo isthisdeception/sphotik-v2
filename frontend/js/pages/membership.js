@@ -58,6 +58,7 @@
     if (!data || !store || !layout) return;
 
     renderFundPresets(store);
+    populateDonateDistricts(data);
     loadPaymentMethods(layout);
     bindFormInteractions(data, store, layout);
 
@@ -91,6 +92,21 @@
     }
   }
 
+  function populateDonateDistricts(data) {
+    const sel = document.getElementById('donateDistrict');
+    if (!sel || !data || !Array.isArray(data.BANGLADESH_DISTRICTS)) return;
+    sel.innerHTML = data.BANGLADESH_DISTRICTS.map(function (d) {
+      return '<option value="' + d + '">' + d + '</option>';
+    }).join('');
+  }
+
+  function syncDonateAddressBox() {
+    const box = document.getElementById('wantToDonateAddressBox');
+    if (!box) return;
+    const checked = document.querySelector('input[name="bookDonationStatus"]:checked');
+    box.classList.toggle('d-none', !(checked && checked.value === 'want_to_donate'));
+  }
+
   function syncPathFields() {
     const pathSelect = document.getElementById('membershipPathSelect');
     const donateFields = document.getElementById('donatePathFields');
@@ -98,6 +114,7 @@
     const val = pathSelect ? pathSelect.value : '';
     if (donateFields) donateFields.classList.toggle('d-none', val !== 'donate');
     if (fundFields) fundFields.classList.toggle('d-none', val !== 'fund');
+    syncDonateAddressBox();
   }
 
   function syncVisibility(data, store, layout) {
@@ -146,7 +163,10 @@
         : '') +
       '<tr><th>মাধ্যম</th><td>' + layout.escapeHtml(isDonate ? 'বই ডোনেশনের মাধ্যমে' : 'টাকা দিয়ে') + '</td></tr>' +
       (isDonate
-        ? '<tr><th>অবস্থা</th><td>' + layout.escapeHtml(app.book_donation_status_bn || '—') + '</td></tr>'
+        ? '<tr><th>অবস্থা</th><td>' + layout.escapeHtml(app.book_donation_status_bn || '—') + '</td></tr>' +
+          (app.book_donation_status === 'want_to_donate' && app.address_bn
+            ? '<tr><th>ঠিকানা</th><td>' + layout.escapeHtml(app.address_bn + (app.thana_bn ? ', ' + app.thana_bn : '') + (app.district_bn ? ', ' + app.district_bn : '')) + '</td></tr>'
+            : '')
         : '<tr><th>পরিমাণ</th><td>' + store.formatBDT(app.amount_bdt || 0) + '</td></tr>' +
           '<tr><th>পেমেন্ট মাধ্যম</th><td>' + layout.escapeHtml(app.payment_method_bn || 'বিকাশ') + '</td></tr>' +
           '<tr><th>Transaction ID</th><td><code>' + layout.escapeHtml(app.trx_id || '—') + '</code></td></tr>');
@@ -282,6 +302,13 @@
       });
     }
 
+    document.querySelectorAll('input[name="bookDonationStatus"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        syncDonateAddressBox();
+        if (errEl) errEl.classList.add('d-none');
+      });
+    });
+
     if (customInput) {
       customInput.addEventListener('input', function () {
         if ((customInput.value || '').trim()) {
@@ -320,9 +347,22 @@
             showError(errEl, 'অনুগ্রহ করে বই ডোনেশনের অবস্থা নির্বাচন করুন।');
             return;
           }
-          if (errEl) errEl.classList.add('d-none');
 
           const statusVal = checkedRadio.value;
+          let district = '';
+          let thana = '';
+          let address = '';
+          if (statusVal === 'want_to_donate') {
+            district = (document.getElementById('donateDistrict').value || '').trim();
+            thana = (document.getElementById('donateThana').value || '').trim();
+            address = (document.getElementById('donateAddress').value || '').trim();
+            if (!district || !thana || !address) {
+              showError(errEl, 'বই ডোনেট করার জন্য অনুগ্রহ করে জেলা, থানা এবং বিস্তারিত ঠিকানা লিখুন।');
+              return;
+            }
+          }
+          if (errEl) errEl.classList.add('d-none');
+
           store.submitMembershipApplication({
             path: 'donate',
             path_bn: 'বই ডোনেশনের মাধ্যমে',
@@ -332,7 +372,10 @@
             book_donation_status: statusVal,
             book_donation_status_bn: statusVal === 'already_donated'
               ? 'ইতিমধ্যে বই ডোনেট করেছি'
-              : 'বই ডোনেট করতে চাই'
+              : 'বই ডোনেট করতে চাই',
+            district_bn: district,
+            thana_bn: thana,
+            address_bn: address
           });
         } else {
           const customAmt = parseNumericInput(customInput ? customInput.value : '', store);

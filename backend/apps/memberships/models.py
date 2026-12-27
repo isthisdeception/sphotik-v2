@@ -61,6 +61,7 @@ class MembershipApplication(models.Model):
     phone = models.CharField('Phone', max_length=25, blank=True)
     whatsapp_number = models.CharField('WhatsApp number (optional)', max_length=25, blank=True)
     district_bn = models.CharField('District', max_length=60, choices=DISTRICT_CHOICES, blank=True, default='ঢাকা')
+    thana_bn = models.CharField('Thana / Upazila', max_length=100, blank=True)
     address_bn = models.CharField('Full address', max_length=255, blank=True)
     book_donation_status = models.CharField(
         'Book donation status',

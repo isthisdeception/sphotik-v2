@@ -64,8 +64,8 @@ class MembershipApplicationAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             'fields': ('full_name_bn', 'phone', 'whatsapp_number'),
         }),
         ('Book Donation Path', {
-            'fields': ('book_donation_status', 'estimated_value_bdt'),
-            'description': 'For book donation applicants: set verified book value (BDT) before approving if you want to assign a borrow limit.',
+            'fields': ('book_donation_status', 'district_bn', 'thana_bn', 'address_bn', 'estimated_value_bdt'),
+            'description': 'For book donation applicants: pickup address (when they want to donate) and verified book value (BDT).',
         }),
         ('Money / Fund Payment Path', {
             'fields': ('fund_amount_bdt', 'payment_method', 'transaction_id', 'sender_phone'),

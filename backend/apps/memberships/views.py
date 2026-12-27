@@ -16,6 +16,7 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 
 from apps.accounts.models import User, normalize_bd_phone
+from apps.core.constants import BANGLADESH_DISTRICTS
 from apps.core.models import get_active_payment_methods
 from apps.memberships.models import MembershipApplication
 
@@ -59,6 +60,9 @@ def membership_view(request):
         'whatsapp_number': '',
         'path': initial_path,
         'book_donation_status': '',
+        'district_bn': (request.user.district_bn or 'ঢাকা') if request.user.is_authenticated else 'ঢাকা',
+        'thana_bn': '',
+        'address_bn': '',
         'fund_amount_bdt': '',
         'custom_amount': '',
         'payment_method': default_payment_method,
@@ -80,6 +84,9 @@ def membership_view(request):
             'whatsapp_number': (request.POST.get('whatsapp_number') or '').strip(),
             'path': (request.POST.get('path') or '').strip(),
             'book_donation_status': (request.POST.get('book_donation_status') or '').strip(),
+            'district_bn': (request.POST.get('district_bn') or 'ঢাকা').strip(),
+            'thana_bn': (request.POST.get('thana_bn') or '').strip(),
+            'address_bn': (request.POST.get('address_bn') or '').strip(),
             'fund_amount_bdt': (request.POST.get('fund_amount_bdt') or '').strip(),
             'custom_amount': (request.POST.get('custom_amount') or '').strip(),
             'payment_method': (request.POST.get('payment_method') or default_payment_method).strip(),
@@ -97,6 +104,7 @@ def membership_view(request):
     return render(request, 'memberships/membership.html', {
         'pending_app': pending_app,
         'payment_methods': payment_methods,
+        'districts': BANGLADESH_DISTRICTS,
         'fund_presets': FUND_PRESETS,
         'form_error': form_error,
         'form_data': form_data,
@@ -129,6 +137,16 @@ def _handle_membership_submission(request, data, payment_methods):
         if donation_status not in valid_statuses:
             return 'অনুগ্রহ করে বই ডোনেশনের অবস্থা নির্বাচন করুন।', None
 
+        district_bn = ''
+        thana_bn = ''
+        address_bn = ''
+        if donation_status == MembershipApplication.BookDonationStatus.WANT_TO_DONATE:
+            district_bn = data['district_bn'] if data['district_bn'] in BANGLADESH_DISTRICTS else ''
+            thana_bn = data['thana_bn']
+            address_bn = data['address_bn']
+            if not district_bn or not thana_bn or not address_bn:
+                return 'বই ডোনেট করার জন্য অনুগ্রহ করে জেলা, থানা এবং বিস্তারিত ঠিকানা লিখুন।', None
+
         with transaction.atomic():
             app = MembershipApplication.objects.create(
                 user=applicant_user,
@@ -138,6 +156,9 @@ def _handle_membership_submission(request, data, payment_methods):
                 phone=normalized_phone,
                 whatsapp_number=normalized_whatsapp,
                 book_donation_status=donation_status,
+                district_bn=district_bn or 'ঢাকা',
+                thana_bn=thana_bn,
+                address_bn=address_bn,
                 non_refundable_accepted=True,
             )
             if applicant_user is not None:
