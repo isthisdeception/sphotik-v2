@@ -31,7 +31,7 @@ from apps.circulation.validators import (
     validate_add_buy,
 )
 from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS
-from apps.core.models import get_active_payment_methods
+from apps.core.models import get_active_payment_methods, get_effective_rules
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
 from apps.library.models import Book
 
@@ -46,7 +46,7 @@ def _parse_body(request) -> dict:
 
 
 def serialize_cart(user) -> dict:
-    rules = settings.SPHOTIK_RULES
+    rules = get_effective_rules()
     if not user or not user.is_authenticated:
         return {
             'authenticated': False,
@@ -268,7 +268,7 @@ def api_cart_buy_remove(request):
 
 def checkout_view(request):
     """Single-page checkout: address selection/inline form, courier zone, COD/MFS, sticky summary."""
-    rules = settings.SPHOTIK_RULES
+    rules = get_effective_rules()
 
     if not request.user.is_authenticated:
         return render(request, 'circulation/checkout.html', {'gate': 'guest'})

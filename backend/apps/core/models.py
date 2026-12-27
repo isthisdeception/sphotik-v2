@@ -87,3 +87,86 @@ def get_payment_method_label(slug: str) -> str:
         return '—'
     pm = PaymentMethod.objects.filter(slug=slug).only('name_bn').first()
     return pm.name_bn if pm else slug
+
+
+class DeliveryFeeConfig(models.Model):
+    """Singleton DB config for editable courier charges and library service fee."""
+
+    courier_dhaka_inside_bdt = models.PositiveIntegerField(
+        'Inside Dhaka courier fee (BDT)',
+        default=150,
+        help_text='Up & down courier charge inside Dhaka City Corporation (৳).',
+    )
+    courier_dhaka_outside_bdt = models.PositiveIntegerField(
+        'Outside Dhaka courier fee (BDT)',
+        default=230,
+        help_text='Up & down courier charge outside Dhaka (৳).',
+    )
+    dhaka_inside_note_bn = models.CharField(
+        'Inside Dhaka subtitle (Bangla)',
+        max_length=180,
+        blank=True,
+        default='ঢাকা সিটি কর্পোরেশন এলাকা · সাধারণত 24–48 ঘণ্টায় ডেলিভারি',
+    )
+    dhaka_outside_note_bn = models.CharField(
+        'Outside Dhaka subtitle (Bangla)',
+        max_length=180,
+        blank=True,
+        default='বাংলাদেশের যেকোনো জেলা ও উপজেলা · 2–4 কার্যদিবসে ডেলিভারি',
+    )
+    service_fee_bdt = models.PositiveIntegerField(
+        'Library service fee (BDT)',
+        default=1,
+        help_text='Per-order library service fee for borrowed books (৳).',
+    )
+    updated_at = models.DateTimeField('Updated at', auto_now=True)
+
+    class Meta:
+        verbose_name = 'Courier & Fee Setting'
+        verbose_name_plural = 'Courier & Fee Settings'
+
+    def __str__(self):
+        return (
+            f'Dhaka Inside: ৳{self.courier_dhaka_inside_bdt} · '
+            f'Outside: ৳{self.courier_dhaka_outside_bdt} · '
+            f'Service Fee: ৳{self.service_fee_bdt}'
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            'courier_dhaka_inside_bdt': self.courier_dhaka_inside_bdt,
+            'courier_dhaka_outside_bdt': self.courier_dhaka_outside_bdt,
+            'dhaka_inside_note_bn': self.dhaka_inside_note_bn,
+            'dhaka_outside_note_bn': self.dhaka_outside_note_bn,
+            'service_fee_bdt': self.service_fee_bdt,
+        }
+
+
+def get_delivery_fee_config() -> DeliveryFeeConfig:
+    """Return the singleton DeliveryFeeConfig row (auto-creating defaults if empty)."""
+    from django.conf import settings
+
+    defaults = {
+        'courier_dhaka_inside_bdt': settings.SPHOTIK_RULES.get('COURIER_DHAKA_INSIDE_BDT', 150),
+        'courier_dhaka_outside_bdt': settings.SPHOTIK_RULES.get('COURIER_DHAKA_OUTSIDE_BDT', 230),
+        'service_fee_bdt': settings.SPHOTIK_RULES.get('SERVICE_FEE_BDT', 1),
+    }
+    try:
+        cfg = DeliveryFeeConfig.objects.order_by('id').first()
+        if cfg is None:
+            cfg = DeliveryFeeConfig.objects.create(**defaults)
+        return cfg
+    except Exception:
+        return DeliveryFeeConfig(**defaults)
+
+
+def get_effective_rules() -> dict:
+    """Return SPHOTIK_RULES merged with live database-edited courier & service fees."""
+    from django.conf import settings
+
+    rules = dict(settings.SPHOTIK_RULES)
+    cfg = get_delivery_fee_config()
+    rules['COURIER_DHAKA_INSIDE_BDT'] = cfg.courier_dhaka_inside_bdt
+    rules['COURIER_DHAKA_OUTSIDE_BDT'] = cfg.courier_dhaka_outside_bdt
+    rules['SERVICE_FEE_BDT'] = cfg.service_fee_bdt
+    return rules

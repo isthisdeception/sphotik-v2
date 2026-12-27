@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.email_verification import send_verification_email, verify_email_token
 from apps.accounts.forms import BanglaLoginForm, BanglaSignupForm
+from apps.accounts.password_reset import send_password_reset_email, validate_password_reset_token
 from apps.accounts.google_oauth import (
     GoogleOAuthError,
     build_google_auth_url,
@@ -206,6 +207,74 @@ def google_auth_callback_view(request):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         next_url = '/'
     return redirect(next_url)
+
+
+def password_reset_request_view(request):
+    """Forgot Password page (/forgot-password/) — emails a single-use reset link."""
+    form_error = ''
+    submitted_email = ''
+
+    if request.method == 'POST':
+        submitted_email = (request.POST.get('email') or '').strip().lower()
+        if not submitted_email or '@' not in submitted_email:
+            form_error = 'অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।'
+        else:
+            request.session['password_reset_email'] = submitted_email
+            request.session.pop('debug_password_reset_url', None)
+
+            user = User.objects.filter(email__iexact=submitted_email, is_active=True).first()
+            if user:
+                reset_url = send_password_reset_email(request, user)
+                if settings.DEBUG and 'console' in settings.EMAIL_BACKEND.lower():
+                    request.session['debug_password_reset_url'] = reset_url
+            messages.success(request, 'আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।')
+            return redirect('accounts:password_reset_done')
+
+    return render(request, 'accounts/password_reset_request.html', {
+        'form_error': form_error,
+        'submitted_email': submitted_email,
+    })
+
+
+def password_reset_done_view(request):
+    """Confirmation screen after requesting a password reset email."""
+    return render(request, 'accounts/password_reset_done.html', {
+        'reset_email': request.session.get('password_reset_email', ''),
+        'debug_reset_url': request.session.get('debug_password_reset_url', '') if settings.DEBUG else '',
+    })
+
+
+def password_reset_confirm_view(request, uidb64, token):
+    """Set a new password from a single-use reset link (/reset-password/<uidb64>/<token>/)."""
+    user = validate_password_reset_token(uidb64, token)
+    if user is None:
+        return render(request, 'accounts/password_reset_confirm.html', {'invalid_link': True})
+
+    form_error = ''
+    if request.method == 'POST':
+        p1 = request.POST.get('new_password1') or ''
+        p2 = request.POST.get('new_password2') or ''
+        if len(p1) < 6:
+            form_error = 'নতুন পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে।'
+        elif p1 != p2:
+            form_error = 'দুটি পাসওয়ার্ড মেলেনি। অনুগ্রহ করে একই পাসওয়ার্ড লিখুন।'
+        else:
+            user.set_password(p1)
+            if not user.email_verified:
+                user.email_verified = True
+                user.email_verified_at = timezone.now()
+            if user.auth_provider == User.AuthProvider.GOOGLE:
+                user.auth_provider = User.AuthProvider.BOTH
+            user.save(update_fields=['password', 'email_verified', 'email_verified_at', 'auth_provider'])
+            request.session.pop('password_reset_email', None)
+            request.session.pop('debug_password_reset_url', None)
+            messages.success(request, 'আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।')
+            return redirect('accounts:login')
+
+    return render(request, 'accounts/password_reset_confirm.html', {
+        'invalid_link': False,
+        'form_error': form_error,
+    })
 
 
 @login_required

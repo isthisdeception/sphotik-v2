@@ -25,6 +25,7 @@
 
     populateDivisionAndDistrict(data);
     loadCheckoutPaymentMethods(data, layout);
+    loadCheckoutCourierFees(data, store, layout);
     bindControls(data, store, layout);
     renderCheckoutView(data, store, layout);
 
@@ -232,14 +233,48 @@
     }
   }
 
-  function getPaymentMethodsApiUrl() {
+  function getBackendApiBase() {
     if (window.SPHOTIK_API_BASE) {
-      return window.SPHOTIK_API_BASE.replace(/\/$/, '') + '/api/payment-methods/';
+      return window.SPHOTIK_API_BASE.replace(/\/$/, '');
     }
     if (window.location.port === '8000') {
-      return '/api/payment-methods/';
+      return '';
     }
-    return 'http://127.0.0.1:8000/api/payment-methods/';
+    return 'http://127.0.0.1:8000';
+  }
+
+  function getPaymentMethodsApiUrl() {
+    return getBackendApiBase() + '/api/payment-methods/';
+  }
+
+  function loadCheckoutCourierFees(data, store, layout) {
+    fetch(getBackendApiBase() + '/api/courier-fees/')
+      .then(function (res) { return res.json(); })
+      .then(function (payload) {
+        const cf = payload && payload.courier_fees;
+        if (!cf) return;
+        if (data && data.BUSINESS_RULES) {
+          data.BUSINESS_RULES.COURIER_DHAKA_INSIDE_BDT = cf.courier_dhaka_inside_bdt;
+          data.BUSINESS_RULES.COURIER_DHAKA_OUTSIDE_BDT = cf.courier_dhaka_outside_bdt;
+          data.BUSINESS_RULES.SERVICE_FEE_BDT = cf.service_fee_bdt;
+        }
+        const inPrice = store.formatBDT(cf.courier_dhaka_inside_bdt);
+        const outPrice = store.formatBDT(cf.courier_dhaka_outside_bdt);
+        const elInTitle = document.getElementById('zoneInsideTitle');
+        const elInPrice = document.getElementById('zoneInsidePrice');
+        const elInNote = document.getElementById('zoneInsideNote');
+        const elOutTitle = document.getElementById('zoneOutsideTitle');
+        const elOutPrice = document.getElementById('zoneOutsidePrice');
+        const elOutNote = document.getElementById('zoneOutsideNote');
+        if (elInTitle) elInTitle.textContent = 'ঢাকার ভেতরে — ' + inPrice + ' (যাওয়া ও আসা)';
+        if (elInPrice) elInPrice.textContent = inPrice;
+        if (elInNote && cf.dhaka_inside_note_bn) elInNote.textContent = cf.dhaka_inside_note_bn;
+        if (elOutTitle) elOutTitle.textContent = 'ঢাকার বাইরে — ' + outPrice + ' (যাওয়া ও আসা)';
+        if (elOutPrice) elOutPrice.textContent = outPrice;
+        if (elOutNote && cf.dhaka_outside_note_bn) elOutNote.textContent = cf.dhaka_outside_note_bn;
+        renderOrderSummary(data, store, layout);
+      })
+      .catch(function () {});
   }
 
   function loadCheckoutPaymentMethods(data, layout) {

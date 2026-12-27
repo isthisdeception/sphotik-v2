@@ -1,6 +1,38 @@
 from django.contrib import admin
 
-from apps.core.models import PaymentMethod
+from apps.core.models import DeliveryFeeConfig, PaymentMethod
+
+
+@admin.register(DeliveryFeeConfig)
+class DeliveryFeeConfigAdmin(admin.ModelAdmin):
+    list_display = (
+        'config_label',
+        'courier_dhaka_inside_bdt',
+        'courier_dhaka_outside_bdt',
+        'service_fee_bdt',
+        'updated_at',
+    )
+    list_display_links = ('config_label',)
+    list_editable = ('courier_dhaka_inside_bdt', 'courier_dhaka_outside_bdt', 'service_fee_bdt')
+    readonly_fields = ('updated_at',)
+    fields = (
+        'courier_dhaka_inside_bdt',
+        'dhaka_inside_note_bn',
+        'courier_dhaka_outside_bdt',
+        'dhaka_outside_note_bn',
+        'service_fee_bdt',
+        'updated_at',
+    )
+
+    @admin.display(description='Configuration')
+    def config_label(self, obj):
+        return 'Courier & Service Fees'
+
+    def has_add_permission(self, request):
+        return not DeliveryFeeConfig.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(PaymentMethod)

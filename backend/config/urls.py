@@ -15,6 +15,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('rules/', core_views.rules_view, name='rules'),
     path('api/payment-methods/', core_views.api_payment_methods, name='api_payment_methods'),
+    path('api/courier-fees/', core_views.api_courier_fees, name='api_courier_fees'),
     path('', include('apps.accounts.urls')),
     path('', include('apps.donations.urls')),
     path('', include('apps.memberships.urls')),

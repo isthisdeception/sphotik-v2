@@ -272,3 +272,47 @@ class AccountsStep2Tests(TestCase):
         change_resp = self.client.get(change_url)
         self.assertEqual(change_resp.status_code, 200)
         self.assertContains(change_resp, 'Active Member (সক্রিয় সদস্য)')
+
+    def test_forgot_password_email_reset_and_single_use_token(self):
+        import re
+        from django.core import mail
+
+        user = User.objects.create_user(
+            email='forgot@sphotik.com',
+            password='oldpassword123',
+            full_name_bn='রাকিবুল ইসলাম',
+            email_verified=True,
+        )
+
+        with override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend'):
+            req_resp = self.client.post(reverse('accounts:password_reset'), {
+                'email': 'forgot@sphotik.com',
+            })
+            self.assertRedirects(req_resp, reverse('accounts:password_reset_done'))
+            self.assertEqual(len(mail.outbox), 1)
+
+            match = re.search(r'/reset-password/[^\s]+/', mail.outbox[0].body)
+            self.assertIsNotNone(match)
+            reset_path = match.group(0)
+
+            # Confirm page loads
+            self.assertEqual(self.client.get(reset_path).status_code, 200)
+
+            # Submit new password
+            set_resp = self.client.post(reset_path, {
+                'new_password1': 'newpass456',
+                'new_password2': 'newpass456',
+            })
+            self.assertRedirects(set_resp, reverse('accounts:login'))
+
+            # Old token is now invalidated (single-use)
+            reused = self.client.get(reset_path)
+            self.assertContains(reused, 'সঠিক নয়')
+
+            # Login succeeds with the new password
+            login_resp = self.client.post(reverse('accounts:login'), {
+                'identifier': 'forgot@sphotik.com',
+                'password': 'newpass456',
+                'next': '/',
+            })
+            self.assertRedirects(login_resp, '/')

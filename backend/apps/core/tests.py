@@ -102,3 +102,24 @@ class SphotikCoreStep1Tests(TestCase):
 
         pm = PaymentMethod.objects.create(name_bn='সেলফিন', account_number='01700-111222')
         self.assertTrue(bool(pm.slug))
+
+    def test_editable_courier_fees_reflect_in_api_and_rules(self):
+        from apps.core.models import DeliveryFeeConfig, get_effective_rules
+
+        cfg = DeliveryFeeConfig.objects.create(
+            courier_dhaka_inside_bdt=120,
+            courier_dhaka_outside_bdt=260,
+            service_fee_bdt=5,
+        )
+        rules = get_effective_rules()
+        self.assertEqual(rules['COURIER_DHAKA_INSIDE_BDT'], 120)
+        self.assertEqual(rules['COURIER_DHAKA_OUTSIDE_BDT'], 260)
+        self.assertEqual(rules['SERVICE_FEE_BDT'], 5)
+
+        resp = self.client.get(reverse('api_courier_fees'))
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()['courier_fees']
+        self.assertEqual(data['courier_dhaka_inside_bdt'], 120)
+        self.assertEqual(data['courier_dhaka_outside_bdt'], 260)
+        self.assertEqual(data['service_fee_bdt'], 5)
+        self.assertTrue(bool(cfg.pk))

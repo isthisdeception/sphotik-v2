@@ -38,11 +38,14 @@ def _get_nav_cart_count(request) -> int:
 
 
 def sphotik_globals(request):
-    """Provide brand links, nav categories, and cart count to base.html on every page."""
+    """Provide brand links, live courier rules, nav categories, and cart count to base.html on every page."""
+    from apps.core.models import get_delivery_fee_config, get_effective_rules
+
     return {
         'SPHOTIK_WHATSAPP_URL': f'https://wa.me/{settings.SPHOTIK_WHATSAPP_NUMBER}',
         'SPHOTIK_CONTACT_EMAIL': settings.SPHOTIK_CONTACT_EMAIL,
-        'SPHOTIK_RULES': settings.SPHOTIK_RULES,
+        'SPHOTIK_RULES': get_effective_rules(),
+        'courier_config': get_delivery_fee_config(),
         'nav_categories': _get_nav_categories(),
         'nav_cart_count': _get_nav_cart_count(request),
     }

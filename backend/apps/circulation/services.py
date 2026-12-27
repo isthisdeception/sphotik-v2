@@ -15,7 +15,7 @@ from apps.accounts.models import DeliveryAddress, normalize_bd_phone
 from apps.circulation.models import LoanOrder, LoanOrderBook, PurchasedBookItem
 from apps.circulation.validators import get_active_loan_summary, get_or_create_cart
 from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS
-from apps.core.models import get_active_payment_methods, get_payment_method_label
+from apps.core.models import get_active_payment_methods, get_effective_rules, get_payment_method_label
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
 from apps.library.models import Book
 
@@ -135,8 +135,8 @@ def place_order(user, payload: dict) -> LoanOrder:
         if not entry.book.can_buy_new:
             raise ValidationError(f'“{entry.book.title_bn}” বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।')
 
-    # 4. Compute exact fees (locked business rules)
-    rules = settings.SPHOTIK_RULES
+    # 4. Compute exact fees (live backend-configured courier & service fees)
+    rules = get_effective_rules()
     has_borrow = len(borrow_entries) > 0
     service_fee = rules['SERVICE_FEE_BDT'] if has_borrow else 0
     courier_fee = (
