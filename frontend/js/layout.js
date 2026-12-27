@@ -173,7 +173,7 @@
     }).join('');
 
     const isCatalogActive = page === 'catalog.html' || page === 'book.html';
-    const isAuthActive = page === 'login.html' || page === 'profile.html';
+    const isAuthActive = page === 'login.html' || page === 'signup.html' || page === 'profile.html';
     const authHref = user.logged_in ? 'profile.html' : 'login.html';
     const authLabel = user.logged_in ? 'আমার প্রোফাইল' : 'লগইন';
     const cartBadgeHtml =
@@ -604,12 +604,12 @@
     const data = getData();
     const store = getStore();
     const user = store.getCurrentUser();
-    const page = currentPageName();
+    const page = getCurrentPageFile();
     const cartCount = store.getCartTotalCount();
     const isHome = page === 'index.html';
-    const isAccount = page === 'profile.html' || page === 'login.html';
+    const isAccount = page === 'profile.html' || page === 'login.html' || page === 'signup.html';
     const authHref = user.logged_in ? 'profile.html' : 'login.html';
-    const whatsappUrl = 'https://wa.me/' + data.SITE_CONFIG.whatsappNumber;
+    const whatsappUrl = 'https://wa.me/' + data.BUSINESS_RULES.WHATSAPP_NUMBER;
 
     let wrap = document.getElementById('sphotikMobileBottomWrap');
     if (!wrap) {

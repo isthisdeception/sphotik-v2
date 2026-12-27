@@ -42,10 +42,10 @@ def _get_safe_next_url(request, default='/') -> str:
 
 def login_view(request):
     next_url = _get_safe_next_url(request, default='/')
-    active_tab = 'signup' if request.GET.get('tab') == 'signup' else 'login'
+    if request.GET.get('tab') == 'signup':
+        return redirect(f'/signup/?next={next_url}' if next_url != '/' else 'accounts:signup')
 
     login_form = BanglaLoginForm(request=request)
-    signup_form = BanglaSignupForm()
     unverified_email = ''
 
     if request.method == 'POST' and not request.user.is_authenticated:
@@ -58,12 +58,9 @@ def login_view(request):
             unverified_email = login_form.unverified_user.email or ''
             request.session['pending_verification_email'] = unverified_email
             request.session['pending_verification_next'] = next_url
-        active_tab = 'login'
 
     return render(request, 'accounts/login.html', {
         'login_form': login_form,
-        'signup_form': signup_form,
-        'active_tab': active_tab,
         'next_url': next_url,
         'unverified_email': unverified_email,
         'google_oauth_enabled': is_google_oauth_configured(),
@@ -72,7 +69,6 @@ def login_view(request):
 
 def signup_view(request):
     next_url = _get_safe_next_url(request, default='/')
-    login_form = BanglaLoginForm(request=request)
     signup_form = BanglaSignupForm()
 
     if request.method == 'POST' and not request.user.is_authenticated:
@@ -90,12 +86,9 @@ def signup_view(request):
             )
             return redirect('accounts:verify_email_sent')
 
-    return render(request, 'accounts/login.html', {
-        'login_form': login_form,
+    return render(request, 'accounts/signup.html', {
         'signup_form': signup_form,
-        'active_tab': 'signup',
         'next_url': next_url,
-        'unverified_email': '',
         'google_oauth_enabled': is_google_oauth_configured(),
     })
 

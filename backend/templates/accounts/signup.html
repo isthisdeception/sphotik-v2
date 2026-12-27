@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}নতুন অ্যাকাউন্ট — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-5">
+  <div class="sphotik-auth-card">
+    <div class="text-center mb-4">
+      <p class="eyebrow-label mb-1">পাঠক অ্যাকাউন্ট</p>
+      <h1 class="h3 mb-1">নতুন অ্যাকাউন্ট তৈরি করুন</h1>
+      <p class="small text-muted-ink mb-0">
+        ইমেইল অথবা Google দিয়ে সহজেই স্ফটিকে নিবন্ধন করুন।
+      </p>
+    </div>
+
+    {% if request.user.is_authenticated %}
+      <div class="sphotik-card p-4 text-center">
+        <div class="mb-3 d-flex justify-content-center">
+          {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='lg' %}
+        </div>
+        <h2 class="h5 mb-1">আপনি ইতিমধ্যেই লগইন অবস্থায় আছেন</h2>
+        <p class="small text-muted-ink mb-4">
+          {{ request.user }} · {{ request.user.get_membership_status_display }}
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="/profile/" class="btn btn-sphotik btn-sm">আমার প্রোফাইল</a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">লগআউট</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="sphotik-card p-4">
+        <a href="{% url 'accounts:google_auth' %}{% if next_url and next_url != '/' %}?next={{ next_url|urlencode }}{% endif %}" class="btn btn-ghost w-100 mb-3">
+          <i class="bi bi-google" aria-hidden="true"></i>
+          <span>Google দিয়ে চালিয়ে যান</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 my-3">
+          <hr class="editorial-rule flex-grow-1">
+          <span class="small text-muted-ink">অথবা</span>
+          <hr class="editorial-rule flex-grow-1">
+        </div>
+
+        <form id="signupForm" method="post" action="{% url 'accounts:signup' %}" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+
+          {% if signup_form.non_field_errors %}
+            <div class="sphotik-notice-amber small mb-3">
+              {% for err in signup_form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="{{ signup_form.full_name_bn.id_for_label }}" class="form-label">{{ signup_form.full_name_bn.label }}</label>
+            {{ signup_form.full_name_bn }}
+            {% for err in signup_form.full_name_bn.errors %}
+              <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ signup_form.email.id_for_label }}" class="form-label">{{ signup_form.email.label }}</label>
+            {{ signup_form.email }}
+            {% for err in signup_form.email.errors %}
+              <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ signup_form.password.id_for_label }}" class="form-label">{{ signup_form.password.label }}</label>
+            <div class="position-relative">
+              {{ signup_form.password }}
+              <button
+                type="button"
+                class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted-ink px-3 py-0 border-0 shadow-none"
+                data-toggle-password
+                aria-label="পাসওয়ার্ড দেখুন"
+                title="পাসওয়ার্ড দেখুন"
+              >
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            {% for err in signup_form.password.errors %}
+              <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ signup_form.profile_image.id_for_label }}" class="form-label">{{ signup_form.profile_image.label }}</label>
+            <div class="d-flex align-items-center gap-3">
+              <span id="signupAvatarPreview" class="sphotik-avatar sphotik-avatar-md">স</span>
+              <div class="flex-grow-1">
+                {{ signup_form.profile_image }}
+              </div>
+            </div>
+            {% for err in signup_form.profile_image.errors %}
+              <div class="small mt-1" style="color: var(--danger-text);">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-sphotik w-100">অ্যাকাউন্ট তৈরি করুন</button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top small text-muted-ink">
+          ইতিমধ্যেই অ্যাকাউন্ট আছে?
+          <a href="{% url 'accounts:login' %}{% if next_url and next_url != '/' %}?next={{ next_url|urlencode }}{% endif %}" class="text-brand fw-semibold text-decoration-underline">
+            লগইন করুন
+          </a>
+        </div>
+      </div>
+
+      <p class="small text-muted-ink text-center mt-3 mb-0">
+        এগিয়ে যাওয়ার মাধ্যমে আপনি স্ফটিক-এর <a href="/rules/" class="text-brand">নিয়মাবলি</a> মেনে নিচ্ছেন।
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+      var input = btn.parentElement && btn.parentElement.querySelector('input');
+      if (input) input.style.paddingRight = '2.75rem';
+      btn.addEventListener('click', function () {
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        var icon = btn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('bi-eye', !show);
+          icon.classList.toggle('bi-eye-slash', show);
+        }
+        btn.setAttribute('aria-label', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+        btn.setAttribute('title', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+      });
+    });
+
+    var avatarInput = document.getElementById('id_profile_image');
+    var previewEl = document.getElementById('signupAvatarPreview');
+    if (avatarInput && previewEl) {
+      avatarInput.addEventListener('change', function () {
+        var file = avatarInput.files && avatarInput.files[0];
+        if (!file) {
+          previewEl.innerHTML = 'স';
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          previewEl.innerHTML = '<img src="' + ev.target.result + '" alt="প্রোফাইল প্রিভিউ">';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  })();
+</script>
+{% endblock %}

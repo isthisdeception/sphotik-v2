@@ -67,6 +67,7 @@ def membership_view(request):
         'custom_amount': '',
         'payment_method': default_payment_method,
         'transaction_id': '',
+        'non_refundable_accepted': False,
     }
 
     if request.method == 'POST':
@@ -91,6 +92,7 @@ def membership_view(request):
             'custom_amount': (request.POST.get('custom_amount') or '').strip(),
             'payment_method': (request.POST.get('payment_method') or default_payment_method).strip(),
             'transaction_id': (request.POST.get('transaction_id') or '').strip(),
+            'non_refundable_accepted': request.POST.get('non_refundable_accepted') in ('1', 'on', 'true'),
         }
 
         form_error, created_app = _handle_membership_submission(request, form_data, payment_methods)
@@ -123,6 +125,8 @@ def _handle_membership_submission(request, data, payment_methods):
         return 'অনুগ্রহ করে আপনার ফোন নম্বর লিখুন।', None
     if path not in (MembershipApplication.Path.DONATE, MembershipApplication.Path.FUND):
         return 'অনুগ্রহ করে সদস্য হওয়ার মাধ্যম নির্বাচন করুন।', None
+    if not data.get('non_refundable_accepted'):
+        return 'আবেদন জমা দিতে অনুগ্রহ করে নিয়মাবলিতে সম্মতি (চেকবক্স) দিন।', None
 
     normalized_phone = normalize_bd_phone(phone) or phone
     normalized_whatsapp = (normalize_bd_phone(whatsapp) or whatsapp) if whatsapp else ''

@@ -22,12 +22,23 @@ class MinimalMembershipTests(TestCase):
         self.assertContains(resp, 'ইতিমধ্যে বই ডোনেট করেছি')
         self.assertContains(resp, 'বই ডোনেট করতে চাই')
 
+        # Unchecked rules consent is rejected
+        r_no_consent = self.client.post(reverse('memberships:membership'), {
+            'full_name_bn': 'নাফিসা তাসনিম',
+            'phone': '০১৭১৫-০০০১১১',
+            'path': 'donate',
+            'book_donation_status': 'already_donated',
+        })
+        self.assertEqual(r_no_consent.status_code, 200)
+        self.assertContains(r_no_consent, 'নিয়মাবলিতে সম্মতি')
+
         post_resp = self.client.post(reverse('memberships:membership'), {
             'full_name_bn': 'নাফিসা তাসনিম',
             'phone': '০১৭১৫-০০০১১১',
             'whatsapp_number': '',  # optional
             'path': 'donate',
             'book_donation_status': 'already_donated',
+            'non_refundable_accepted': '1',
         })
         app = MembershipApplication.objects.get(full_name_bn='নাফিসা তাসনিম')
         self.assertEqual(post_resp.status_code, 302)
@@ -67,6 +78,7 @@ class MinimalMembershipTests(TestCase):
             'whatsapp_number': '০১৭১৫-০০০২২২',
             'path': 'donate',
             'book_donation_status': 'want_to_donate',
+            'non_refundable_accepted': '1',
         })
         self.assertEqual(r_missing.status_code, 200)
         self.assertContains(r_missing, 'জেলা, থানা এবং বিস্তারিত ঠিকানা')
@@ -82,6 +94,7 @@ class MinimalMembershipTests(TestCase):
             'district_bn': 'ঢাকা',
             'thana_bn': 'ধানমন্ডি',
             'address_bn': 'রোড ৯/এ, বাড়ি ৪২',
+            'non_refundable_accepted': '1',
         })
         self.assertRedirects(resp, reverse('memberships:membership'))
 
@@ -122,6 +135,7 @@ class MinimalMembershipTests(TestCase):
             'custom_amount': '200',
             'payment_method': 'bkash',
             'transaction_id': 'TRX01',
+            'non_refundable_accepted': '1',
         })
         self.assertContains(r_low, '৳300')
         self.assertEqual(MembershipApplication.objects.count(), 0)
@@ -134,6 +148,7 @@ class MinimalMembershipTests(TestCase):
             'fund_amount_bdt': '1500',
             'payment_method': 'nagad',
             'transaction_id': '',
+            'non_refundable_accepted': '1',
         })
         self.assertContains(r_no_trx, 'Transaction ID')
         self.assertEqual(MembershipApplication.objects.count(), 0)
@@ -148,6 +163,7 @@ class MinimalMembershipTests(TestCase):
             'custom_amount': '১৭৫০',
             'payment_method': 'nagad',
             'transaction_id': 'ngd998877',
+            'non_refundable_accepted': '1',
         })
         self.assertRedirects(r_ok, reverse('memberships:membership'))
         app = MembershipApplication.objects.get(user=user)

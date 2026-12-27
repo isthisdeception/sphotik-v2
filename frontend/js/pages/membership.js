@@ -340,6 +340,11 @@
           showError(errEl, 'অনুগ্রহ করে সদস্য হওয়ার মাধ্যম নির্বাচন করুন।');
           return;
         }
+        const rulesCheck = document.getElementById('membershipRulesAccept');
+        if (rulesCheck && !rulesCheck.checked) {
+          showError(errEl, 'আবেদন জমা দিতে অনুগ্রহ করে নিয়মাবলিতে সম্মতি (চেকবক্স) দিন।');
+          return;
+        }
 
         if (path === 'donate') {
           const checkedRadio = form.querySelector('input[name="bookDonationStatus"]:checked');

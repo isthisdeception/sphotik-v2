@@ -22,11 +22,7 @@
       <!-- মিনিমাল হেডার -->
       <div class="mb-4">
         <p class="eyebrow-label mb-1">স্ফটিক সদস্যপদ</p>
-        <h1 class="h2 mb-2">সদস্য হোন</h1>
-        <p class="small text-muted-ink mb-0">
-          নিচের ফর্মটি পূরণ করে আবেদন করুন—যাচাইয়ের পর আপনার সদস্যপদ সক্রিয় করা হবে।
-          <a href="rules.html" class="text-brand text-decoration-underline fw-medium">নিয়মাবলি দেখুন</a>
-        </p>
+        <h1 class="h2 mb-0">সদস্য হওয়ার জন্য আবেদন</h1>
       </div>
 
       <!-- সক্রিয় সদস্য হলে শান্ত ব্যানার -->
@@ -65,7 +61,7 @@
             <label for="memberWhatsapp" class="form-label">
               হোয়াটসঅ্যাপ নম্বর <span class="text-muted-ink fw-normal">(ঐচ্ছিক)</span>
             </label>
-            <input id="memberWhatsapp" type="tel" class="form-control" placeholder="না দিলেও চলবে">
+            <input id="memberWhatsapp" type="tel" class="form-control" placeholder="017XX-XXXXXX">
           </div>
 
           <!-- 4. সদস্য হওয়ার মাধ্যম (ড্রপডাউন) -->
@@ -138,6 +134,14 @@
               <label for="memberTrxId" class="form-label">ট্রানজেকশন আইডি (Transaction ID) <span class="text-danger">*</span></label>
               <input id="memberTrxId" type="text" class="form-control" placeholder="যেমন: BKS8M42P9Q">
             </div>
+          </div>
+
+          <!-- নিয়মাবলি সম্মতি চেকবক্স -->
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="membershipRulesAccept" required>
+            <label class="form-check-label small text-muted-ink" for="membershipRulesAccept">
+              আমি স্ফটিক-এর <a href="rules.html" target="_blank" rel="noopener noreferrer" class="text-brand text-decoration-underline fw-medium">নিয়মাবলি</a> পড়েছি এবং বুঝে সম্মতি দিচ্ছি। <span class="text-danger">*</span>
+            </label>
           </div>
 
           <button type="submit" class="btn btn-sphotik btn-pill w-100 py-2">আবেদন জমা দিন</button>
