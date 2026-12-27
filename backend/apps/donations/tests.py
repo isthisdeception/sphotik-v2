@@ -88,3 +88,39 @@ class DonationsStep5Tests(TestCase):
         self.assertEqual(payload['donor']['initial'], 'ত')
         self.assertEqual(payload['donor']['total_books'], 9)
         self.assertEqual(len(payload['books']), 9)
+
+    def test_donate_page_shows_two_stats_and_direct_form_saves_to_membership_application(self):
+        from apps.memberships.models import MembershipApplication
+
+        r_board = self.client.get(reverse('donations:leaderboard'))
+        self.assertEqual(r_board.status_code, 200)
+        self.assertContains(r_board, 'মোট দাতা')
+        self.assertContains(r_board, 'মোট প্রাপ্ত বই')
+        self.assertNotContains(r_board, 'অংশগ্রহণকারী জেলা')
+        self.assertContains(r_board, reverse('donations:donate_apply'))
+
+        r_form = self.client.get(reverse('donations:donate_apply'))
+        self.assertEqual(r_form.status_code, 200)
+
+        r_post = self.client.post(reverse('donations:donate_apply'), {
+            'full_name_bn': 'নাফিজ আহমেদ',
+            'phone': '01755-123456',
+            'whatsapp_number': '01755-123456',
+            'district_bn': 'ঢাকা',
+            'thana_bn': 'উত্তরা',
+            'address_bn': 'সেক্টর 7, রোড 12, বাসা 8',
+        })
+        app = MembershipApplication.objects.get(full_name_bn='নাফিজ আহমেদ')
+        self.assertEqual(r_post.status_code, 302)
+        self.assertIn(app.application_code, r_post.url)
+        self.assertEqual(app.path, MembershipApplication.Path.DONATE)
+        self.assertEqual(app.book_donation_status, MembershipApplication.BookDonationStatus.WANT_TO_DONATE)
+        self.assertEqual(app.phone, '01755123456')
+        self.assertEqual(app.whatsapp_number, '01755123456')
+        self.assertEqual(app.district_bn, 'ঢাকা')
+        self.assertEqual(app.thana_bn, 'উত্তরা')
+        self.assertEqual(app.address_bn, 'সেক্টর 7, রোড 12, বাসা 8')
+
+        r_receipt = self.client.get(r_post.url)
+        self.assertEqual(r_receipt.status_code, 200)
+        self.assertContains(r_receipt, app.application_code)

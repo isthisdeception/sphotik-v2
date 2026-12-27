@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>বই ডোনেট করুন — SPHOTIK</title>
+  <link rel="icon" type="image/png" href="assets/Sphotik dark@3x.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/sphotik.css?v=20261227" rel="stylesheet">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main class="container sphotik-container py-4 py-md-5">
+    <div class="mx-auto" style="max-width: 560px;">
+
+      <div class="mb-4">
+        <a href="donate.html" class="small text-muted-ink text-decoration-none d-inline-flex align-items-center gap-1 mb-2">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> দাতা তালিকায় ফিরে যান
+        </a>
+        <p class="eyebrow-label mb-1">বই ডোনেশন</p>
+        <h1 class="h2 mb-2">বই ডোনেট করুন</h1>
+        <p class="small text-muted-ink mb-0">
+          আপনার তথ্য ও ঠিকানা দিন—আমাদের টিম বই সংগ্রহের জন্য শীঘ্রই যোগাযোগ করবে।
+          <a href="rules.html" class="text-brand text-decoration-underline fw-medium">নিয়মাবলি দেখুন</a>
+        </p>
+      </div>
+
+      <div id="donateReceiptCard" class="sphotik-card p-4 p-md-5 d-none"></div>
+
+      <form id="directDonateForm" class="sphotik-card p-4 p-md-5" novalidate>
+        <div id="directDonateError" class="sphotik-notice-amber small mb-4 d-none" role="alert"></div>
+
+        <div class="mb-3">
+          <label for="donorApplyName" class="form-label">নাম <span class="text-danger">*</span></label>
+          <input id="donorApplyName" type="text" class="form-control" placeholder="আপনার পূর্ণ নাম" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="donorApplyPhone" class="form-label">ফোন নম্বর <span class="text-danger">*</span></label>
+          <input id="donorApplyPhone" type="tel" class="form-control" placeholder="017XX-XXXXXX" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="donorApplyWhatsapp" class="form-label">
+            হোয়াটসঅ্যাপ নম্বর <span class="text-muted-ink fw-normal">(ঐচ্ছিক)</span>
+          </label>
+          <input id="donorApplyWhatsapp" type="tel" class="form-control" placeholder="না দিলেও চলবে">
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <label for="donorApplyDistrict" class="form-label">জেলা <span class="text-danger">*</span></label>
+            <select id="donorApplyDistrict" class="form-select" required></select>
+          </div>
+          <div class="col-sm-6">
+            <label for="donorApplyThana" class="form-label">থানা / উপজেলা <span class="text-danger">*</span></label>
+            <input id="donorApplyThana" type="text" class="form-control" placeholder="যেমন: ধানমন্ডি, মিরপুর" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="donorApplyAddress" class="form-label">বিস্তারিত ঠিকানা <span class="text-danger">*</span></label>
+          <textarea id="donorApplyAddress" rows="2" class="form-control" placeholder="বাসা, রোড, এলাকা / পরিচিত স্থান" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-sphotik btn-pill w-100 py-2">আবেদন জমা দিন</button>
+      </form>
+
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    (function () {
+      document.addEventListener('DOMContentLoaded', function () {
+        var data = window.SphotikData;
+        var store = window.SphotikStore;
+        var layout = window.SphotikLayout;
+        if (!data || !store || !layout) return;
+
+        var distSel = document.getElementById('donorApplyDistrict');
+        if (distSel && Array.isArray(data.BANGLADESH_DISTRICTS)) {
+          distSel.innerHTML = data.BANGLADESH_DISTRICTS.map(function (d) {
+            return '<option value="' + d + '">' + d + '</option>';
+          }).join('');
+        }
+
+        var form = document.getElementById('directDonateForm');
+        var errEl = document.getElementById('directDonateError');
+        var receiptEl = document.getElementById('donateReceiptCard');
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = (document.getElementById('donorApplyName').value || '').trim();
+          var phone = (document.getElementById('donorApplyPhone').value || '').trim();
+          var whatsapp = (document.getElementById('donorApplyWhatsapp').value || '').trim();
+          var district = (distSel.value || '').trim();
+          var thana = (document.getElementById('donorApplyThana').value || '').trim();
+          var address = (document.getElementById('donorApplyAddress').value || '').trim();
+
+          if (!name || !phone || !district || !thana || !address) {
+            errEl.textContent = 'অনুগ্রহ করে নাম, ফোন নম্বর, জেলা, থানা এবং বিস্তারিত ঠিকানা পূরণ করুন।';
+            errEl.classList.remove('d-none');
+            return;
+          }
+          errEl.classList.add('d-none');
+
+          var app = store.submitMembershipApplication({
+            path: 'donate',
+            path_bn: 'বই ডোনেশনের মাধ্যমে',
+            book_donation_status: 'want_to_donate',
+            book_donation_status_bn: 'বই ডোনেট করতে চাই',
+            name_bn: name,
+            phone: phone,
+            whatsapp_number: whatsapp,
+            district_bn: district,
+            thana_bn: thana,
+            address_bn: address
+          });
+
+          form.classList.add('d-none');
+          receiptEl.innerHTML =
+            '<div class="mb-3 pb-3 border-bottom">' +
+              '<span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>' +
+              '<h2 class="h4 mb-1">আপনার বই ডোনেশন আবেদনটি গৃহীত হয়েছে</h2>' +
+              '<div class="small text-muted-ink">আবেদন নম্বর: <strong>' + layout.escapeHtml(app.id) + '</strong></div>' +
+            '</div>' +
+            '<table class="book-meta-table mb-4"><tbody>' +
+              '<tr><th>নাম</th><td>' + layout.escapeHtml(name) + '</td></tr>' +
+              '<tr><th>ফোন নম্বর</th><td>' + layout.escapeHtml(store.toBnDigits(phone)) + '</td></tr>' +
+              (whatsapp ? '<tr><th>হোয়াটসঅ্যাপ</th><td>' + layout.escapeHtml(store.toBnDigits(whatsapp)) + '</td></tr>' : '') +
+              '<tr><th>ঠিকানা</th><td>' + layout.escapeHtml(address + ', ' + thana + ', ' + district) + '</td></tr>' +
+            '</tbody></table>' +
+            '<div class="d-flex flex-wrap gap-2">' +
+              '<a href="donate.html" class="btn btn-sphotik btn-sm btn-pill px-4">দাতা তালিকা দেখুন</a>' +
+              '<a href="catalog.html" class="btn btn-sphotik-outline btn-sm btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>' +
+            '</div>';
+          receiptEl.classList.remove('d-none');
+          layout.showToast('আপনার বই ডোনেশনের আবেদনটি গৃহীত হয়েছে।', 'success');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

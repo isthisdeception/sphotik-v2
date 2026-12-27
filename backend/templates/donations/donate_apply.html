@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load sphotik_tags %}
+
+{% block title %}বই ডোনেট করুন — SPHOTIK{% endblock %}
+
+{% block content %}
+<div class="container sphotik-container py-4 py-md-5">
+  <div class="mx-auto" style="max-width: 560px;">
+
+    <!-- মিনিমাল হেডার -->
+    <div class="mb-4">
+      <a href="{% url 'donations:leaderboard' %}" class="small text-muted-ink text-decoration-none d-inline-flex align-items-center gap-1 mb-2">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> দাতা তালিকায় ফিরে যান
+      </a>
+      <p class="eyebrow-label mb-1">বই ডোনেশন</p>
+      <h1 class="h2 mb-2">বই ডোনেট করুন</h1>
+      <p class="small text-muted-ink mb-0">
+        আপনার তথ্য ও ঠিকানা দিন—আমাদের টিম বই সংগ্রহের জন্য শীঘ্রই যোগাযোগ করবে।
+        <a href="/rules/" class="text-brand text-decoration-underline fw-medium">নিয়মাবলি দেখুন</a>
+      </p>
+    </div>
+
+    {% if submitted_app %}
+      <!-- আবেদন গৃহীত রসিদ -->
+      <div class="sphotik-card p-4 p-md-5">
+        <div class="mb-3 pb-3 border-bottom">
+          <span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>
+          <h2 class="h4 mb-1">আপনার বই ডোনেশন আবেদনটি গৃহীত হয়েছে</h2>
+          <div class="small text-muted-ink">
+            আবেদন নম্বর: <strong>{{ submitted_app.application_code|to_bn }}</strong>
+            · {{ submitted_app.submitted_at|format_date_bn }}
+          </div>
+        </div>
+
+        <table class="book-meta-table mb-4">
+          <tbody>
+            <tr><th>নাম</th><td>{{ submitted_app.full_name_bn }}</td></tr>
+            <tr><th>ফোন নম্বর</th><td>{{ submitted_app.phone|to_bn }}</td></tr>
+            {% if submitted_app.whatsapp_number %}
+              <tr><th>হোয়াটসঅ্যাপ</th><td>{{ submitted_app.whatsapp_number|to_bn }}</td></tr>
+            {% endif %}
+            <tr>
+              <th>ঠিকানা</th>
+              <td>{{ submitted_app.address_bn }}{% if submitted_app.thana_bn %}, {{ submitted_app.thana_bn }}{% endif %}, {{ submitted_app.district_bn }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="small text-muted-ink mb-4">
+          বই সংগ্রহ ও যাচাইয়ের জন্য আমাদের টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'donations:leaderboard' %}" class="btn btn-sphotik btn-sm btn-pill px-4">দাতা তালিকা দেখুন</a>
+          <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-sm btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>
+        </div>
+      </div>
+
+    {% else %}
+      <!-- মিনিমাল বই ডোনেশন ফর্ম -->
+      <form method="post" action="{% url 'donations:donate_apply' %}" class="sphotik-card p-4 p-md-5" novalidate>
+        {% csrf_token %}
+
+        {% if form_error %}
+          <div class="sphotik-notice-amber small mb-4" role="alert">{{ form_error }}</div>
+        {% endif %}
+
+        <!-- 1. নাম -->
+        <div class="mb-3">
+          <label for="donorApplyName" class="form-label">নাম <span class="text-danger">*</span></label>
+          <input
+            id="donorApplyName"
+            name="full_name_bn"
+            type="text"
+            class="form-control"
+            value="{{ form_data.full_name_bn }}"
+            placeholder="আপনার পূর্ণ নাম"
+            required
+          >
+        </div>
+
+        <!-- 2. ফোন নম্বর -->
+        <div class="mb-3">
+          <label for="donorApplyPhone" class="form-label">ফোন নম্বর <span class="text-danger">*</span></label>
+          <input
+            id="donorApplyPhone"
+            name="phone"
+            type="tel"
+            class="form-control"
+            value="{{ form_data.phone }}"
+            placeholder="017XX-XXXXXX"
+            required
+          >
+        </div>
+
+        <!-- 3. হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক) -->
+        <div class="mb-3">
+          <label for="donorApplyWhatsapp" class="form-label">
+            হোয়াটসঅ্যাপ নম্বর <span class="text-muted-ink fw-normal">(ঐচ্ছিক)</span>
+          </label>
+          <input
+            id="donorApplyWhatsapp"
+            name="whatsapp_number"
+            type="tel"
+            class="form-control"
+            value="{{ form_data.whatsapp_number }}"
+            placeholder="না দিলেও চলবে"
+          >
+        </div>
+
+        <!-- 4. ঠিকানা (জেলা, থানা, বিস্তারিত ঠিকানা) -->
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <label for="donorApplyDistrict" class="form-label">জেলা <span class="text-danger">*</span></label>
+            <select id="donorApplyDistrict" name="district_bn" class="form-select" required>
+              {% for dist in districts %}
+                <option value="{{ dist }}" {% if form_data.district_bn == dist %}selected{% endif %}>{{ dist }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="donorApplyThana" class="form-label">থানা / উপজেলা <span class="text-danger">*</span></label>
+            <input
+              id="donorApplyThana"
+              name="thana_bn"
+              type="text"
+              class="form-control"
+              value="{{ form_data.thana_bn }}"
+              placeholder="যেমন: ধানমন্ডি, মিরপুর"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="donorApplyAddress" class="form-label">বিস্তারিত ঠিকানা <span class="text-danger">*</span></label>
+          <textarea
+            id="donorApplyAddress"
+            name="address_bn"
+            rows="2"
+            class="form-control"
+            placeholder="বাসা, রোড, এলাকা / পরিচিত স্থান"
+            required
+          >{{ form_data.address_bn }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-sphotik btn-pill w-100 py-2">আবেদন জমা দিন</button>
+      </form>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
