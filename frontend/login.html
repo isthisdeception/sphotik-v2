@@ -70,7 +70,18 @@
             </div>
             <div class="mb-3">
               <label for="loginPassword" class="form-label">পাসওয়ার্ড</label>
-              <input id="loginPassword" type="password" class="form-control" placeholder="আপনার পাসওয়ার্ড লিখুন" required>
+              <div class="position-relative">
+                <input id="loginPassword" type="password" class="form-control pe-5" placeholder="আপনার পাসওয়ার্ড লিখুন" required>
+                <button
+                  type="button"
+                  class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted-ink px-3 py-0 border-0 shadow-none"
+                  data-toggle-password
+                  aria-label="পাসওয়ার্ড দেখুন"
+                  title="পাসওয়ার্ড দেখুন"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
             <div id="loginError" class="small mb-3 d-none" style="color: var(--danger-text);"></div>
             <button type="submit" class="btn btn-sphotik w-100">লগইন করুন</button>
@@ -88,7 +99,18 @@
             </div>
             <div class="mb-3">
               <label for="signupPassword" class="form-label">পাসওয়ার্ড</label>
-              <input id="signupPassword" type="password" class="form-control" placeholder="কমপক্ষে 6 অক্ষরের পাসওয়ার্ড" required>
+              <div class="position-relative">
+                <input id="signupPassword" type="password" class="form-control pe-5" placeholder="কমপক্ষে 6 অক্ষরের পাসওয়ার্ড" required>
+                <button
+                  type="button"
+                  class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted-ink px-3 py-0 border-0 shadow-none"
+                  data-toggle-password
+                  aria-label="পাসওয়ার্ড দেখুন"
+                  title="পাসওয়ার্ড দেখুন"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
             <div id="signupError" class="small mb-3 d-none" style="color: var(--danger-text);"></div>
             <button type="submit" class="btn btn-sphotik w-100">অ্যাকাউন্ট তৈরি করুন</button>
@@ -110,5 +132,22 @@
   <script src="js/layout.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/pages/login.js"></script>
+  <script>
+    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = btn.parentElement && btn.parentElement.querySelector('input');
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        var icon = btn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('bi-eye', !show);
+          icon.classList.toggle('bi-eye-slash', show);
+        }
+        btn.setAttribute('aria-label', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+        btn.setAttribute('title', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+      });
+    });
+  </script>
 </body>
 </html>
