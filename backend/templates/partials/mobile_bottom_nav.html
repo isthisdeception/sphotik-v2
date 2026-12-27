@@ -1,0 +1,88 @@
+{% load sphotik_tags %}
+<!-- Floating Mobile WhatsApp Action (above bottom nav) -->
+<a
+  href="{{ SPHOTIK_WHATSAPP_URL }}"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="sphotik-mobile-wa-fab d-lg-none"
+  aria-label="WhatsApp-এ যোগাযোগ করুন"
+  title="WhatsApp করুন"
+>
+  <i class="bi bi-whatsapp" aria-hidden="true"></i>
+</a>
+
+<!-- Fixed Mobile Bottom Navigation Bar (< 992px) -->
+<nav class="sphotik-bottom-nav d-lg-none" aria-label="মোবাইল নেভিগেশন">
+  <a href="{% url 'library:home' %}" class="sphotik-bottom-nav-item {% if request.path == '/' %}is-active{% endif %}">
+    <span class="sphotik-bottom-nav-icon">
+      <i class="bi {% if request.path == '/' %}bi-house-fill{% else %}bi-house{% endif %}" aria-hidden="true"></i>
+    </span>
+    <span class="sphotik-bottom-nav-label">হোম</span>
+  </a>
+
+  <button
+    type="button"
+    class="sphotik-bottom-nav-item"
+    data-bs-toggle="offcanvas"
+    data-bs-target="#sphotikMobileMenu"
+    aria-controls="sphotikMobileMenu"
+  >
+    <span class="sphotik-bottom-nav-icon">
+      <i class="bi bi-grid" aria-hidden="true"></i>
+    </span>
+    <span class="sphotik-bottom-nav-label">মেনু</span>
+  </button>
+
+  <button
+    type="button"
+    class="sphotik-bottom-nav-item"
+    data-bs-toggle="offcanvas"
+    data-bs-target="#sphotikCartOffcanvas"
+    aria-controls="sphotikCartOffcanvas"
+  >
+    <span class="sphotik-bottom-nav-icon">
+      <i class="bi bi-bag" aria-hidden="true"></i>
+      <span class="sphotik-bottom-nav-badge" data-cart-badge>{{ nav_cart_count|default:0|to_bn }}</span>
+    </span>
+    <span class="sphotik-bottom-nav-label">কার্ট</span>
+  </button>
+
+  <button type="button" class="sphotik-bottom-nav-item" id="mobileBottomSearchBtn">
+    <span class="sphotik-bottom-nav-icon">
+      <i class="bi bi-search" aria-hidden="true"></i>
+    </span>
+    <span class="sphotik-bottom-nav-label">খুঁজুন</span>
+  </button>
+
+  {% if request.user.is_authenticated %}
+    <a href="/profile/" class="sphotik-bottom-nav-item {% if '/profile/' in request.path %}is-active{% endif %}">
+      <span class="sphotik-bottom-nav-icon">
+        <i class="bi {% if '/profile/' in request.path %}bi-person-fill{% else %}bi-person{% endif %}" aria-hidden="true"></i>
+      </span>
+      <span class="sphotik-bottom-nav-label">অ্যাকাউন্ট</span>
+    </a>
+  {% else %}
+    <a href="/login/" class="sphotik-bottom-nav-item {% if '/login/' in request.path or '/signup/' in request.path %}is-active{% endif %}">
+      <span class="sphotik-bottom-nav-icon">
+        <i class="bi {% if '/login/' in request.path or '/signup/' in request.path %}bi-person-fill{% else %}bi-person{% endif %}" aria-hidden="true"></i>
+      </span>
+      <span class="sphotik-bottom-nav-label">অ্যাকাউন্ট</span>
+    </a>
+  {% endif %}
+</nav>
+
+<script>
+  (function () {
+    var btn = document.getElementById('mobileBottomSearchBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var input = document.querySelector('[data-search-box="mobile"] [data-search-input]');
+      if (input) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(function () { input.focus(); }, 220);
+      } else {
+        window.location.href = '/catalog/';
+      }
+    });
+  })();
+</script>

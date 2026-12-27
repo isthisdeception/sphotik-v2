@@ -1764,9 +1764,132 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Mobile Fixed Bottom Navigation Bar & Floating WhatsApp Action (< 992px)
+   -------------------------------------------------------------------------- */
+.sphotik-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background-color: var(--brand);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 -4px 18px rgba(15, 48, 36, 0.18);
+  padding: 0.42rem 0.25rem calc(0.42rem + env(safe-area-inset-bottom, 0px));
+}
+
+.sphotik-bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem;
+  background: transparent;
+  border: 0;
+  padding: 0.22rem 0.15rem;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sphotik-bottom-nav-item:hover,
+.sphotik-bottom-nav-item:focus-visible,
+.sphotik-bottom-nav-item.is-active {
+  color: #FFFFFF;
+}
+
+.sphotik-bottom-nav-item:active {
+  transform: scale(0.95);
+}
+
+.sphotik-bottom-nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  top: -0.42rem;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background-color: #FFFFFF;
+}
+
+.sphotik-bottom-nav-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.24rem;
+  line-height: 1;
+}
+
+.sphotik-bottom-nav-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.sphotik-bottom-nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #171717;
+  color: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--brand);
+}
+
+.sphotik-mobile-wa-fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  z-index: 1025;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--brand);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(15, 48, 36, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.sphotik-mobile-wa-fab:hover,
+.sphotik-mobile-wa-fab:focus-visible {
+  background-color: var(--brand-dark);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
    Responsive Refinements
    -------------------------------------------------------------------------- */
 @media (max-width: 991.98px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sphotik-toast-container {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
   .sphotik-masthead {
     padding-top: 0.9rem;
     padding-bottom: 0.9rem;

@@ -598,6 +598,71 @@
   }
 
   /* ------------------------------------------------------------------------
+     Mobile Fixed Bottom Navigation Bar (< 992px)
+     ------------------------------------------------------------------------ */
+  function ensureMobileBottomNav() {
+    const data = getData();
+    const store = getStore();
+    const user = store.getCurrentUser();
+    const page = currentPageName();
+    const cartCount = store.getCartTotalCount();
+    const isHome = page === 'index.html';
+    const isAccount = page === 'profile.html' || page === 'login.html';
+    const authHref = user.logged_in ? 'profile.html' : 'login.html';
+    const whatsappUrl = 'https://wa.me/' + data.SITE_CONFIG.whatsappNumber;
+
+    let wrap = document.getElementById('sphotikMobileBottomWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'sphotikMobileBottomWrap';
+      document.body.appendChild(wrap);
+    }
+
+    wrap.innerHTML =
+      '<a href="' + whatsappUrl + '" target="_blank" rel="noopener noreferrer" class="sphotik-mobile-wa-fab d-lg-none" aria-label="WhatsApp-এ যোগাযোগ করুন" title="WhatsApp করুন">' +
+        '<i class="bi bi-whatsapp" aria-hidden="true"></i>' +
+      '</a>' +
+      '<nav class="sphotik-bottom-nav d-lg-none" aria-label="মোবাইল নেভিগেশন">' +
+        '<a href="index.html" class="sphotik-bottom-nav-item ' + (isHome ? 'is-active' : '') + '">' +
+          '<span class="sphotik-bottom-nav-icon"><i class="bi ' + (isHome ? 'bi-house-fill' : 'bi-house') + '" aria-hidden="true"></i></span>' +
+          '<span class="sphotik-bottom-nav-label">হোম</span>' +
+        '</a>' +
+        '<button type="button" class="sphotik-bottom-nav-item" data-bs-toggle="offcanvas" data-bs-target="#sphotikMobileMenu" aria-controls="sphotikMobileMenu">' +
+          '<span class="sphotik-bottom-nav-icon"><i class="bi bi-grid" aria-hidden="true"></i></span>' +
+          '<span class="sphotik-bottom-nav-label">মেনু</span>' +
+        '</button>' +
+        '<button type="button" class="sphotik-bottom-nav-item" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas">' +
+          '<span class="sphotik-bottom-nav-icon">' +
+            '<i class="bi bi-bag" aria-hidden="true"></i>' +
+            '<span class="sphotik-bottom-nav-badge" data-cart-badge>' + store.toBnDigits(cartCount) + '</span>' +
+          '</span>' +
+          '<span class="sphotik-bottom-nav-label">কার্ট</span>' +
+        '</button>' +
+        '<button type="button" class="sphotik-bottom-nav-item" id="mobileBottomSearchBtn">' +
+          '<span class="sphotik-bottom-nav-icon"><i class="bi bi-search" aria-hidden="true"></i></span>' +
+          '<span class="sphotik-bottom-nav-label">খুঁজুন</span>' +
+        '</button>' +
+        '<a href="' + authHref + '" class="sphotik-bottom-nav-item ' + (isAccount ? 'is-active' : '') + '">' +
+          '<span class="sphotik-bottom-nav-icon"><i class="bi ' + (isAccount ? 'bi-person-fill' : 'bi-person') + '" aria-hidden="true"></i></span>' +
+          '<span class="sphotik-bottom-nav-label">অ্যাকাউন্ট</span>' +
+        '</a>' +
+      '</nav>';
+
+    const searchBtn = document.getElementById('mobileBottomSearchBtn');
+    if (searchBtn) {
+      searchBtn.addEventListener('click', function () {
+        const input = document.querySelector('[data-search-box="mobile"] [data-search-input]');
+        if (input) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(function () { input.focus(); }, 220);
+        } else {
+          window.location.href = 'catalog.html';
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Mount & Sync Layout
      ------------------------------------------------------------------------ */
   function renderLayout() {
@@ -611,6 +676,7 @@
 
     ensureCartOffcanvas();
     renderDefaultCartFallback();
+    ensureMobileBottomNav();
 
     if (footerMount) {
       footerMount.innerHTML = buildFooterHtml();
