@@ -18,11 +18,13 @@ HERO_SLUGS = ('jodyopi-amar-guru', 'chilekothar-sepai', 'ekattorer-dinguli')
 
 
 def _get_donor_totals():
-    """Return (donor_count, donated_books_count) once apps.donations is migrated; else (0, 0)."""
+    """Return (donor_count, donated_books_count) from public Donor records."""
     try:
-        from apps.donations.models import DonatedBook, Donor
+        from django.db.models import Sum
+        from apps.donations.models import Donor
 
-        return Donor.objects.filter(is_public=True).count(), DonatedBook.objects.count()
+        qs = Donor.objects.filter(is_public=True)
+        return qs.count(), (qs.aggregate(total=Sum('books_donated_count'))['total'] or 0)
     except Exception:
         return 0, 0
 

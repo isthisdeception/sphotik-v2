@@ -68,26 +68,49 @@ class DonationsStep5Tests(TestCase):
             self.assertEqual(donor.resolved_avatar_url, donor.profile_image.url)
 
     def test_leaderboard_filters_and_donor_books_api(self):
-        r_all = self.client.get(reverse('donations:leaderboard'))
-        self.assertEqual(r_all.status_code, 200)
-        self.assertContains(r_all, 'বই প্রদান ও দাতা তালিকা')
-        self.assertContains(r_all, 'তানভীর আহমেদ চৌধুরী')
+        from apps.donations.models import DonorPhoto
 
-        # District filter
-        r_syl = self.client.get(reverse('donations:leaderboard'), {'district': 'সিলেট'})
-        self.assertEqual(r_syl.status_code, 200)
-        self.assertContains(r_syl, 'ফারজানা আক্তার')
-        self.assertNotContains(r_syl, 'তানভীর আহমেদ চৌধুরী')
+        with override_settings(MEDIA_ROOT=self.temp_media):
+            r_all = self.client.get(reverse('donations:leaderboard'))
+            self.assertEqual(r_all.status_code, 200)
+            self.assertContains(r_all, 'বই প্রদান ও দাতা তালিকা')
+            self.assertContains(r_all, 'তানভীর আহমেদ চৌধুরী')
 
-        # Modal JSON API
-        top_donor = Donor.objects.get(display_name_bn='তানভীর আহমেদ চৌধুরী')
-        r_api = self.client.get(reverse('donations:api_donor_books', kwargs={'donor_id': top_donor.id}))
-        self.assertEqual(r_api.status_code, 200)
-        payload = r_api.json()
-        self.assertEqual(payload['donor']['name_bn'], 'তানভীর আহমেদ চৌধুরী')
-        self.assertEqual(payload['donor']['initial'], 'ত')
-        self.assertEqual(payload['donor']['total_books'], 9)
-        self.assertEqual(len(payload['books']), 9)
+            # Custom standalone donor with private phone, private note, public description & multiple photos
+            custom = Donor.objects.create(
+                display_name_bn='সাইফুল ইসলাম',
+                district_bn='ধানমন্ডি, ঢাকা',
+                phone='01799-887766',
+                books_donated_count=14,
+                joined_date=date(2026, 12, 20),
+                public_description_bn='সবগুলো বই নতুনের মতো অবস্থায় আছে।',
+                private_admin_note='ভেরিফাইড — প্রাইভেট অ্যাডমিন নোট',
+                is_public=True,
+            )
+            p1 = DonorPhoto(donor=custom, caption_bn='ছবি 1', display_order=1)
+            p1.image.save('p1.png', _make_avatar((21, 65, 49)), save=True)
+            p2 = DonorPhoto(donor=custom, caption_bn='ছবি 2', display_order=2)
+            p2.image.save('p2.png', _make_avatar((122, 59, 46)), save=True)
+
+            # Public leaderboard must NOT leak private phone or private admin note
+            r_board = self.client.get(reverse('donations:leaderboard'))
+            self.assertContains(r_board, 'সাইফুল ইসলাম')
+            self.assertContains(r_board, '14টি বই')
+            self.assertNotContains(r_board, '01799-887766')
+            self.assertNotContains(r_board, 'প্রাইভেট অ্যাডমিন নোট')
+
+            # Modal JSON API returns public info + unlimited photos, NEVER private phone/note
+            r_api = self.client.get(reverse('donations:api_donor_books', kwargs={'donor_id': custom.id}))
+            self.assertEqual(r_api.status_code, 200)
+            payload = r_api.json()
+            self.assertEqual(payload['donor']['name_bn'], 'সাইফুল ইসলাম')
+            self.assertEqual(payload['donor']['total_books'], 14)
+            self.assertEqual(payload['donor']['public_description_bn'], 'সবগুলো বই নতুনের মতো অবস্থায় আছে।')
+            self.assertNotIn('phone', payload['donor'])
+            self.assertNotIn('private_admin_note', payload['donor'])
+            self.assertNotIn('01799-887766', r_api.content.decode('utf-8'))
+            self.assertNotIn('প্রাইভেট অ্যাডমিন নোট', r_api.content.decode('utf-8'))
+            self.assertEqual(len(payload['photos']), 2)
 
     def test_donate_page_shows_two_stats_and_direct_form_saves_to_membership_application(self):
         from apps.memberships.models import MembershipApplication

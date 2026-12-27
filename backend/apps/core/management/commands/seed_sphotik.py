@@ -591,7 +591,11 @@ class Command(BaseCommand):
             donor, _ = Donor.objects.get_or_create(
                 display_name_bn=d_data['name'],
                 district_bn=d_data['district'],
-                defaults={'joined_date': d_data['joined'], 'is_public': True},
+                defaults={
+                    'joined_date': d_data['joined'],
+                    'books_donated_count': len(d_data['books']),
+                    'is_public': True,
+                },
             )
             for title_bn, author_bn, mrp, cond, d_date, palette in d_data['books']:
                 DonatedBook.objects.get_or_create(

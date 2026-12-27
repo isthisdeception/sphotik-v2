@@ -39,45 +39,10 @@
     </div>
   </section>
 
-  <!-- 3. মূল দাতা তালিকা (লিডারবোর্ড) -->
+  <!-- 3. মূল দাতা তালিকা -->
   <section class="mb-5" aria-label="দাতা তালিকা">
-    <!-- ফিল্টার বার -->
-    <form method="get" action="{% url 'donations:leaderboard' %}" class="sphotik-card p-3 mb-3" id="donorFilterForm">
-      <div class="row g-2 align-items-center">
-        <div class="col-md-5">
-          <div class="sphotik-catalog-search">
-            <i class="bi bi-search sphotik-catalog-search-icon" aria-hidden="true"></i>
-            <input
-              type="search"
-              name="q"
-              value="{{ query }}"
-              class="form-control"
-              style="height: 40px;"
-              placeholder="দাতার নাম বা বই দিয়ে খুঁজুন..."
-              aria-label="দাতার নাম খুঁজুন"
-              autocomplete="off"
-            >
-          </div>
-        </div>
-        <div class="col-6 col-md-4">
-          <select name="district" class="form-select" aria-label="জেলা অনুযায়ী ফিল্টার" data-donor-auto-submit>
-            <option value="all" {% if selected_district == 'all' %}selected{% endif %}>সব জেলা</option>
-            {% for dist in active_districts %}
-              <option value="{{ dist }}" {% if selected_district == dist %}selected{% endif %}>{{ dist }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-6 col-md-3">
-          <select name="sort" class="form-select" aria-label="সাজানোর ক্রম" data-donor-auto-submit>
-            <option value="most_books" {% if sort == 'most_books' %}selected{% endif %}>সর্বোচ্চ বই</option>
-            <option value="recent" {% if sort == 'recent' %}selected{% endif %}>সাম্প্রতিক</option>
-          </select>
-        </div>
-      </div>
-    </form>
-
     {% if donors %}
-      <!-- ডেস্কটপ টেবিল (দাতার সার্কুলার প্রোফাইল ছবিসহ) -->
+      <!-- ডেস্কটপ টেবিল -->
       <div class="sphotik-card overflow-hidden d-none d-md-block">
         <div class="table-responsive">
           <table class="table sphotik-table table-hover align-middle">
@@ -85,16 +50,16 @@
               <tr>
                 <th style="width: 78px;">ক্রম</th>
                 <th>দাতার নাম</th>
-                <th>জেলা</th>
-                <th>প্রদত্ত বইয়ের সংখ্যা</th>
-                <th class="text-end">বইয়ের তালিকা</th>
+                <th>লোকেশন</th>
+                <th>মোট বই</th>
+                <th class="text-end">বিস্তারিত ও ছবি</th>
               </tr>
             </thead>
             <tbody>
               {% for donor in donors %}
                 <tr>
                   <td>
-                    <span class="donor-rank-num {% if forloop.counter <= 3 and sort == 'most_books' %}is-top{% endif %}">
+                    <span class="donor-rank-num {% if forloop.counter <= 3 %}is-top{% endif %}">
                       {{ forloop.counter|pad_bn:2 }}
                     </span>
                   </td>
@@ -103,19 +68,19 @@
                       {% include 'partials/avatar.html' with avatar_url=donor.resolved_avatar_url name=donor.display_name_bn size='sm' %}
                       <div>
                         <div class="fw-semibold text-ink">{{ donor.display_name_bn }}</div>
-                        <div class="small text-muted-ink">যুক্ত হয়েছেন: {{ donor.joined_date|format_date_bn }}</div>
+                        <div class="small text-muted-ink">তারিখ: {{ donor.joined_date|format_date_bn }}</div>
                       </div>
                     </div>
                   </td>
                   <td><span class="sphotik-badge badge-neutral">{{ donor.district_bn }}</span></td>
-                  <td><span class="fw-semibold text-ink">{{ donor.total_books|to_bn }}টি বই</span></td>
+                  <td><span class="fw-semibold text-ink">{{ donor.books_donated_count|to_bn }}টি বই</span></td>
                   <td class="text-end">
                     <button
                       type="button"
                       class="btn btn-sphotik-outline btn-sm"
                       data-view-donor-url="{% url 'donations:api_donor_books' donor.id %}"
                     >
-                      বইয়ের তালিকা দেখুন
+                      বইয়ের ছবি দেখুন
                     </button>
                   </td>
                 </tr>
@@ -125,31 +90,31 @@
         </div>
       </div>
 
-      <!-- মোবাইল স্ট্যাকড কার্ড (দাতার সার্কুলার প্রোফাইল ছবিসহ) -->
+      <!-- মোবাইল স্ট্যাকড কার্ড -->
       <div class="d-flex flex-column gap-2 d-md-none">
         {% for donor in donors %}
           <article class="donor-mobile-card">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <div class="d-flex align-items-center gap-2 min-w-0">
-                <span class="donor-rank-num {% if forloop.counter <= 3 and sort == 'most_books' %}is-top{% endif %}" style="min-width: auto;">
+                <span class="donor-rank-num {% if forloop.counter <= 3 %}is-top{% endif %}" style="min-width: auto;">
                   {{ forloop.counter|pad_bn:2 }}
                 </span>
                 {% include 'partials/avatar.html' with avatar_url=donor.resolved_avatar_url name=donor.display_name_bn size='sm' %}
                 <div class="min-w-0">
                   <div class="fw-semibold text-ink text-truncate">{{ donor.display_name_bn }}</div>
-                  <div class="small text-muted-ink">যুক্ত হয়েছেন: {{ donor.joined_date|format_date_bn }}</div>
+                  <div class="small text-muted-ink">তারিখ: {{ donor.joined_date|format_date_bn }}</div>
                 </div>
               </div>
               <span class="sphotik-badge badge-neutral flex-shrink-0">{{ donor.district_bn }}</span>
             </div>
             <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-              <span class="fw-semibold small text-ink">{{ donor.total_books|to_bn }}টি বই প্রদান</span>
+              <span class="fw-semibold small text-ink">{{ donor.books_donated_count|to_bn }}টি বই প্রদান</span>
               <button
                 type="button"
                 class="btn btn-sphotik-outline btn-sm"
                 data-view-donor-url="{% url 'donations:api_donor_books' donor.id %}"
               >
-                বইয়ের তালিকা দেখুন
+                বইয়ের ছবি দেখুন
               </button>
             </div>
           </article>
@@ -158,9 +123,7 @@
     {% else %}
       <div class="sphotik-card p-5 text-center">
         <i class="bi bi-people fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
-        <p class="fw-medium mb-1">এই ফিল্টারে কোনো দাতা পাওয়া যায়নি</p>
-        <p class="small text-muted-ink mb-3">অন্য জেলা নির্বাচন করুন অথবা অনুসন্ধান মুছে আবার দেখুন।</p>
-        <a href="{% url 'donations:leaderboard' %}" class="btn btn-ghost btn-sm">ফিল্টার রিসেট করুন</a>
+        <p class="fw-medium mb-1">এখনো কোনো দাতা যুক্ত করা হয়নি</p>
       </div>
     {% endif %}
   </section>
@@ -198,7 +161,7 @@
 
 </div>
 
-<!-- প্রদত্ত বইয়ের তালিকা মডাল (দাতার সার্কুলার প্রোফাইল ছবিসহ) -->
+<!-- প্রদত্ত বইয়ের ছবি ও তথ্য মডাল -->
 <div class="modal fade" id="donorBooksModal" tabindex="-1" aria-labelledby="donorBooksModalTitle" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
@@ -206,17 +169,20 @@
         <div class="d-flex align-items-center gap-3">
           <span id="donorBooksModalAvatar" class="sphotik-avatar sphotik-avatar-md">স</span>
           <div>
-            <h2 class="modal-title h5 mb-1" id="donorBooksModalTitle">দাতার বইয়ের তালিকা</h2>
+            <h2 class="modal-title h5 mb-1" id="donorBooksModalTitle">দাতার তথ্য ও বইয়ের ছবি</h2>
             <div id="donorBooksModalMeta" class="small text-muted-ink"></div>
           </div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
       </div>
       <div class="modal-body">
+        <!-- সংক্ষিপ্ত তথ্য ও পাবলিক বিবরণ -->
+        <div id="donorModalInfoBox" class="mb-3 d-none"></div>
+        <!-- আপলোড করা বইয়ের ছবি গ্যালারি -->
         <div id="donorBooksModalGrid" class="row row-cols-2 row-cols-md-3 g-3"></div>
       </div>
       <div class="modal-footer justify-content-between">
-        <span class="small text-muted-ink">প্রতিটি বই স্ফটিক পাঠাগারের সংগ্রহে যুক্ত হয়েছে</span>
+        <span class="small text-muted-ink">ছবিতে ক্লিক করলে বড় করে দেখা যাবে</span>
         <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বন্ধ করুন</button>
       </div>
     </div>
@@ -233,34 +199,12 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    var filterForm = document.getElementById('donorFilterForm');
-    if (filterForm) {
-      filterForm.querySelectorAll('[data-donor-auto-submit]').forEach(function (el) {
-        el.addEventListener('change', function () { filterForm.submit(); });
-      });
-    }
-
     var modalEl = document.getElementById('donorBooksModal');
     var avatarEl = document.getElementById('donorBooksModalAvatar');
     var titleEl = document.getElementById('donorBooksModalTitle');
     var metaEl = document.getElementById('donorBooksModalMeta');
+    var infoBox = document.getElementById('donorModalInfoBox');
     var gridEl = document.getElementById('donorBooksModalGrid');
-
-    function renderBookCover(book) {
-      if (book.cover_image_url) {
-        return '<img src="' + escapeHtml(book.cover_image_url) + '" alt="' + escapeHtml(book.title_bn) + '" loading="lazy">';
-      }
-      return (
-        '<div class="book-cover-art book-cover-art-sm ' + escapeHtml(book.cover_palette || 'cover-forest') + '">' +
-          '<div>' +
-            '<div class="book-cover-title" style="font-size: 0.85rem; margin-top: 0;">' + escapeHtml(book.title_bn) + '</div>' +
-            '<div class="book-cover-divider" style="margin: 0.35rem 0;"></div>' +
-            '<div class="book-cover-author" style="font-size: 0.72rem;">' + escapeHtml(book.author_bn) + '</div>' +
-          '</div>' +
-          '<div class="book-cover-imprint" style="font-size: 0.55rem;">SPHOTIK</div>' +
-        '</div>'
-      );
-    }
 
     document.querySelectorAll('[data-view-donor-url]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -269,7 +213,8 @@
 
         titleEl.textContent = 'লোড হচ্ছে...';
         metaEl.innerHTML = '';
-        gridEl.innerHTML = '<div class="col-12 text-center py-4 small text-muted-ink">বইয়ের তালিকা লোড হচ্ছে...</div>';
+        if (infoBox) { infoBox.classList.add('d-none'); infoBox.innerHTML = ''; }
+        gridEl.innerHTML = '<div class="col-12 text-center py-4 small text-muted-ink">তথ্য লোড হচ্ছে...</div>';
         if (window.bootstrap && window.bootstrap.Modal) {
           window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
@@ -285,32 +230,48 @@
                 : '<span>' + escapeHtml(d.initial || 'স') + '</span>';
             }
             metaEl.innerHTML =
-              '<span class="sphotik-badge badge-neutral me-2">' + escapeHtml(d.district_bn) + '</span>' +
-              '<span>মোট <strong>' + escapeHtml(d.total_books_bn) + 'টি বই</strong> প্রদান করেছেন</span>';
+              '<span class="sphotik-badge badge-neutral me-2">' + escapeHtml(d.location_bn) + '</span>' +
+              '<span>মোট <strong>' + escapeHtml(d.total_books_bn) + 'টি বই</strong> · তারিখ: ' + escapeHtml(d.joined_date_bn) + '</span>';
 
-            gridEl.innerHTML = (data.books || []).map(function (book) {
-              var badgeCls = book.condition_bn === 'নতুনের মতো' ? 'badge-sage' : 'badge-neutral';
-              var titleHtml = book.book_url
-                ? '<a href="' + escapeHtml(book.book_url) + '" class="font-serif-bn fw-semibold small text-ink d-block mb-1" style="line-height: 1.38;">' + escapeHtml(book.title_bn) + '</a>'
-                : '<div class="font-serif-bn fw-semibold small text-ink mb-1" style="line-height: 1.38;">' + escapeHtml(book.title_bn) + '</div>';
+            if (infoBox) {
+              var infoHtml =
+                '<div class="p-3 bg-paper border rounded">' +
+                  '<div class="row g-2 small mb-0">' +
+                    '<div class="col-sm-4"><span class="text-muted-ink">মোট বই:</span> <strong class="text-ink">' + escapeHtml(d.total_books_bn) + 'টি</strong></div>' +
+                    '<div class="col-sm-4"><span class="text-muted-ink">লোকেশন:</span> <strong class="text-ink">' + escapeHtml(d.location_bn) + '</strong></div>' +
+                    '<div class="col-sm-4"><span class="text-muted-ink">তারিখ:</span> <strong class="text-ink">' + escapeHtml(d.joined_date_bn) + '</strong></div>' +
+                  '</div>' +
+                  (d.public_description_bn
+                    ? '<div class="mt-2 pt-2 border-top small text-ink" style="white-space: pre-line;">' + escapeHtml(d.public_description_bn) + '</div>'
+                    : '') +
+                '</div>';
+              infoBox.innerHTML = infoHtml;
+              infoBox.classList.remove('d-none');
+            }
 
+            var photos = data.photos || [];
+            if (!photos.length) {
+              gridEl.innerHTML =
+                '<div class="col-12 text-center py-4 small text-muted-ink">' +
+                  '<i class="bi bi-images fs-3 d-block mb-1" aria-hidden="true"></i>' +
+                  'এখনো বইয়ের ছবি যুক্ত করা হয়নি।' +
+                '</div>';
+              return;
+            }
+
+            gridEl.innerHTML = photos.map(function (p) {
               return (
                 '<div class="col">' +
-                  '<article class="book-card p-2 h-100">' +
-                    '<div class="book-cover-frame mb-2">' + renderBookCover(book) + '</div>' +
-                    titleHtml +
-                    '<div class="small text-muted-ink mb-2" style="font-size: 0.78rem;">' + escapeHtml(book.author_bn) + '</div>' +
-                    '<div class="mt-auto pt-2 border-top d-flex flex-column gap-1">' +
-                      '<div><span class="sphotik-badge ' + badgeCls + '" style="font-size: 0.7rem;">' + escapeHtml(book.condition_bn) + '</span></div>' +
-                      '<div class="text-muted-ink" style="font-size: 0.74rem;">প্রদান: ' + escapeHtml(book.donated_date_bn) + '</div>' +
-                    '</div>' +
-                  '</article>' +
+                  '<a href="' + escapeHtml(p.image_url) + '" target="_blank" rel="noopener noreferrer" class="d-block text-decoration-none border rounded overflow-hidden bg-paper h-100">' +
+                    '<img src="' + escapeHtml(p.image_url) + '" alt="' + escapeHtml(p.caption_bn || d.name_bn) + '" loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:cover;display:block;">' +
+                    (p.caption_bn ? '<div class="p-2 small text-muted-ink">' + escapeHtml(p.caption_bn) + '</div>' : '') +
+                  '</a>' +
                 '</div>'
               );
             }).join('');
           })
           .catch(function () {
-            gridEl.innerHTML = '<div class="col-12 text-center py-4 small text-muted-ink">বইয়ের তালিকা লোড করা যায়নি।</div>';
+            gridEl.innerHTML = '<div class="col-12 text-center py-4 small text-muted-ink">তথ্য লোড করা যায়নি।</div>';
           });
       });
     });

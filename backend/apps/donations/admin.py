@@ -1,44 +1,115 @@
+from django import forms
 from django.contrib import admin
-from django.db.models import Count, Sum
+from django.db.models import Count
 from django.utils.html import format_html
 
-from apps.core.admin_mixins import (
-    BilingualChoicesAdminMixin,
-    bilingual_label,
-    make_bilingual_filter,
-)
 from apps.core.images import process_avatar_image, process_book_photo
-from apps.donations.models import DonatedBook, Donor
+from apps.donations.models import Donor, DonorPhoto
 
 
-class DonatedBookInline(BilingualChoicesAdminMixin, admin.TabularInline):
-    model = DonatedBook
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.FileField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('widget', MultipleFileInput(attrs={'accept': 'image/*', 'multiple': True}))
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single_clean = super().clean
+        if not data:
+            return []
+        if isinstance(data, (list, tuple)):
+            return [single_clean(item, initial) for item in data if item]
+        return [single_clean(data, initial)]
+
+
+class DonorAdminForm(forms.ModelForm):
+    bulk_photos = MultipleImageField(
+        label='Upload multiple book photos at once',
+        required=False,
+        help_text='Select as many book images as you want (JPG, PNG, WebP) and click Save.',
+    )
+
+    class Meta:
+        model = Donor
+        fields = (
+            'display_name_bn',
+            'district_bn',
+            'books_donated_count',
+            'joined_date',
+            'profile_image',
+            'is_public',
+            'public_description_bn',
+            'phone',
+            'private_admin_note',
+        )
+
+
+class DonorPhotoInline(admin.TabularInline):
+    model = DonorPhoto
     extra = 1
-    fields = ('title_bn', 'author_bn', 'mrp', 'condition_bn', 'donated_date', 'cover_palette', 'cover_image', 'linked_book')
+    verbose_name = 'Donated book photo'
+    verbose_name_plural = 'Donated book photos (add as many as needed)'
+    readonly_fields = ('photo_preview', 'uploaded_at')
+    fields = ('photo_preview', 'image', 'caption_bn', 'display_order', 'uploaded_at')
+
+    @admin.display(description='Preview')
+    def photo_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="width:48px;height:60px;object-fit:cover;border-radius:4px;border:1px solid #E4E2DA;">',
+                obj.image.url,
+            )
+        return '—'
 
 
 @admin.register(Donor)
 class DonorAdmin(admin.ModelAdmin):
+    form = DonorAdminForm
     list_display = (
         'avatar_preview',
         'display_name_bn',
+        'phone',
         'district_bn',
-        'books_count',
-        'total_donated_value',
+        'books_donated_count',
+        'photos_count_display',
         'joined_date',
         'is_public',
     )
-    list_filter = ('district_bn', 'is_public')
-    search_fields = ('display_name_bn', 'district_bn', 'user__full_name_bn', 'user__email')
-    autocomplete_fields = ('user',)
-    inlines = [DonatedBookInline]
+    list_display_links = ('avatar_preview', 'display_name_bn')
+    list_editable = ('books_donated_count', 'is_public')
+    list_filter = ('is_public', 'joined_date')
+    search_fields = ('display_name_bn', 'phone', 'district_bn', 'public_description_bn', 'private_admin_note')
+    ordering = ('-books_donated_count', '-joined_date', 'id')
+    fieldsets = (
+        ('Donor Info (Public)', {
+            'fields': (
+                ('display_name_bn', 'district_bn'),
+                ('books_donated_count', 'joined_date'),
+                ('profile_image', 'is_public'),
+            ),
+        }),
+        ('Book Condition & Public Description (Shown on Website)', {
+            'fields': ('public_description_bn',),
+        }),
+        ('Private Info (Admin Only — Never Shown Publicly)', {
+            'fields': ('phone', 'private_admin_note'),
+        }),
+        ('Quick Multi-Photo Upload', {
+            'fields': ('bulk_photos',),
+            'description': 'Pick multiple book photos at once here, or manage individual photos & captions below.',
+        }),
+    )
+    inlines = [DonorPhotoInline]
 
     def get_queryset(self, request):
         return (
             super()
             .get_queryset(request)
             .select_related('user')
-            .annotate(_books_count=Count('donated_books'), _total_val=Sum('donated_books__mrp'))
+            .annotate(_photos_count=Count('photos', distinct=True))
         )
 
     def save_model(self, request, obj, form, change):
@@ -47,13 +118,25 @@ class DonorAdmin(admin.ModelAdmin):
             obj.profile_image.save(processed.name, processed, save=False)
         super().save_model(request, obj, form, change)
 
+        uploaded_files = form.cleaned_data.get('bulk_photos') or []
+        if uploaded_files:
+            start_order = obj.photos.count() + 1
+            for offset, raw_img in enumerate(uploaded_files):
+                photo = DonorPhoto(donor=obj, display_order=start_order + offset)
+                try:
+                    processed = process_book_photo(raw_img)
+                    photo.image.save(processed.name, processed, save=False)
+                except Exception:
+                    photo.image = raw_img
+                photo.save()
+
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)
         for inst in instances:
-            if isinstance(inst, DonatedBook) and inst.cover_image and not str(inst.cover_image.name).endswith('.webp'):
+            if isinstance(inst, DonorPhoto) and inst.image and not str(inst.image.name).endswith('.webp'):
                 try:
-                    processed = process_book_photo(inst.cover_image)
-                    inst.cover_image.save(processed.name, processed, save=False)
+                    processed = process_book_photo(inst.image)
+                    inst.image.save(processed.name, processed, save=False)
                 except Exception:
                     pass
             inst.save()
@@ -71,24 +154,6 @@ class DonorAdmin(admin.ModelAdmin):
             )
         return '—'
 
-    @admin.display(description='Books', ordering='_books_count')
-    def books_count(self, obj):
-        return getattr(obj, '_books_count', 0)
-
-    @admin.display(description='Value (BDT)', ordering='_total_val')
-    def total_donated_value(self, obj):
-        return getattr(obj, '_total_val', 0) or 0
-
-
-DonatedConditionFilter = make_bilingual_filter('condition_bn', 'Condition', 'DonatedBook')
-
-
-@admin.register(DonatedBook)
-class DonatedBookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
-    list_display = ('title_bn', 'author_bn', 'donor', 'mrp', 'condition_display', 'donated_date')
-    list_filter = (DonatedConditionFilter, 'donor__district_bn')
-    search_fields = ('title_bn', 'author_bn', 'donor__display_name_bn')
-
-    @admin.display(description='Condition', ordering='condition_bn')
-    def condition_display(self, obj):
-        return bilingual_label('DonatedBook', 'condition_bn', obj.condition_bn)
+    @admin.display(description='Photos', ordering='_photos_count')
+    def photos_count_display(self, obj):
+        return getattr(obj, '_photos_count', 0)

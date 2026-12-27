@@ -1,14 +1,14 @@
 """
-SPHOTIK (স্ফটিক) — Donor & DonatedBook Models
-Supports donor profile images with automatic fallback to linked User.profile_image
-and finally to the clean circular Bangla monogram avatar.
+SPHOTIK (স্ফটিক) — Custom Book Donor & Unlimited Book Photo Gallery Models
+Standalone admin-managed donor registry (no User account required):
+- Public fields: name, location, total books donated, donation date, public description, photos, avatar
+- Private (Admin-only) fields: phone, private_admin_note
 """
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from apps.core.constants import DISTRICT_CHOICES
 from apps.library.models import Book
 
 
@@ -19,25 +19,46 @@ class Donor(models.Model):
         null=True,
         blank=True,
         related_name='donor_profile',
-        verbose_name='Linked user',
+        verbose_name='Linked user (optional)',
     )
-    display_name_bn = models.CharField('Display name (Bangla)', max_length=150)
-    district_bn = models.CharField('District', max_length=60, choices=DISTRICT_CHOICES, default='ঢাকা')
+    display_name_bn = models.CharField('Donor name', max_length=150)
+    district_bn = models.CharField('Location / District', max_length=120, default='ঢাকা')
+    phone = models.CharField(
+        'Phone number (Private — Admin only)',
+        max_length=30,
+        blank=True,
+        help_text='Visible ONLY in Django Admin. Never shown publicly on the website.',
+    )
+    books_donated_count = models.PositiveIntegerField(
+        'Total books donated',
+        default=0,
+        help_text='Total number of books donated by this donor.',
+    )
+    joined_date = models.DateField('Donation date', default=timezone.localdate)
+    public_description_bn = models.TextField(
+        'Public description (shown on website)',
+        blank=True,
+        help_text='Book condition or short note visible publicly to website visitors.',
+    )
+    private_admin_note = models.TextField(
+        'Private admin note (Admin only)',
+        blank=True,
+        help_text='Internal note visible ONLY in Django Admin. Never shown publicly.',
+    )
     profile_image = models.ImageField(
-        'Donor profile image',
+        'Donor avatar photo (optional)',
         upload_to='avatars/donors/',
         blank=True,
         null=True,
-        help_text='Optional; falls back to linked member profile photo or Bangla monogram.',
+        help_text='Optional donor avatar; falls back to Bangla monogram if blank.',
     )
-    joined_date = models.DateField('Joined date', default=timezone.localdate)
-    is_public = models.BooleanField('Visible on leaderboard', default=True)
+    is_public = models.BooleanField('Visible on website', default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Donor'
-        verbose_name_plural = 'Donors'
-        ordering = ['-joined_date', 'id']
+        verbose_name = 'Book Donor'
+        verbose_name_plural = 'Book Donors'
+        ordering = ['-books_donated_count', '-joined_date', 'id']
 
     def __str__(self):
         return f'{self.display_name_bn} ({self.district_bn})'
@@ -55,7 +76,35 @@ class Donor(models.Model):
         return ''
 
 
+class DonorPhoto(models.Model):
+    """Unlimited book photos attached to a custom Donor record."""
+
+    donor = models.ForeignKey(
+        Donor,
+        on_delete=models.CASCADE,
+        related_name='photos',
+        verbose_name='Donor',
+    )
+    image = models.ImageField(
+        'Book photo',
+        upload_to='donations/photos/',
+    )
+    caption_bn = models.CharField('Caption (optional)', max_length=180, blank=True)
+    display_order = models.PositiveSmallIntegerField('Order', default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Donated book photo'
+        verbose_name_plural = 'Donated book photos'
+        ordering = ['display_order', 'id']
+
+    def __str__(self):
+        return f'{self.donor.display_name_bn} — Photo #{self.pk or "new"}'
+
+
 class DonatedBook(models.Model):
+    """Legacy individual donated book record (retained for data backward compatibility)."""
+
     class Condition(models.TextChoices):
         LIKE_NEW = 'নতুনের মতো', 'নতুনের মতো'
         GOOD = 'ভালো', 'ভালো'
