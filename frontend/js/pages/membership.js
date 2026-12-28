@@ -171,6 +171,23 @@
           '<tr><th>পেমেন্ট মাধ্যম</th><td>' + layout.escapeHtml(app.payment_method_bn || 'বিকাশ') + '</td></tr>' +
           '<tr><th>Transaction ID</th><td><code>' + layout.escapeHtml(app.trx_id || '—') + '</code></td></tr>');
 
+    const showAccountPrompt = Boolean(app.submitted_as_guest);
+    const trackingBoxHtml = showAccountPrompt
+      ? '<div class="p-3 bg-paper border rounded mb-4">' +
+          '<div class="small fw-semibold text-ink mb-1">' +
+            '<i class="bi bi-person-check me-1 text-brand" aria-hidden="true"></i>' +
+            'আবেদনের অবস্থা ট্র্যাক করতে চান?' +
+          '</div>' +
+          '<p class="small text-muted-ink mb-3">' +
+            'ইতিমধ্যে আমাদের ওয়েবসাইটে অ্যাকাউন্ট থাকলে লগইন করে প্রোফাইলে গিয়ে আপনার আবেদনের অবস্থা দেখতে পারবেন। আর অ্যাকাউন্ট না থাকলে নতুন অ্যাকাউন্ট তৈরি করে নিন।' +
+          '</p>' +
+          '<div class="d-flex flex-wrap gap-2">' +
+            '<a href="signup.html?next=profile.html" class="btn btn-sphotik btn-sm btn-pill px-3">নতুন অ্যাকাউন্ট তৈরি করুন</a>' +
+            '<a href="login.html?next=profile.html" class="btn btn-sphotik-outline btn-sm btn-pill px-3">লগইন করে প্রোফাইল দেখুন</a>' +
+          '</div>' +
+        '</div>'
+      : '';
+
     container.innerHTML =
       '<div class="sphotik-card p-4 p-md-5">' +
         '<div class="mb-3 pb-3 border-bottom">' +
@@ -180,8 +197,9 @@
         '</div>' +
         '<table class="book-meta-table mb-4"><tbody>' + rows + '</tbody></table>' +
         '<p class="small text-muted-ink mb-4">অ্যাডমিন আপনার তথ্য যাচাই করে শীঘ্রই সদস্যপদ নিশ্চিত করবেন।</p>' +
+        trackingBoxHtml +
         '<div class="d-flex flex-wrap gap-2">' +
-          '<a href="profile.html" class="btn btn-sphotik btn-sm btn-pill px-4">আমার প্রোফাইল</a>' +
+          (!showAccountPrompt ? '<a href="profile.html" class="btn btn-sphotik btn-sm btn-pill px-4">আমার প্রোফাইলে দেখুন</a>' : '') +
           '<a href="catalog.html" class="btn btn-sphotik-outline btn-sm btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>' +
           '<button type="button" id="resetMembershipAppBtn" class="btn btn-ghost btn-sm ms-auto">নতুন আবেদন</button>' +
         '</div>' +
@@ -368,6 +386,7 @@
           }
           if (errEl) errEl.classList.add('d-none');
 
+          const wasGuest = store.isGuest();
           store.submitMembershipApplication({
             path: 'donate',
             path_bn: 'বই ডোনেশনের মাধ্যমে',
@@ -380,7 +399,8 @@
               : 'বই ডোনেট করতে চাই',
             district_bn: district,
             thana_bn: thana,
-            address_bn: address
+            address_bn: address,
+            submitted_as_guest: wasGuest
           });
         } else {
           const customAmt = parseNumericInput(customInput ? customInput.value : '', store);
@@ -401,6 +421,7 @@
             return m.id === pageState.selectedMfsId;
           }) || pageState.paymentMethods[0];
 
+          const wasGuest = store.isGuest();
           store.submitMembershipApplication({
             path: 'fund',
             path_bn: 'টাকা দিয়ে',
@@ -409,7 +430,8 @@
             whatsapp_number: whatsapp,
             amount_bdt: amount,
             payment_method_bn: mfs ? mfs.name_bn : 'মোবাইল ব্যাংকিং',
-            trx_id: trxId.toUpperCase()
+            trx_id: trxId.toUpperCase(),
+            submitted_as_guest: wasGuest
           });
         }
 

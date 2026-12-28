@@ -117,9 +117,13 @@ class DonationsStep5Tests(TestCase):
 
         r_board = self.client.get(reverse('donations:leaderboard'))
         self.assertEqual(r_board.status_code, 200)
-        self.assertContains(r_board, 'মোট দাতা')
-        self.assertContains(r_board, 'মোট প্রাপ্ত বই')
+        self.assertNotContains(r_board, 'মোট দাতা')
+        self.assertNotContains(r_board, 'মোট প্রাপ্ত বই')
         self.assertNotContains(r_board, 'অংশগ্রহণকারী জেলা')
+        self.assertContains(r_board, 'donor-row-top-1')
+        self.assertContains(r_board, 'শীর্ষ দাতা')
+        self.assertNotContains(r_board, 'donor-row-top-2')
+        self.assertNotContains(r_board, '2য় শীর্ষ')
         self.assertContains(r_board, reverse('donations:donate_apply'))
 
         r_form = self.client.get(reverse('donations:donate_apply'))

@@ -1410,6 +1410,97 @@ a:hover {
   padding: 1rem;
 }
 
+/* Subtle Editorial Top-3 Donor Highlights */
+.sphotik-table tbody tr.donor-row-top-1 {
+  --bs-table-bg: #fcf8ee;
+  --bs-table-hover-bg: #f7eed9;
+}
+.sphotik-table tbody tr.donor-row-top-1 td:first-child {
+  box-shadow: inset 3px 0 0 #c59b3b;
+}
+
+.sphotik-table tbody tr.donor-row-top-2 {
+  --bs-table-bg: #f6f8f7;
+  --bs-table-hover-bg: #edf1ef;
+}
+.sphotik-table tbody tr.donor-row-top-2 td:first-child {
+  box-shadow: inset 3px 0 0 #8a9691;
+}
+
+.sphotik-table tbody tr.donor-row-top-3 {
+  --bs-table-bg: #faf5f0;
+  --bs-table-hover-bg: #f3e9df;
+}
+.sphotik-table tbody tr.donor-row-top-3 td:first-child {
+  box-shadow: inset 3px 0 0 #b57c4f;
+}
+
+.donor-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-serif-bn);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.2rem 0.52rem;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.donor-rank-badge-1 {
+  background-color: #f4e7c3;
+  border: 1px solid #e4cb85;
+  color: #7d5910;
+}
+.donor-rank-badge-2 {
+  background-color: #e9ecea;
+  border: 1px solid #ced6d2;
+  color: #46544f;
+}
+.donor-rank-badge-3 {
+  background-color: #f1e2d5;
+  border: 1px solid #dec1a8;
+  color: #784b24;
+}
+
+.donor-top-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+.donor-top-pill-1 {
+  background-color: #f4e7c3;
+  color: #7d5910;
+}
+.donor-top-pill-2 {
+  background-color: #e9ecea;
+  color: #46544f;
+}
+.donor-top-pill-3 {
+  background-color: #f1e2d5;
+  color: #784b24;
+}
+
+.donor-mobile-card.is-top-1 {
+  background-color: #fcf8ee;
+  border-color: #e8d49c;
+  border-left: 3px solid #c59b3b;
+}
+.donor-mobile-card.is-top-2 {
+  background-color: #f6f8f7;
+  border-color: #d4dcd8;
+  border-left: 3px solid #8a9691;
+}
+.donor-mobile-card.is-top-3 {
+  background-color: #faf5f0;
+  border-color: #e4cbb6;
+  border-left: 3px solid #b57c4f;
+}
+
 /* --------------------------------------------------------------------------
    Step 7: Auth & Dual-Path Membership Styles
    -------------------------------------------------------------------------- */

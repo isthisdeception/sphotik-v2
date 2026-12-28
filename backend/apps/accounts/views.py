@@ -40,6 +40,43 @@ def _get_safe_next_url(request, default='/') -> str:
     return default
 
 
+def _claim_session_membership_applications(request, user):
+    """Attach any guest membership/donation application submitted in this browser session to user."""
+    if not user or not getattr(user, 'pk', None):
+        return
+    from apps.memberships.models import MembershipApplication
+
+    codes = []
+    for key in ('last_membership_app_code', 'last_donate_app_code'):
+        code = (request.session.get(key) or '').strip()
+        if code:
+            codes.append((key, code))
+
+    if not codes:
+        return
+
+    for key, code in codes:
+        app = MembershipApplication.objects.filter(
+            application_code=code,
+            user__isnull=True,
+        ).first()
+        if app is not None:
+            app.user = user
+            app.save(update_fields=['user'])
+            if user.membership_status == User.MembershipStatus.NONE:
+                user.membership_status = User.MembershipStatus.PENDING
+                user.membership_path = app.path
+                update_fields = ['membership_status', 'membership_path']
+                if not user.full_name_bn and app.full_name_bn:
+                    user.full_name_bn = app.full_name_bn
+                    update_fields.append('full_name_bn')
+                if not user.phone and app.phone and not User.objects.filter(phone=app.phone).exclude(pk=user.pk).exists():
+                    user.phone = app.phone
+                    update_fields.append('phone')
+                user.save(update_fields=update_fields)
+        request.session.pop(key, None)
+
+
 def login_view(request):
     next_url = _get_safe_next_url(request, default='/')
     if request.GET.get('tab') == 'signup':
@@ -51,7 +88,9 @@ def login_view(request):
     if request.method == 'POST' and not request.user.is_authenticated:
         login_form = BanglaLoginForm(request=request, data=request.POST)
         if login_form.is_valid():
-            login(request, login_form.get_user())
+            logged_in_user = login_form.get_user()
+            login(request, logged_in_user)
+            _claim_session_membership_applications(request, logged_in_user)
             messages.success(request, 'সফলভাবে লগইন সম্পন্ন হয়েছে।')
             return redirect(next_url)
         if login_form.unverified_user:
@@ -75,6 +114,7 @@ def signup_view(request):
         signup_form = BanglaSignupForm(data=request.POST, files=request.FILES)
         if signup_form.is_valid():
             user = signup_form.save()
+            _claim_session_membership_applications(request, user)
             verify_url = send_verification_email(request, user)
             request.session['pending_verification_email'] = user.email
             request.session['pending_verification_next'] = next_url
@@ -137,6 +177,7 @@ def verify_email_confirm_view(request, token):
     request.session.pop('debug_verification_url', None)
 
     login(request, user, backend='apps.accounts.backends.EmailOrPhoneBackend')
+    _claim_session_membership_applications(request, user)
     messages.success(request, 'আপনার ইমেইল সফলভাবে ভেরিফাই হয়েছে! স্ফটিকে স্বাগতম।')
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         next_url = '/'
@@ -196,6 +237,7 @@ def google_auth_callback_view(request):
         return redirect('accounts:login')
 
     login(request, user, backend='apps.accounts.backends.EmailOrPhoneBackend')
+    _claim_session_membership_applications(request, user)
     messages.success(request, 'Google অ্যাকাউন্ট দিয়ে সফলভাবে লগইন সম্পন্ন হয়েছে।')
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         next_url = '/'

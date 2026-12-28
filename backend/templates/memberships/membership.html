@@ -66,9 +66,25 @@
           অ্যাডমিন আপনার তথ্য যাচাই করে শীঘ্রই সদস্যপদ নিশ্চিত করবেন।
         </p>
 
+        {% if not request.user.is_authenticated %}
+          <div class="p-3 bg-paper border rounded mb-4">
+            <div class="small fw-semibold text-ink mb-1">
+              <i class="bi bi-person-check me-1 text-brand" aria-hidden="true"></i>
+              আবেদনের অবস্থা ট্র্যাক করতে চান?
+            </div>
+            <p class="small text-muted-ink mb-3">
+              ইতিমধ্যে আমাদের ওয়েবসাইটে অ্যাকাউন্ট থাকলে লগইন করে প্রোফাইলে গিয়ে আপনার আবেদনের অবস্থা দেখতে পারবেন। আর অ্যাকাউন্ট না থাকলে নতুন অ্যাকাউন্ট তৈরি করে নিন।
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'accounts:signup' %}?next=/profile/" class="btn btn-sphotik btn-sm btn-pill px-3">নতুন অ্যাকাউন্ট তৈরি করুন</a>
+              <a href="{% url 'accounts:login' %}?next=/profile/" class="btn btn-sphotik-outline btn-sm btn-pill px-3">লগইন করে প্রোফাইল দেখুন</a>
+            </div>
+          </div>
+        {% endif %}
+
         <div class="d-flex flex-wrap gap-2">
           {% if request.user.is_authenticated %}
-            <a href="/profile/" class="btn btn-sphotik btn-sm btn-pill px-4">আমার প্রোফাইল</a>
+            <a href="/profile/" class="btn btn-sphotik btn-sm btn-pill px-4">আমার প্রোফাইলে দেখুন</a>
           {% endif %}
           <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-sm btn-pill px-4">লাইব্রেরি ঘুরে দেখুন</a>
         </div>

@@ -49,17 +49,50 @@ class MinimalMembershipTests(TestCase):
         self.assertEqual(app.book_donation_status, MembershipApplication.BookDonationStatus.ALREADY_DONATED)
         self.assertEqual(app.status, MembershipApplication.Status.PENDING)
 
-        # Following redirect shows minimal confirmation receipt
+        # Following redirect shows minimal confirmation receipt + guest tracking suggestion
         receipt = self.client.get(post_resp.url)
         self.assertEqual(receipt.status_code, 200)
         self.assertContains(receipt, to_bn(app.application_code))
         self.assertContains(receipt, 'ইতিমধ্যে বই ডোনেট করেছি')
+        self.assertContains(receipt, '/signup/?next=/profile/')
+        self.assertContains(receipt, '/login/?next=/profile/')
 
         # Admin approval works safely even when applicant has no user account yet
         approve_application(app, reviewer=self.admin)
         app.refresh_from_db()
         self.assertEqual(app.status, MembershipApplication.Status.APPROVED)
         self.assertTrue(Donor.objects.filter(display_name_bn='নাফিসা তাসনিম').exists())
+
+    def test_guest_application_links_to_profile_when_user_logs_in(self):
+        existing_user = User.objects.create_user(
+            email='existing@sphotik.com',
+            password='password123',
+            full_name_bn='রাকিবুল ইসলাম',
+            email_verified=True,
+        )
+        post_resp = self.client.post(reverse('memberships:membership'), {
+            'full_name_bn': 'রাকিবুল ইসলাম',
+            'phone': '01719998877',
+            'path': 'donate',
+            'book_donation_status': 'already_donated',
+            'non_refundable_accepted': '1',
+        })
+        app = MembershipApplication.objects.get(full_name_bn='রাকিবুল ইসলাম')
+        self.assertEqual(post_resp.status_code, 302)
+        self.assertIsNone(app.user)
+
+        # User clicks "লগইন করে প্রোফাইল দেখুন" and logs in
+        login_resp = self.client.post(reverse('accounts:login'), {
+            'email': 'existing@sphotik.com',
+            'password': 'password123',
+            'next': '/profile/',
+        })
+        self.assertRedirects(login_resp, '/profile/')
+
+        app.refresh_from_db()
+        existing_user.refresh_from_db()
+        self.assertEqual(app.user, existing_user)
+        self.assertEqual(existing_user.membership_status, User.MembershipStatus.PENDING)
 
     def test_logged_in_book_donation_want_to_donate_and_approval(self):
         user = User.objects.create_user(

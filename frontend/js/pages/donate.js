@@ -187,13 +187,22 @@
     tbody.innerHTML = donors.map(function (donor, idx) {
       const rank = idx + 1;
       const rankStr = padRankBn(rank, store);
-      const isTop = rank <= 3 && uiState.sort === 'most_books';
+      const isTop = rank === 1 && uiState.sort === 'most_books' && donor.total_books > 0;
+      const rankHtml = isTop
+        ? '<span class="donor-rank-badge donor-rank-badge-1"><i class="bi bi-award-fill" aria-hidden="true"></i><span>' + rankStr + '</span></span>'
+        : '<span class="donor-rank-num">' + rankStr + '</span>';
+      const pillHtml = isTop
+        ? '<span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>'
+        : '';
 
       return (
-        '<tr>' +
-          '<td><span class="donor-rank-num ' + (isTop ? 'is-top' : '') + '">' + rankStr + '</span></td>' +
+        '<tr class="' + (isTop ? 'donor-row-top-1' : '') + '">' +
+          '<td>' + rankHtml + '</td>' +
           '<td>' +
-            '<div class="fw-semibold text-ink">' + layout.escapeHtml(donor.name_bn) + '</div>' +
+            '<div class="d-flex align-items-center flex-wrap gap-2">' +
+              '<span class="fw-semibold text-ink">' + layout.escapeHtml(donor.name_bn) + '</span>' +
+              pillHtml +
+            '</div>' +
             '<div class="small text-muted-ink">যুক্ত হয়েছেন: ' + layout.escapeHtml(donor.joined_date_bn) + '</div>' +
           '</td>' +
           '<td><span class="sphotik-badge badge-neutral">' + layout.escapeHtml(donor.district_bn) + '</span></td>' +
@@ -213,19 +222,28 @@
     mobileList.innerHTML = donors.map(function (donor, idx) {
       const rank = idx + 1;
       const rankStr = padRankBn(rank, store);
-      const isTop = rank <= 3 && uiState.sort === 'most_books';
+      const isTop = rank === 1 && uiState.sort === 'most_books' && donor.total_books > 0;
+      const rankHtml = isTop
+        ? '<span class="donor-rank-badge donor-rank-badge-1 flex-shrink-0"><i class="bi bi-award-fill" aria-hidden="true"></i><span>' + rankStr + '</span></span>'
+        : '<span class="donor-rank-num" style="min-width: auto;">' + rankStr + '</span>';
+      const pillHtml = isTop
+        ? '<span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>'
+        : '';
 
       return (
-        '<article class="donor-mobile-card">' +
+        '<article class="donor-mobile-card ' + (isTop ? 'is-top-1' : '') + '">' +
           '<div class="d-flex justify-content-between align-items-start gap-2 mb-2">' +
-            '<div class="d-flex align-items-baseline gap-2">' +
-              '<span class="donor-rank-num ' + (isTop ? 'is-top' : '') + '" style="min-width: auto;">' + rankStr + '</span>' +
-              '<div>' +
-                '<div class="fw-semibold text-ink">' + layout.escapeHtml(donor.name_bn) + '</div>' +
+            '<div class="d-flex align-items-center gap-2 min-w-0">' +
+              rankHtml +
+              '<div class="min-w-0">' +
+                '<div class="d-flex align-items-center flex-wrap gap-1">' +
+                  '<span class="fw-semibold text-ink">' + layout.escapeHtml(donor.name_bn) + '</span>' +
+                  pillHtml +
+                '</div>' +
                 '<div class="small text-muted-ink">যুক্ত হয়েছেন: ' + layout.escapeHtml(donor.joined_date_bn) + '</div>' +
               '</div>' +
             '</div>' +
-            '<span class="sphotik-badge badge-neutral">' + layout.escapeHtml(donor.district_bn) + '</span>' +
+            '<span class="sphotik-badge badge-neutral flex-shrink-0">' + layout.escapeHtml(donor.district_bn) + '</span>' +
           '</div>' +
           '<div class="d-flex align-items-center justify-content-between pt-2 border-top">' +
             '<span class="fw-semibold small text-ink">' + store.toBnDigits(donor.total_books) + 'টি বই প্রদান</span>' +

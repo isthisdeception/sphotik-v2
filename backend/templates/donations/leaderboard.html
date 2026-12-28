@@ -23,23 +23,7 @@
     </div>
   </section>
 
-  <!-- 2. নীরব 2-পরিসংখ্যান বার -->
-  <section class="mb-4" aria-label="দাতা সংক্ষিপ্ত পরিসংখ্যান">
-    <div class="sphotik-card overflow-hidden">
-      <div class="row g-0">
-        <div class="col-6 donor-stat-cell">
-          <div class="small text-muted-ink mb-1">মোট দাতা</div>
-          <div class="h3 mb-0 text-ink">{{ total_donors|to_bn }} জন</div>
-        </div>
-        <div class="col-6 donor-stat-cell">
-          <div class="small text-muted-ink mb-1">মোট প্রাপ্ত বই</div>
-          <div class="h3 mb-0 text-brand">{{ total_books|to_bn }}টি বই</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. মূল দাতা তালিকা -->
+  <!-- 2. মূল দাতা তালিকা -->
   <section class="mb-5" aria-label="দাতা তালিকা">
     {% if donors %}
       <!-- ডেস্কটপ টেবিল -->
@@ -57,17 +41,29 @@
             </thead>
             <tbody>
               {% for donor in donors %}
-                <tr>
+                <tr class="{% if donor.books_donated_count > 0 and forloop.counter == 1 %}donor-row-top-1{% endif %}">
                   <td>
-                    <span class="donor-rank-num {% if forloop.counter <= 3 %}is-top{% endif %}">
-                      {{ forloop.counter|pad_bn:2 }}
-                    </span>
+                    {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                      <span class="donor-rank-badge donor-rank-badge-1">
+                        <i class="bi bi-award-fill" aria-hidden="true"></i>
+                        <span>{{ forloop.counter|pad_bn:2 }}</span>
+                      </span>
+                    {% else %}
+                      <span class="donor-rank-num">
+                        {{ forloop.counter|pad_bn:2 }}
+                      </span>
+                    {% endif %}
                   </td>
                   <td>
                     <div class="d-flex align-items-center gap-3">
                       {% include 'partials/avatar.html' with avatar_url=donor.resolved_avatar_url name=donor.display_name_bn size='sm' %}
                       <div>
-                        <div class="fw-semibold text-ink">{{ donor.display_name_bn }}</div>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                          <span class="fw-semibold text-ink">{{ donor.display_name_bn }}</span>
+                          {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                            <span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>
+                          {% endif %}
+                        </div>
                         <div class="small text-muted-ink">তারিখ: {{ donor.joined_date|format_date_bn }}</div>
                       </div>
                     </div>
@@ -93,15 +89,27 @@
       <!-- মোবাইল স্ট্যাকড কার্ড -->
       <div class="d-flex flex-column gap-2 d-md-none">
         {% for donor in donors %}
-          <article class="donor-mobile-card">
+          <article class="donor-mobile-card {% if donor.books_donated_count > 0 and forloop.counter == 1 %}is-top-1{% endif %}">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <div class="d-flex align-items-center gap-2 min-w-0">
-                <span class="donor-rank-num {% if forloop.counter <= 3 %}is-top{% endif %}" style="min-width: auto;">
-                  {{ forloop.counter|pad_bn:2 }}
-                </span>
+                {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                  <span class="donor-rank-badge donor-rank-badge-1 flex-shrink-0">
+                    <i class="bi bi-award-fill" aria-hidden="true"></i>
+                    <span>{{ forloop.counter|pad_bn:2 }}</span>
+                  </span>
+                {% else %}
+                  <span class="donor-rank-num" style="min-width: auto;">
+                    {{ forloop.counter|pad_bn:2 }}
+                  </span>
+                {% endif %}
                 {% include 'partials/avatar.html' with avatar_url=donor.resolved_avatar_url name=donor.display_name_bn size='sm' %}
                 <div class="min-w-0">
-                  <div class="fw-semibold text-ink text-truncate">{{ donor.display_name_bn }}</div>
+                  <div class="d-flex align-items-center flex-wrap gap-1">
+                    <span class="fw-semibold text-ink text-truncate">{{ donor.display_name_bn }}</span>
+                    {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                      <span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>
+                    {% endif %}
+                  </div>
                   <div class="small text-muted-ink">তারিখ: {{ donor.joined_date|format_date_bn }}</div>
                 </div>
               </div>
