@@ -4,6 +4,7 @@ Note: Donor.phone and Donor.private_admin_note are strictly PRIVATE and never ex
 """
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Sum
 from django.http import JsonResponse
@@ -21,18 +22,33 @@ from apps.memberships.models import MembershipApplication
 def leaderboard_view(request):
     base_qs = Donor.objects.filter(is_public=True)
 
-    # 2-stat summary: total donors + total donated books
+    # 2-stat summary (retained in context if needed)
     total_donors = base_qs.count()
     total_books = base_qs.aggregate(total=Sum('books_donated_count'))['total'] or 0
 
-    donors = list(
+    donors_qs = (
         base_qs.select_related('user')
         .annotate(photos_count=Count('photos', distinct=True))
         .order_by('-books_donated_count', '-joined_date', 'id')
     )
 
+    paginator = Paginator(donors_qs, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    donors = list(page_obj.object_list)
+
+    start_rank = page_obj.start_index() if donors else 1
+    for idx, donor in enumerate(donors):
+        donor.rank = start_rank + idx
+
+    page_range = list(
+        paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1)
+    ) if paginator.num_pages > 1 else []
+
     return render(request, 'donations/leaderboard.html', {
         'donors': donors,
+        'page_obj': page_obj,
+        'page_range': page_range,
+        'ellipsis': paginator.ELLIPSIS,
         'total_donors': total_donors,
         'total_books': total_books,
     })

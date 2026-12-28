@@ -1501,6 +1501,79 @@ a:hover {
   border-left: 3px solid #b57c4f;
 }
 
+/* Clean Editorial Pagination */
+.sphotik-pagination-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .sphotik-pagination-wrap {
+    flex-direction: row;
+  }
+}
+
+.sphotik-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+}
+
+.sphotik-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.sphotik-page-btn:hover:not(.is-disabled):not(.is-active) {
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: var(--brand-soft);
+}
+
+.sphotik-page-btn.is-active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: default;
+}
+
+.sphotik-page-btn.is-disabled {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.sphotik-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 /* --------------------------------------------------------------------------
    Step 7: Auth & Dual-Path Membership Styles
    -------------------------------------------------------------------------- */

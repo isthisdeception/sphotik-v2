@@ -126,6 +126,19 @@ class DonationsStep5Tests(TestCase):
         self.assertNotContains(r_board, '2য় শীর্ষ')
         self.assertContains(r_board, reverse('donations:donate_apply'))
 
+        # Pagination: 12 seeded donors -> 10 on page 1, 2 on page 2 (ranks 11-12, no top-1 highlight on page 2)
+        self.assertEqual(len(r_board.context['donors']), 10)
+        self.assertEqual(r_board.context['donors'][0].rank, 1)
+        self.assertEqual(r_board.context['donors'][-1].rank, 10)
+        self.assertContains(r_board, '?page=2')
+
+        r_page2 = self.client.get(reverse('donations:leaderboard') + '?page=2')
+        self.assertEqual(r_page2.status_code, 200)
+        self.assertEqual(len(r_page2.context['donors']), 2)
+        self.assertEqual(r_page2.context['donors'][0].rank, 11)
+        self.assertNotContains(r_page2, 'donor-row-top-1')
+        self.assertNotContains(r_page2, 'শীর্ষ দাতা')
+
         r_form = self.client.get(reverse('donations:donate_apply'))
         self.assertEqual(r_form.status_code, 200)
 

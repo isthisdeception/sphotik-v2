@@ -8,10 +8,13 @@
 (function () {
   'use strict';
 
+  const PER_PAGE = 10;
+
   const uiState = {
     query: '',
     district: 'all',
-    sort: 'most_books' // 'most_books' | 'recent'
+    sort: 'most_books', // 'most_books' | 'recent'
+    page: 1
   };
 
   function initDonatePage() {
@@ -162,6 +165,7 @@
     if (!tbody || !mobileList || !emptyState) return;
 
     const donors = getFilteredSortedDonors(data);
+    const paginationWrap = document.getElementById('donorPaginationWrap');
 
     if (donors.length === 0) {
       tbody.innerHTML = '';
@@ -172,9 +176,22 @@
       }
       mobileList.classList.remove('d-flex');
       mobileList.classList.add('d-none');
+      if (paginationWrap) {
+        paginationWrap.innerHTML = '';
+        paginationWrap.classList.add('d-none');
+      }
       emptyState.classList.remove('d-none');
       return;
     }
+
+    const totalDonors = donors.length;
+    const totalPages = Math.max(1, Math.ceil(totalDonors / PER_PAGE));
+    if (uiState.page > totalPages) uiState.page = totalPages;
+    if (uiState.page < 1) uiState.page = 1;
+
+    const startIdx = (uiState.page - 1) * PER_PAGE;
+    const endIdx = Math.min(startIdx + PER_PAGE, totalDonors);
+    const pageDonors = donors.slice(startIdx, endIdx);
 
     emptyState.classList.add('d-none');
     if (desktopWrap) {
@@ -184,8 +201,8 @@
     mobileList.classList.add('d-flex', 'd-md-none');
 
     // Desktop rows
-    tbody.innerHTML = donors.map(function (donor, idx) {
-      const rank = idx + 1;
+    tbody.innerHTML = pageDonors.map(function (donor, idx) {
+      const rank = startIdx + idx + 1;
       const rankStr = padRankBn(rank, store);
       const isTop = rank === 1 && uiState.sort === 'most_books' && donor.total_books > 0;
       const rankHtml = isTop
@@ -219,8 +236,8 @@
     }).join('');
 
     // Mobile stacked cards
-    mobileList.innerHTML = donors.map(function (donor, idx) {
-      const rank = idx + 1;
+    mobileList.innerHTML = pageDonors.map(function (donor, idx) {
+      const rank = startIdx + idx + 1;
       const rankStr = padRankBn(rank, store);
       const isTop = rank === 1 && uiState.sort === 'most_books' && donor.total_books > 0;
       const rankHtml = isTop
@@ -254,6 +271,46 @@
         '</article>'
       );
     }).join('');
+
+    // Render Pagination Bar (10 per page)
+    if (paginationWrap) {
+      if (totalPages <= 1) {
+        paginationWrap.innerHTML = '';
+        paginationWrap.classList.add('d-none');
+      } else {
+        let pageButtons = '';
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === uiState.page) {
+            pageButtons += '<li><span class="sphotik-page-btn is-active" aria-current="page">' + p + '</span></li>';
+          } else {
+            pageButtons += '<li><button type="button" class="sphotik-page-btn" data-donor-page="' + p + '">' + p + '</button></li>';
+          }
+        }
+        const prevBtn = uiState.page > 1
+          ? '<button type="button" class="sphotik-page-btn" data-donor-page="' + (uiState.page - 1) + '" aria-label="পূর্ববর্তী পৃষ্ঠা"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="d-none d-sm-inline">পূর্ববর্তী</span></button>'
+          : '<span class="sphotik-page-btn is-disabled" aria-disabled="true"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="d-none d-sm-inline">পূর্ববর্তী</span></span>';
+        const nextBtn = uiState.page < totalPages
+          ? '<button type="button" class="sphotik-page-btn" data-donor-page="' + (uiState.page + 1) + '" aria-label="পরবর্তী পৃষ্ঠা"><span class="d-none d-sm-inline">পরবর্তী</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>'
+          : '<span class="sphotik-page-btn is-disabled" aria-disabled="true"><span class="d-none d-sm-inline">পরবর্তী</span><i class="bi bi-chevron-right" aria-hidden="true"></i></span>';
+
+        paginationWrap.innerHTML =
+          '<div class="small text-muted-ink">দেখানো হচ্ছে ' + (startIdx + 1) + '–' + endIdx + ' (মোট ' + totalDonors + ' জন)</div>' +
+          '<ul class="sphotik-pagination mb-0">' +
+            '<li>' + prevBtn + '</li>' +
+            pageButtons +
+            '<li>' + nextBtn + '</li>' +
+          '</ul>';
+        paginationWrap.classList.remove('d-none');
+
+        paginationWrap.querySelectorAll('[data-donor-page]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            uiState.page = parseInt(btn.getAttribute('data-donor-page'), 10) || 1;
+            renderLeaderboard(data, store, layout);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+    }
 
     // Bind modal triggers
     document.querySelectorAll('[data-view-donor]').forEach(function (btn) {

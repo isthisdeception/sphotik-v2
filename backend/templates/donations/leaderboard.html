@@ -12,7 +12,7 @@
       <div>
         <p class="eyebrow-label mb-1">পাঠকের অবদান</p>
         <h1 class="h2 mb-1">বই প্রদান ও দাতা তালিকা</h1>
-        <p class="small text-muted-ink mb-0">যাঁদের বইয়ে সমৃদ্ধ হচ্ছে স্ফটিক পাঠাগার</p>
+        <p class="small text-muted-ink mb-0">যাদের বইয়ে সমৃদ্ধ হচ্ছে স্ফটিক পাঠাগার</p>
       </div>
       <div>
         <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill">
@@ -41,16 +41,16 @@
             </thead>
             <tbody>
               {% for donor in donors %}
-                <tr class="{% if donor.books_donated_count > 0 and forloop.counter == 1 %}donor-row-top-1{% endif %}">
+                <tr class="{% if donor.books_donated_count > 0 and donor.rank == 1 %}donor-row-top-1{% endif %}">
                   <td>
-                    {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                    {% if donor.books_donated_count > 0 and donor.rank == 1 %}
                       <span class="donor-rank-badge donor-rank-badge-1">
                         <i class="bi bi-award-fill" aria-hidden="true"></i>
-                        <span>{{ forloop.counter|pad_bn:2 }}</span>
+                        <span>{{ donor.rank|pad_bn:2 }}</span>
                       </span>
                     {% else %}
                       <span class="donor-rank-num">
-                        {{ forloop.counter|pad_bn:2 }}
+                        {{ donor.rank|pad_bn:2 }}
                       </span>
                     {% endif %}
                   </td>
@@ -60,7 +60,7 @@
                       <div>
                         <div class="d-flex align-items-center flex-wrap gap-2">
                           <span class="fw-semibold text-ink">{{ donor.display_name_bn }}</span>
-                          {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                          {% if donor.books_donated_count > 0 and donor.rank == 1 %}
                             <span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>
                           {% endif %}
                         </div>
@@ -89,24 +89,24 @@
       <!-- মোবাইল স্ট্যাকড কার্ড -->
       <div class="d-flex flex-column gap-2 d-md-none">
         {% for donor in donors %}
-          <article class="donor-mobile-card {% if donor.books_donated_count > 0 and forloop.counter == 1 %}is-top-1{% endif %}">
+          <article class="donor-mobile-card {% if donor.books_donated_count > 0 and donor.rank == 1 %}is-top-1{% endif %}">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <div class="d-flex align-items-center gap-2 min-w-0">
-                {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                {% if donor.books_donated_count > 0 and donor.rank == 1 %}
                   <span class="donor-rank-badge donor-rank-badge-1 flex-shrink-0">
                     <i class="bi bi-award-fill" aria-hidden="true"></i>
-                    <span>{{ forloop.counter|pad_bn:2 }}</span>
+                    <span>{{ donor.rank|pad_bn:2 }}</span>
                   </span>
                 {% else %}
                   <span class="donor-rank-num" style="min-width: auto;">
-                    {{ forloop.counter|pad_bn:2 }}
+                    {{ donor.rank|pad_bn:2 }}
                   </span>
                 {% endif %}
                 {% include 'partials/avatar.html' with avatar_url=donor.resolved_avatar_url name=donor.display_name_bn size='sm' %}
                 <div class="min-w-0">
                   <div class="d-flex align-items-center flex-wrap gap-1">
                     <span class="fw-semibold text-ink text-truncate">{{ donor.display_name_bn }}</span>
-                    {% if donor.books_donated_count > 0 and forloop.counter == 1 %}
+                    {% if donor.books_donated_count > 0 and donor.rank == 1 %}
                       <span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>
                     {% endif %}
                   </div>
@@ -128,6 +128,56 @@
           </article>
         {% endfor %}
       </div>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+        <!-- পেজিনেশন -->
+        <nav class="sphotik-pagination-wrap mt-4" aria-label="দাতা তালিকা পৃষ্ঠা নেভিগেশন">
+          <div class="small text-muted-ink">
+            দেখানো হচ্ছে {{ page_obj.start_index }}–{{ page_obj.end_index }} (মোট {{ page_obj.paginator.count }} জন)
+          </div>
+          <ul class="sphotik-pagination mb-0">
+            <li>
+              {% if page_obj.has_previous %}
+                <a class="sphotik-page-btn" href="?page={{ page_obj.previous_page_number }}" aria-label="পূর্ববর্তী পৃষ্ঠা">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span class="d-none d-sm-inline">পূর্ববর্তী</span>
+                </a>
+              {% else %}
+                <span class="sphotik-page-btn is-disabled" aria-disabled="true">
+                  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  <span class="d-none d-sm-inline">পূর্ববর্তী</span>
+                </span>
+              {% endif %}
+            </li>
+
+            {% for num in page_range %}
+              <li>
+                {% if num == ellipsis %}
+                  <span class="sphotik-page-ellipsis">…</span>
+                {% elif num == page_obj.number %}
+                  <span class="sphotik-page-btn is-active" aria-current="page">{{ num }}</span>
+                {% else %}
+                  <a class="sphotik-page-btn" href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+
+            <li>
+              {% if page_obj.has_next %}
+                <a class="sphotik-page-btn" href="?page={{ page_obj.next_page_number }}" aria-label="পরবর্তী পৃষ্ঠা">
+                  <span class="d-none d-sm-inline">পরবর্তী</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              {% else %}
+                <span class="sphotik-page-btn is-disabled" aria-disabled="true">
+                  <span class="d-none d-sm-inline">পরবর্তী</span>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </span>
+              {% endif %}
+            </li>
+          </ul>
+        </nav>
+      {% endif %}
     {% else %}
       <div class="sphotik-card p-5 text-center">
         <i class="bi bi-people fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
