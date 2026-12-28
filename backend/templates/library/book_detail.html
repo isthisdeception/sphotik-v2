@@ -49,13 +49,28 @@
           </a>
         </div>
         <h1 class="h2 mb-1">{{ book.title_bn }}</h1>
-        <p class="text-muted-ink mb-4">{{ book.author_bn }}</p>
+        <p class="text-muted-ink mb-4">
+          {% if book.author %}
+            <a href="{% url 'library:author_detail' book.author.slug %}" class="text-brand text-decoration-none fw-medium">{{ book.author.name_bn }}</a>
+          {% else %}
+            {{ book.author_bn }}
+          {% endif %}
+        </p>
 
         <!-- মেটাডাটা টেবিল -->
         <div class="sphotik-card px-3 py-2 mb-4">
           <table class="book-meta-table">
             <tbody>
-              <tr><th>প্রকাশনী</th><td>{{ book.publisher_bn|default:'—' }}</td></tr>
+              <tr>
+                <th>প্রকাশনী</th>
+                <td>
+                  {% if book.publisher %}
+                    <a href="{% url 'library:publisher_detail' book.publisher.slug %}" class="text-brand fw-medium text-decoration-underline">{{ book.publisher.name_bn }}</a>
+                  {% else %}
+                    {{ book.publisher_bn|default:'—' }}
+                  {% endif %}
+                </td>
+              </tr>
               <tr><th>পৃষ্ঠা সংখ্যা</th><td>{{ book.pages|to_bn }} পৃষ্ঠা</td></tr>
               <tr><th>প্রকাশকাল</th><td>{{ book.year|to_bn }}</td></tr>
               <tr><th>ভাষা</th><td>{{ book.language_bn }}</td></tr>
@@ -128,11 +143,15 @@
               <div class="book-action-box">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                   <h2 class="h6 mb-0">নতুন কপি কিনুন</h2>
-                  <span class="sphotik-badge badge-sage">{{ book.sale_discount_percent|to_bn }}% ছাড়</span>
+                  {% if book.effective_discount_percent > 0 %}
+                    <span class="sphotik-badge badge-sage">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
+                  {% endif %}
                 </div>
                 <div class="d-flex align-items-baseline gap-2 mb-2">
                   <span class="h4 mb-0 text-brand">{{ book.sale_price|format_bdt }}</span>
-                  <span class="small text-muted-ink text-decoration-line-through">{{ book.mrp|format_bdt }}</span>
+                  {% if book.effective_discount_percent > 0 %}
+                    <span class="small text-muted-ink text-decoration-line-through">{{ book.mrp|format_bdt }}</span>
+                  {% endif %}
                 </div>
                 <p class="small text-muted-ink mb-3">
                   <i class="bi bi-truck text-brand me-1" aria-hidden="true"></i>

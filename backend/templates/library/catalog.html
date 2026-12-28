@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load sphotik_tags %}
 
-{% block title %}লাইব্রেরি — SPHOTIK{% endblock %}
+{% block title %}{% if selected_author_obj %}{{ selected_author_obj.name_bn }} — লেখকের বই{% elif selected_publisher_obj %}{{ selected_publisher_obj.name_bn }} — প্রকাশনীর বই{% else %}লাইব্রেরি{% endif %} — SPHOTIK{% endblock %}
 
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
@@ -12,15 +12,35 @@
       {% for slug in selected_categories %}
         <input type="hidden" name="category" value="{{ slug }}">
       {% endfor %}
+      {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
+      {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
       {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
       {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
       {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
 
       <div class="row g-3 align-items-end">
         <div class="col-lg-5">
-          <p class="eyebrow-label mb-1">স্ফটিক পাঠাগার</p>
-          <h1 class="h2 mb-1">লাইব্রেরি সংগ্রহ</h1>
-          <p class="small text-muted-ink mb-0">বাংলা, ইংরেজি অথবা বাংলিশ—যেভাবে ইচ্ছা বই ও লেখক খুঁজুন।</p>
+          {% if selected_author_obj %}
+            <p class="eyebrow-label mb-1">লেখকের বই</p>
+            <h1 class="h2 mb-1">{{ selected_author_obj.name_bn }}</h1>
+            {% if selected_author_obj.bio_bn %}
+              <p class="small text-muted-ink mb-0">{{ selected_author_obj.bio_bn }}</p>
+            {% else %}
+              <p class="small text-muted-ink mb-0">এই লেখকের স্ফটিক পাঠাগারে থাকা সব বই নিচে দেখানো হয়েছে।</p>
+            {% endif %}
+          {% elif selected_publisher_obj %}
+            <p class="eyebrow-label mb-1">প্রকাশনীর বই</p>
+            <h1 class="h2 mb-1">{{ selected_publisher_obj.name_bn }}</h1>
+            {% if BOOK_PURCHASE_ENABLED and selected_publisher_obj.default_discount_percent > 0 %}
+              <p class="small text-brand fw-medium mb-0">এই প্রকাশনীর নতুন কপিতে {{ selected_publisher_obj.default_discount_percent|to_bn }}% ছাড়</p>
+            {% else %}
+              <p class="small text-muted-ink mb-0">এই প্রকাশনীর স্ফটিক পাঠাগারে থাকা সব বই নিচে দেখানো হয়েছে।</p>
+            {% endif %}
+          {% else %}
+            <p class="eyebrow-label mb-1">স্ফটিক পাঠাগার</p>
+            <h1 class="h2 mb-1">লাইব্রেরি সংগ্রহ</h1>
+            <p class="small text-muted-ink mb-0">বাংলা, ইংরেজি অথবা বাংলিশ—যেভাবে ইচ্ছা বই ও লেখক খুঁজুন।</p>
+          {% endif %}
         </div>
         <div class="col-lg-7">
           <div class="sphotik-catalog-search">
@@ -74,6 +94,26 @@
         </div>
 
         <div class="sphotik-filter-group">
+          <h2 class="h6 mb-2">লেখক</h2>
+          <select name="author" class="form-select form-select-sm" aria-label="লেখক নির্বাচন করুন">
+            <option value="">সব লেখক</option>
+            {% for a in authors %}
+              <option value="{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}selected{% endif %}>{{ a.name_bn }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="sphotik-filter-group">
+          <h2 class="h6 mb-2">প্রকাশনী</h2>
+          <select name="publisher" class="form-select form-select-sm" aria-label="প্রকাশনী নির্বাচন করুন">
+            <option value="">সব প্রকাশনী</option>
+            {% for p in publishers %}
+              <option value="{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}selected{% endif %}>{{ p.name_bn }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="sphotik-filter-group">
           <h2 class="h6 mb-2">প্রাপ্যতা</h2>
           <div class="form-check">
             <input class="form-check-input" type="checkbox" name="available" value="1" id="desk-avail" {% if available_only %}checked{% endif %}>
@@ -113,6 +153,8 @@
         <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
           {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
           {% for slug in selected_categories %}<input type="hidden" name="category" value="{{ slug }}">{% endfor %}
+          {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
+          {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
           {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
           {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
 
@@ -131,6 +173,8 @@
           {% for cat in selected_category_objs %}
             <span class="sphotik-badge badge-neutral">{{ cat.name_bn }}</span>
           {% endfor %}
+          {% if selected_author_obj %}<span class="sphotik-badge badge-sage">লেখক: {{ selected_author_obj.name_bn }}</span>{% endif %}
+          {% if selected_publisher_obj %}<span class="sphotik-badge badge-neutral">প্রকাশনী: {{ selected_publisher_obj.name_bn }}</span>{% endif %}
           {% if available_only %}<span class="sphotik-badge badge-sage">এখনই ধার নেওয়া যাবে</span>{% endif %}
           {% if BOOK_PURCHASE_ENABLED and buyable_only %}<span class="sphotik-badge badge-neutral">নতুন কপি কেনা যাবে</span>{% endif %}
           <a href="{% url 'library:catalog' %}" class="small text-brand fw-medium ms-1">সব মুছুন</a>
@@ -181,6 +225,26 @@
             <label class="form-check-label small" for="mob-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
           </div>
         {% endfor %}
+      </div>
+
+      <div class="sphotik-filter-group">
+        <h3 class="h6 mb-2">লেখক</h3>
+        <select name="author" class="form-select form-select-sm" aria-label="লেখক নির্বাচন করুন">
+          <option value="">সব লেখক</option>
+          {% for a in authors %}
+            <option value="{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}selected{% endif %}>{{ a.name_bn }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="sphotik-filter-group">
+        <h3 class="h6 mb-2">প্রকাশনী</h3>
+        <select name="publisher" class="form-select form-select-sm" aria-label="প্রকাশনী নির্বাচন করুন">
+          <option value="">সব প্রকাশনী</option>
+          {% for p in publishers %}
+            <option value="{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}selected{% endif %}>{{ p.name_bn }}</option>
+          {% endfor %}
+        </select>
       </div>
 
       <div class="sphotik-filter-group">

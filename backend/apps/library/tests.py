@@ -133,3 +133,77 @@ class LibraryStep3Tests(TestCase):
         })
         self.assertRedirects(r_post, reverse('library:request_book'))
         self.assertEqual(BookRequest.objects.count(), before + 1)
+
+    def test_author_and_publisher_tables_links_and_publisher_discount(self):
+        from apps.library.models import Author, Publisher
+
+        # Seeded books automatically linked to Author & Publisher tables
+        guru = Book.objects.select_related('author', 'publisher').get(slug='jodyopi-amar-guru')
+        self.assertIsNotNone(guru.author)
+        self.assertIsNotNone(guru.publisher)
+        self.assertEqual(guru.author.name_bn, 'আহমদ ছফা')
+
+        # Book detail page links to Author and Publisher pages
+        r_detail = self.client.get(reverse('library:book_detail', kwargs={'slug': guru.slug}))
+        self.assertContains(r_detail, reverse('library:author_detail', kwargs={'slug': guru.author.slug}))
+        self.assertContains(r_detail, reverse('library:publisher_detail', kwargs={'slug': guru.publisher.slug}))
+
+        # Author page shows all books by that author only
+        r_author = self.client.get(reverse('library:author_detail', kwargs={'slug': guru.author.slug}))
+        self.assertEqual(r_author.status_code, 200)
+        self.assertContains(r_author, guru.author.name_bn)
+        self.assertContains(r_author, 'যদ্যপি আমার গুরু')
+        self.assertTrue(all(b.author_id == guru.author_id for b in r_author.context['books']))
+
+        # Publisher page shows all books by that publisher only
+        r_pub = self.client.get(reverse('library:publisher_detail', kwargs={'slug': guru.publisher.slug}))
+        self.assertEqual(r_pub.status_code, 200)
+        self.assertContains(r_pub, guru.publisher.name_bn)
+        self.assertTrue(all(b.publisher_id == guru.publisher_id for b in r_pub.context['books']))
+
+        # Publisher-wide discount vs per-book custom discount override
+        cat = Category.objects.first()
+        author = Author.objects.create(name_bn='হুমায়ূন আহমেদ', name_en='Humayun Ahmed')
+        pub = Publisher.objects.create(
+            name_bn='অন্যপ্রকাশ',
+            name_en='Anyaprokash',
+            default_discount_percent=25,
+        )
+        # Book 1: inherits Publisher's 25% discount (sale_discount_percent=None)
+        b_inherit = Book.objects.create(
+            title_bn='নন্দিত নরকে',
+            author=author,
+            publisher=pub,
+            category=cat,
+            mrp=400,
+            sale_discount_percent=None,
+        )
+        self.assertEqual(b_inherit.effective_discount_percent, 25)
+        self.assertEqual(b_inherit.sale_price, 300)  # 400 * 0.75
+
+        # Book 2: overrides with book-specific 10% discount
+        b_custom = Book.objects.create(
+            title_bn='শঙ্খনীল কারাগার',
+            author=author,
+            publisher=pub,
+            category=cat,
+            mrp=400,
+            sale_discount_percent=10,
+        )
+        self.assertEqual(b_custom.effective_discount_percent, 10)
+        self.assertEqual(b_custom.sale_price, 360)  # 400 * 0.90
+
+        # Updating Publisher discount updates inheriting books automatically, leaves custom override intact
+        pub.default_discount_percent = 30
+        pub.save()
+        b_inherit.refresh_from_db()
+        b_custom.refresh_from_db()
+        self.assertEqual(b_inherit.effective_discount_percent, 30)
+        self.assertEqual(b_inherit.sale_price, 280)
+        self.assertEqual(b_custom.effective_discount_percent, 10)
+        self.assertEqual(b_custom.sale_price, 360)
+
+        # Book detail page renders effective publisher discount (30% ছাড় & ৳280)
+        r_b1 = self.client.get(reverse('library:book_detail', kwargs={'slug': b_inherit.slug}))
+        self.assertContains(r_b1, '30% ছাড়')
+        self.assertContains(r_b1, '৳280')

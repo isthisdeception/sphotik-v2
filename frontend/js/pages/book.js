@@ -101,13 +101,21 @@
             '</a>' +
           '</div>' +
           '<h1 class="h2 mb-1">' + layout.escapeHtml(book.title_bn) + '</h1>' +
-          '<p class="text-muted-ink mb-4">' + layout.escapeHtml(book.author_bn) + '</p>' +
+          '<p class="text-muted-ink mb-4">' +
+            '<a href="catalog.html?author=' + encodeURIComponent(book.author_bn) + '" class="text-brand text-decoration-none fw-medium">' +
+              layout.escapeHtml(book.author_bn) +
+            '</a>' +
+          '</p>' +
 
           '<!-- Concise Metadata Table -->' +
           '<div class="sphotik-card px-3 py-2 mb-4">' +
             '<table class="book-meta-table">' +
               '<tbody>' +
-                '<tr><th>প্রকাশনী</th><td>' + layout.escapeHtml(book.publisher_bn) + '</td></tr>' +
+                '<tr><th>প্রকাশনী</th><td>' +
+                  (book.publisher_bn
+                    ? '<a href="catalog.html?publisher=' + encodeURIComponent(book.publisher_bn) + '" class="text-brand fw-medium text-decoration-underline">' + layout.escapeHtml(book.publisher_bn) + '</a>'
+                    : '—') +
+                '</td></tr>' +
                 '<tr><th>পৃষ্ঠা সংখ্যা</th><td>' + store.toBnDigits(book.pages) + ' পৃষ্ঠা</td></tr>' +
                 '<tr><th>প্রকাশকাল</th><td>' + store.toBnDigits(book.year) + '</td></tr>' +
                 '<tr><th>ভাষা</th><td>' + layout.escapeHtml(book.language_bn) + '</td></tr>' +

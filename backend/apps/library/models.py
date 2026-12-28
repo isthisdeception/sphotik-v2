@@ -1,6 +1,7 @@
 """
 SPHOTIK (স্ফটিক) — Library Catalog Models
-Category, Book (with Bangla + Banglish search metadata & discounted new copy pricing),
+Category, Author, Publisher (with publisher-wide new-copy discount),
+Book (with Bangla + Banglish search metadata & publisher/book discount pricing),
 SavedBook (bookmarks), and BookRequest.
 """
 
@@ -8,7 +9,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-from apps.core.slugs import generate_unique_slug
+from apps.core.slugs import generate_unique_slug, transliterate_bn_to_ascii
 
 
 class Category(models.Model):
@@ -43,6 +44,95 @@ class Category(models.Model):
         super().save(*args, **kwargs)
 
 
+class Author(models.Model):
+    slug = models.SlugField(
+        'Slug',
+        max_length=120,
+        unique=True,
+        blank=True,
+        help_text='Auto-generated from author name when left blank.',
+    )
+    name_en = models.CharField('Name (Banglish / English)', max_length=160, blank=True)
+    name_bn = models.CharField('Name (Bangla)', max_length=160)
+    bio_bn = models.TextField('Short bio (Bangla)', blank=True)
+    display_order = models.PositiveSmallIntegerField('Display order', default=0)
+
+    class Meta:
+        verbose_name = 'Author'
+        verbose_name_plural = 'Authors'
+        ordering = ['display_order', 'name_en', 'name_bn', 'id']
+
+    def __str__(self):
+        if self.name_en and self.name_bn:
+            return f'{self.name_en} ({self.name_bn})'
+        return self.name_en or self.name_bn
+
+    def save(self, *args, **kwargs):
+        if not self.name_en and self.name_bn:
+            self.name_en = ' '.join(transliterate_bn_to_ascii(self.name_bn).split()).title()[:160]
+        if not self.slug:
+            self.slug = generate_unique_slug(
+                self,
+                self.name_en,
+                self.name_bn,
+                max_length=120,
+                fallback='author',
+            )
+        is_update = self.pk is not None
+        super().save(*args, **kwargs)
+        if is_update:
+            self.books.exclude(author_bn=self.name_bn).update(author_bn=self.name_bn)
+
+
+class Publisher(models.Model):
+    slug = models.SlugField(
+        'Slug',
+        max_length=120,
+        unique=True,
+        blank=True,
+        help_text='Auto-generated from publisher name when left blank.',
+    )
+    name_en = models.CharField('Name (Banglish / English)', max_length=160, blank=True)
+    name_bn = models.CharField('Name (Bangla)', max_length=160)
+    default_discount_percent = models.PositiveSmallIntegerField(
+        'Publisher discount (%)',
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(90)],
+        help_text='Default discount (%) on new copies for all books of this publisher (used whenever a book does not set its own custom discount).',
+    )
+    display_order = models.PositiveSmallIntegerField('Display order', default=0)
+
+    class Meta:
+        verbose_name = 'Publisher'
+        verbose_name_plural = 'Publishers'
+        ordering = ['display_order', 'name_en', 'name_bn', 'id']
+
+    def __str__(self):
+        if self.name_en and self.name_bn:
+            base = f'{self.name_en} ({self.name_bn})'
+        else:
+            base = self.name_en or self.name_bn
+        if self.default_discount_percent:
+            return f'{base} · {self.default_discount_percent}%'
+        return base
+
+    def save(self, *args, **kwargs):
+        if not self.name_en and self.name_bn:
+            self.name_en = ' '.join(transliterate_bn_to_ascii(self.name_bn).split()).title()[:160]
+        if not self.slug:
+            self.slug = generate_unique_slug(
+                self,
+                self.name_en,
+                self.name_bn,
+                max_length=120,
+                fallback='publisher',
+            )
+        is_update = self.pk is not None
+        super().save(*args, **kwargs)
+        if is_update:
+            self.books.exclude(publisher_bn=self.name_bn).update(publisher_bn=self.name_bn)
+
+
 class Book(models.Model):
     class CoverPalette(models.TextChoices):
         FOREST = 'cover-forest', 'গভীর বনসবুজ'
@@ -68,12 +158,28 @@ class Book(models.Model):
         blank=True,
         help_text='Example: ["jodyopi amar guru", "joddyopi"]',
     )
-    author_bn = models.CharField('Author (Bangla)', max_length=180)
+    author = models.ForeignKey(
+        Author,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='books',
+        verbose_name='Author',
+    )
+    author_bn = models.CharField('Author (Bangla)', max_length=180, blank=True)
     author_banglish = models.JSONField(
         'Banglish / English author names',
         default=list,
         blank=True,
         help_text='Example: ["ahmad sofa", "ahmed chofa"]',
+    )
+    publisher = models.ForeignKey(
+        Publisher,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='books',
+        verbose_name='Publisher',
     )
     publisher_bn = models.CharField('Publisher (Bangla)', max_length=160, blank=True)
     category = models.ForeignKey(
@@ -88,9 +194,12 @@ class Book(models.Model):
 
     mrp = models.PositiveIntegerField('MRP (BDT)')
     sale_discount_percent = models.PositiveSmallIntegerField(
-        'New copy discount (%)',
-        default=20,
+        'Book custom discount (%)',
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(0), MaxValueValidator(90)],
+        help_text='Optional: leave blank to automatically use the Publisher discount. Set a number (0–90) to override for this book only.',
     )
     can_buy_new = models.BooleanField('Can buy new copy', default=True)
 
@@ -122,6 +231,33 @@ class Book(models.Model):
         return f'{self.title_bn} — {self.author_bn}'
 
     def save(self, *args, **kwargs):
+        # Keep relational Author <-> author_bn in sync automatically
+        if self.author_id and self.author:
+            self.author_bn = self.author.name_bn
+        elif self.author_bn and self.author_bn.strip():
+            clean_author = self.author_bn.strip()
+            first_en = (
+                self.author_banglish[0]
+                if isinstance(self.author_banglish, list) and self.author_banglish
+                else ''
+            )
+            author_obj = Author.objects.filter(name_bn=clean_author).first()
+            if author_obj is None:
+                author_obj = Author.objects.create(name_bn=clean_author, name_en=first_en)
+            self.author = author_obj
+            self.author_bn = author_obj.name_bn
+
+        # Keep relational Publisher <-> publisher_bn in sync automatically
+        if self.publisher_id and self.publisher:
+            self.publisher_bn = self.publisher.name_bn
+        elif self.publisher_bn and self.publisher_bn.strip():
+            clean_pub = self.publisher_bn.strip()
+            pub_obj = Publisher.objects.filter(name_bn=clean_pub).first()
+            if pub_obj is None:
+                pub_obj = Publisher.objects.create(name_bn=clean_pub)
+            self.publisher = pub_obj
+            self.publisher_bn = pub_obj.name_bn
+
         if not self.slug:
             first_banglish = (
                 self.title_banglish[0]
@@ -138,8 +274,16 @@ class Book(models.Model):
         super().save(*args, **kwargs)
 
     @property
+    def effective_discount_percent(self) -> int:
+        if self.sale_discount_percent is not None:
+            return int(self.sale_discount_percent)
+        if self.publisher_id and self.publisher:
+            return int(self.publisher.default_discount_percent or 0)
+        return 0
+
+    @property
     def sale_price(self) -> int:
-        return int(round((self.mrp * (100 - self.sale_discount_percent)) / 100))
+        return int(round((self.mrp * (100 - self.effective_discount_percent)) / 100))
 
     @property
     def is_available(self) -> bool:

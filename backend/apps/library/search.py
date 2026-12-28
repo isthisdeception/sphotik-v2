@@ -176,13 +176,15 @@ def search_books(
     query: str = '',
     category_slug: Optional[str] = None,
     category_slugs: Optional[Iterable[str]] = None,
+    author_slug: Optional[str] = None,
+    publisher_slug: Optional[str] = None,
     available_only: bool = False,
     buyable_only: bool = False,
     sort: str = 'newest',
     limit: Optional[int] = None,
 ) -> List[Book]:
     """Filter and rank library books across Bangla, Banglish, and English queries."""
-    qs = Book.objects.select_related('category').all()
+    qs = Book.objects.select_related('category', 'author', 'publisher').all()
 
     slugs = set()
     if category_slug and category_slug != 'all':
@@ -191,6 +193,11 @@ def search_books(
         slugs.update(s for s in category_slugs if s and s != 'all')
     if slugs:
         qs = qs.filter(category__slug__in=slugs)
+
+    if author_slug:
+        qs = qs.filter(author__slug=author_slug)
+    if publisher_slug:
+        qs = qs.filter(publisher__slug=publisher_slug)
 
     if available_only:
         qs = qs.filter(available_copies__gt=0)

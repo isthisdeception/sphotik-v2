@@ -10,6 +10,8 @@
   const filterState = {
     query: '',
     categories: [], // selected category slugs
+    author: '',
+    publisher: '',
     availableOnly: false,
     buyableOnly: false,
     sort: 'newest', // 'newest' | 'price_asc' | 'price_desc'
@@ -52,6 +54,8 @@
     const params = new URLSearchParams(window.location.search);
     const q = params.get('q');
     const cat = params.get('category');
+    const author = params.get('author');
+    const publisher = params.get('publisher');
 
     if (q) {
       filterState.query = q.trim();
@@ -65,6 +69,9 @@
         filterState.categories = [cat];
       }
     }
+
+    if (author) filterState.author = author.trim();
+    if (publisher) filterState.publisher = publisher.trim();
   }
 
   function buildFilterMarkup(data, layout, prefix) {
@@ -222,6 +229,8 @@
   function resetAllFilters(data, store, layout) {
     filterState.query = '';
     filterState.categories = [];
+    filterState.author = '';
+    filterState.publisher = '';
     filterState.availableOnly = false;
     filterState.buyableOnly = false;
     filterState.sort = 'newest';
@@ -247,10 +256,20 @@
       buyableOnly: filterState.buyableOnly
     });
 
-    // 2. Category multi-select filter
+    // 2. Category, Author & Publisher filters
     if (filterState.categories.length > 0) {
       books = books.filter(function (b) {
         return filterState.categories.indexOf(b.category_slug) !== -1;
+      });
+    }
+    if (filterState.author) {
+      books = books.filter(function (b) {
+        return b.author_bn === filterState.author;
+      });
+    }
+    if (filterState.publisher) {
+      books = books.filter(function (b) {
+        return b.publisher_bn === filterState.publisher;
       });
     }
 
@@ -292,6 +311,12 @@
       }
     });
 
+    if (filterState.author) {
+      chips.push('<span class="sphotik-badge badge-sage">লেখক: ' + layout.escapeHtml(filterState.author) + '</span>');
+    }
+    if (filterState.publisher) {
+      chips.push('<span class="sphotik-badge badge-neutral">প্রকাশনী: ' + layout.escapeHtml(filterState.publisher) + '</span>');
+    }
     if (filterState.availableOnly) {
       chips.push('<span class="sphotik-badge badge-sage">এখনই ধার নেওয়া যাবে</span>');
     }

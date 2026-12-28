@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
-from apps.library.models import Book, BookRequest, Category, SavedBook
+from apps.library.models import Author, Book, BookRequest, Category, Publisher, SavedBook
 from apps.library.search import search_books
 
 HERO_SLUGS = ('jodyopi-amar-guru', 'chilekothar-sepai', 'ekattorer-dinguli')
@@ -36,22 +36,22 @@ def home_view(request):
     # Hero 3-book showcase (preserve curated order, fall back to top 3 books)
     hero_lookup = {
         b.slug: b
-        for b in Book.objects.select_related('category').filter(slug__in=HERO_SLUGS)
+        for b in Book.objects.select_related('category', 'author', 'publisher').filter(slug__in=HERO_SLUGS)
     }
     hero_books = [hero_lookup[s] for s in HERO_SLUGS if s in hero_lookup]
     if len(hero_books) < 3:
         extra = list(
-            Book.objects.select_related('category')
+            Book.objects.select_related('category', 'author', 'publisher')
             .exclude(id__in=[b.id for b in hero_books])[: 3 - len(hero_books)]
         )
         hero_books.extend(extra)
 
     featured_books = list(
-        Book.objects.select_related('category').filter(is_featured=True).order_by('id')[:8]
+        Book.objects.select_related('category', 'author', 'publisher').filter(is_featured=True).order_by('id')[:8]
     )
     if len(featured_books) < 8:
         more = list(
-            Book.objects.select_related('category')
+            Book.objects.select_related('category', 'author', 'publisher')
             .exclude(id__in=[b.id for b in featured_books])
             .order_by('id')[: 8 - len(featured_books)]
         )
@@ -69,13 +69,15 @@ def home_view(request):
     })
 
 
-def catalog_view(request):
+def _render_catalog(request, forced_author=None, forced_publisher=None):
+    from apps.core.models import is_book_purchase_enabled
+
     query = (request.GET.get('q') or '').strip()
     selected_categories = [
         slug.strip() for slug in request.GET.getlist('category') if slug.strip() and slug.strip() != 'all'
     ]
-    from apps.core.models import is_book_purchase_enabled
-
+    author_slug = forced_author.slug if forced_author else (request.GET.get('author') or '').strip()
+    publisher_slug = forced_publisher.slug if forced_publisher else (request.GET.get('publisher') or '').strip()
     available_only = request.GET.get('available') in ('1', 'true', 'on')
     buyable_only = (request.GET.get('buyable') in ('1', 'true', 'on')) and is_book_purchase_enabled()
     sort = request.GET.get('sort') or 'newest'
@@ -83,26 +85,49 @@ def catalog_view(request):
         sort = 'newest'
 
     categories = list(Category.objects.all())
+    authors = list(Author.objects.all())
+    publishers = list(Publisher.objects.all())
+
     valid_slugs = {c.slug for c in categories}
     selected_categories = [s for s in selected_categories if s in valid_slugs]
+
+    selected_author_obj = forced_author or (
+        next((a for a in authors if a.slug == author_slug), None) if author_slug else None
+    )
+    selected_publisher_obj = forced_publisher or (
+        next((p for p in publishers if p.slug == publisher_slug), None) if publisher_slug else None
+    )
 
     books = search_books(
         query=query,
         category_slugs=selected_categories,
+        author_slug=selected_author_obj.slug if selected_author_obj else None,
+        publisher_slug=selected_publisher_obj.slug if selected_publisher_obj else None,
         available_only=available_only,
         buyable_only=buyable_only,
         sort=sort,
     )
 
     selected_category_objs = [c for c in categories if c.slug in selected_categories]
-    has_active_filters = bool(query or selected_categories or available_only or buyable_only)
+    has_active_filters = bool(
+        query
+        or selected_categories
+        or selected_author_obj
+        or selected_publisher_obj
+        or available_only
+        or buyable_only
+    )
 
     return render(request, 'library/catalog.html', {
         'books': books,
         'categories': categories,
+        'authors': authors,
+        'publishers': publishers,
         'query': query,
         'selected_categories': selected_categories,
         'selected_category_objs': selected_category_objs,
+        'selected_author_obj': selected_author_obj,
+        'selected_publisher_obj': selected_publisher_obj,
         'available_only': available_only,
         'buyable_only': buyable_only,
         'sort': sort,
@@ -110,22 +135,36 @@ def catalog_view(request):
     })
 
 
+def catalog_view(request):
+    return _render_catalog(request)
+
+
+def author_detail_view(request, slug):
+    author = get_object_or_404(Author, slug=slug)
+    return _render_catalog(request, forced_author=author)
+
+
+def publisher_detail_view(request, slug):
+    publisher = get_object_or_404(Publisher, slug=slug)
+    return _render_catalog(request, forced_publisher=publisher)
+
+
 def book_detail_view(request, slug):
-    book = get_object_or_404(Book.objects.select_related('category'), slug=slug)
+    book = get_object_or_404(Book.objects.select_related('category', 'author', 'publisher'), slug=slug)
 
     is_saved = False
     if request.user.is_authenticated:
         is_saved = SavedBook.objects.filter(user=request.user, book=book).exists()
 
     same_cat = list(
-        Book.objects.select_related('category')
+        Book.objects.select_related('category', 'author', 'publisher')
         .filter(category=book.category)
         .exclude(id=book.id)
         .order_by('id')[:4]
     )
     if len(same_cat) < 4:
         others = list(
-            Book.objects.select_related('category')
+            Book.objects.select_related('category', 'author', 'publisher')
             .exclude(id__in=[book.id] + [b.id for b in same_cat])
             .order_by('id')[: 4 - len(same_cat)]
         )
