@@ -31,8 +31,10 @@ def place_order(user, payload: dict) -> LoanOrder:
         raise ValidationError('অর্ডার সম্পন্ন করতে সক্রিয় সদস্য হতে হবে।')
 
     cart = get_or_create_cart(user)
+    rules = get_effective_rules()
+    purchase_enabled = bool(rules.get('BOOK_PURCHASE_ENABLED', True))
     borrow_entries = list(cart.borrow_items.select_related('book').all())
-    buy_entries = list(cart.buy_items.select_related('book').all())
+    buy_entries = list(cart.buy_items.select_related('book').all()) if purchase_enabled else []
 
     if not borrow_entries and not buy_entries:
         raise ValidationError('আপনার চেকআউট তালিকা খালি। আগে লাইব্রেরি থেকে বই বাছাই করুন।')

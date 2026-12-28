@@ -141,6 +141,9 @@
 
     updateSaveButton(book, store);
     renderActionBoxes(book, store, layout);
+    fetchFeatureFlags(function () {
+      renderActionBoxes(book, store, layout);
+    });
     renderRelatedBooks(book, data, store, layout);
   }
 
@@ -151,6 +154,23 @@
     saveBtn.innerHTML = saved
       ? '<i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i><span>সংরক্ষিত আছে</span>'
       : '<i class="bi bi-bookmark" aria-hidden="true"></i><span>সংরক্ষণ করুন</span>';
+  }
+
+  let bookPurchaseEnabled = true;
+
+  function fetchFeatureFlags(onReady) {
+    const apiUrl = (window.SPHOTIK_API_BASE
+      ? window.SPHOTIK_API_BASE.replace(/\/$/, '') + '/api/courier-fees/'
+      : (window.location.port === '8000' ? '/api/courier-fees/' : 'http://127.0.0.1:8000/api/courier-fees/'));
+    fetch(apiUrl)
+      .then(function (r) { return r.json(); })
+      .then(function (payload) {
+        if (payload && payload.courier_fees && typeof payload.courier_fees.book_purchase_enabled === 'boolean') {
+          bookPurchaseEnabled = payload.courier_fees.book_purchase_enabled;
+          if (typeof onReady === 'function') onReady();
+        }
+      })
+      .catch(function () {});
   }
 
   function renderActionBoxes(book, store, layout) {
@@ -165,7 +185,8 @@
       return i.bookId === book.id;
     });
 
-    const colClass = book.can_buy_new ? 'col-md-6' : 'col-12';
+    const canShowBuy = Boolean(book.can_buy_new && bookPurchaseEnabled);
+    const colClass = canShowBuy ? 'col-md-6' : 'col-12';
 
     /* ---- Box 1: বইটি ধার নিন (Borrow) ---- */
     let borrowBtnHtml = '';
@@ -218,9 +239,9 @@
         '</div>' +
       '</div>';
 
-    /* ---- Box 2: নতুন কপি কিনুন (Buy New Copy — shown if can_buy_new) ---- */
+    /* ---- Box 2: নতুন কপি কিনুন (Buy New Copy — shown if enabled & can_buy_new) ---- */
     let buyBoxHtml = '';
-    if (book.can_buy_new) {
+    if (canShowBuy) {
       const buyBtnHtml = isActive
         ? '<button type="button" id="addToBuyBtn" class="btn btn-sphotik-outline w-100">' +
             '<i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কার্টে যোগ করুন' +

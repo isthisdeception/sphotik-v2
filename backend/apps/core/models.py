@@ -143,11 +143,16 @@ class DeliveryFeeConfig(models.Model):
         default=1,
         help_text='Per-order library service fee for borrowed books (৳).',
     )
+    book_purchase_enabled = models.BooleanField(
+        'Book Purchase Service (বই কেনার সার্ভিস)',
+        default=True,
+        help_text='Turn OFF to hide and disable all "Buy New Copy" options across the entire website.',
+    )
     updated_at = models.DateTimeField('Updated at', auto_now=True)
 
     class Meta:
-        verbose_name = 'Courier & Fee Setting'
-        verbose_name_plural = 'Courier & Fee Settings'
+        verbose_name = 'Site & Courier Setting'
+        verbose_name_plural = 'Site & Courier Settings'
 
     def save(self, *args, **kwargs):
         self.courier_dhaka_inside_bdt = int(self.dhaka_inside_send_fee_bdt or 0) + int(self.dhaka_inside_return_fee_bdt or 0)
@@ -175,6 +180,7 @@ class DeliveryFeeConfig(models.Model):
             'dhaka_inside_note_bn': self.dhaka_inside_note_bn,
             'dhaka_outside_note_bn': self.dhaka_outside_note_bn,
             'service_fee_bdt': self.service_fee_bdt,
+            'book_purchase_enabled': bool(self.book_purchase_enabled),
         }
 
 
@@ -203,8 +209,13 @@ def get_delivery_fee_config() -> DeliveryFeeConfig:
         return cfg
 
 
+def is_book_purchase_enabled() -> bool:
+    """Return True if the Book Purchase ('Buy New Copy') service is enabled in Admin."""
+    return bool(get_delivery_fee_config().book_purchase_enabled)
+
+
 def get_effective_rules() -> dict:
-    """Return SPHOTIK_RULES merged with live database-edited send/return courier & service fees."""
+    """Return SPHOTIK_RULES merged with live database-edited send/return courier, fees & feature flags."""
     from django.conf import settings
 
     rules = dict(settings.SPHOTIK_RULES)
@@ -216,4 +227,5 @@ def get_effective_rules() -> dict:
     rules['COURIER_DHAKA_OUTSIDE_RETURN_BDT'] = cfg.dhaka_outside_return_fee_bdt
     rules['COURIER_DHAKA_OUTSIDE_BDT'] = cfg.courier_dhaka_outside_bdt
     rules['SERVICE_FEE_BDT'] = cfg.service_fee_bdt
+    rules['BOOK_PURCHASE_ENABLED'] = bool(cfg.book_purchase_enabled)
     return rules

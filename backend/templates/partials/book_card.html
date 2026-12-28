@@ -20,7 +20,7 @@
             </span>
           {% endif %}
         </div>
-        {% if book.can_buy_new %}
+        {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
           <div class="mt-2">
             <span class="sphotik-badge badge-neutral" style="font-size: 0.72rem;">নতুন কপি কেনা যাবে</span>
           </div>

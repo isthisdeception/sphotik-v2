@@ -12,8 +12,28 @@
     categories: [], // selected category slugs
     availableOnly: false,
     buyableOnly: false,
-    sort: 'newest' // 'newest' | 'price_asc' | 'price_desc'
+    sort: 'newest', // 'newest' | 'price_asc' | 'price_desc'
+    bookPurchaseEnabled: true
   };
+
+  function fetchCatalogFeatureFlags(data, store, layout) {
+    const apiUrl = (window.SPHOTIK_API_BASE
+      ? window.SPHOTIK_API_BASE.replace(/\/$/, '') + '/api/courier-fees/'
+      : (window.location.port === '8000' ? '/api/courier-fees/' : 'http://127.0.0.1:8000/api/courier-fees/'));
+    fetch(apiUrl)
+      .then(function (r) { return r.json(); })
+      .then(function (payload) {
+        if (payload && payload.courier_fees && typeof payload.courier_fees.book_purchase_enabled === 'boolean') {
+          filterState.bookPurchaseEnabled = payload.courier_fees.book_purchase_enabled;
+          if (!filterState.bookPurchaseEnabled) {
+            filterState.buyableOnly = false;
+          }
+          renderFilterPanels(data, layout);
+          applyAndRender(data, store, layout);
+        }
+      })
+      .catch(function () {});
+  }
 
   function initCatalogPage() {
     const data = window.SphotikData;
@@ -25,6 +45,7 @@
     renderFilterPanels(data, layout);
     bindTopControls();
     applyAndRender(data, store, layout);
+    fetchCatalogFeatureFlags(data, store, layout);
   }
 
   function readInitialUrlParams(data) {
@@ -75,13 +96,15 @@
         '</div>' +
       '</div>' +
 
-      '<div class="sphotik-filter-group">' +
-        '<h2 class="h6 mb-2">ক্রয় সুবিধা</h2>' +
-        '<div class="form-check">' +
-          '<input class="form-check-input" type="checkbox" id="' + prefix + '-buyable" data-filter-buyable ' + (filterState.buyableOnly ? 'checked' : '') + '>' +
-          '<label class="form-check-label small" for="' + prefix + '-buyable">নতুন কপি কেনা যাবে</label>' +
-        '</div>' +
-      '</div>'
+      (filterState.bookPurchaseEnabled
+        ? '<div class="sphotik-filter-group">' +
+            '<h2 class="h6 mb-2">ক্রয় সুবিধা</h2>' +
+            '<div class="form-check">' +
+              '<input class="form-check-input" type="checkbox" id="' + prefix + '-buyable" data-filter-buyable ' + (filterState.buyableOnly ? 'checked' : '') + '>' +
+              '<label class="form-check-label small" for="' + prefix + '-buyable">নতুন কপি কেনা যাবে</label>' +
+            '</div>' +
+          '</div>'
+        : '')
     );
   }
 
@@ -331,7 +354,7 @@
 
     gridEl.innerHTML = books.map(function (book) {
       const avail = book.available_copies > 0;
-      const buyTag = book.can_buy_new
+      const buyTag = (filterState.bookPurchaseEnabled && book.can_buy_new)
         ? '<div class="mt-2"><span class="sphotik-badge badge-neutral" style="font-size: 0.72rem;">নতুন কপি কেনা যাবে</span></div>'
         : '';
 

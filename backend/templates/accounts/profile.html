@@ -235,7 +235,7 @@
                   <div class="small text-muted-ink">{{ entry.author_bn_snapshot }} · মূল দাম {{ entry.mrp_snapshot|format_bdt }}</div>
                 </div>
               </div>
-              {% if entry.book and entry.book.can_buy_new %}
+              {% if BOOK_PURCHASE_ENABLED and entry.book and entry.book.can_buy_new %}
                 <button type="button" class="btn btn-sphotik-outline btn-sm" data-buy-book-id="{{ entry.book.id }}">
                   নতুন কপি কিনুন ({{ entry.book.sale_price|format_bdt }})
                 </button>
@@ -265,7 +265,9 @@
               </button>
             {% endif %}
           </div>
-          <span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳0 ডেলিভারিতে পাবেন</span>
+          {% if BOOK_PURCHASE_ENABLED %}
+            <span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳0 ডেলিভারিতে পাবেন</span>
+          {% endif %}
         </div>
       </div>
     {% endif %}
@@ -316,38 +318,40 @@
         {% endif %}
       </div>
 
-      <div class="sphotik-card overflow-hidden">
-        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
-          <h2 class="h6 mb-0">কেনা নতুন বইয়ের তালিকা</h2>
-          <span class="small text-muted-ink">{{ purchased_books|length|to_bn }}টি অর্ডার আইটেম</span>
-        </div>
-        {% if purchased_books %}
-          <div class="table-responsive">
-            <table class="table sphotik-table">
-              <thead><tr><th>তারিখ</th><th>কেনা নতুন বই</th><th>ডেলিভারি</th><th class="text-end">পরিশোধিত</th></tr></thead>
-              <tbody>
-                {% for p in purchased_books %}
-                  <tr>
-                    <td class="small text-muted-ink text-nowrap">{{ p.purchased_at|format_date_bn }}</td>
-                    <td>
-                      {% if p.book %}
-                        <a href="{% url 'library:book_detail' p.book.slug %}" class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
-                      {% else %}
-                        <span class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
-                      {% endif %}
-                      <span class="small text-muted-ink">{{ p.author_bn_snapshot }}</span>
-                    </td>
-                    <td class="small text-brand">ফ্রি (৳0)</td>
-                    <td class="text-end fw-semibold">{{ p.subtotal_bdt|format_bdt }}</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+      {% if BOOK_PURCHASE_ENABLED or purchased_books %}
+        <div class="sphotik-card overflow-hidden">
+          <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">কেনা নতুন বইয়ের তালিকা</h2>
+            <span class="small text-muted-ink">{{ purchased_books|length|to_bn }}টি অর্ডার আইটেম</span>
           </div>
-        {% else %}
-          <div class="p-4 text-center small text-muted-ink">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
-        {% endif %}
-      </div>
+          {% if purchased_books %}
+            <div class="table-responsive">
+              <table class="table sphotik-table">
+                <thead><tr><th>তারিখ</th><th>কেনা নতুন বই</th><th>ডেলিভারি</th><th class="text-end">পরিশোধিত</th></tr></thead>
+                <tbody>
+                  {% for p in purchased_books %}
+                    <tr>
+                      <td class="small text-muted-ink text-nowrap">{{ p.purchased_at|format_date_bn }}</td>
+                      <td>
+                        {% if p.book %}
+                          <a href="{% url 'library:book_detail' p.book.slug %}" class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
+                        {% else %}
+                          <span class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
+                        {% endif %}
+                        <span class="small text-muted-ink">{{ p.author_bn_snapshot }}</span>
+                      </td>
+                      <td class="small text-brand">ফ্রি (৳0)</td>
+                      <td class="text-end fw-semibold">{{ p.subtotal_bdt|format_bdt }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center small text-muted-ink">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
 
     <!-- ট্যাব 2: সংরক্ষিত বই -->

@@ -166,6 +166,15 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
 
 
 def validate_add_buy(user, book: Book) -> ValidationResult:
+    from apps.core.models import is_book_purchase_enabled
+
+    if not is_book_purchase_enabled():
+        return ValidationResult(
+            ok=False,
+            code='PURCHASE_DISABLED',
+            message_bn='নতুন বই কেনার সার্ভিসটি বর্তমানে সাময়িকভাবে বন্ধ আছে।',
+        )
+
     if not book.can_buy_new:
         return ValidationResult(
             ok=False,

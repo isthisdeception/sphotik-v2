@@ -120,10 +120,17 @@
         </div>
         <div class="col-md-4 sphotik-step-col">
           <div class="sphotik-step-num">02</div>
-          <h3 class="h5 mb-2">বই ধার নিন (বা নতুন কিনুন)</h3>
-          <p class="small text-muted-ink mb-0">
-            মাত্র ৳1 সেবা ফি + কুরিয়ার চার্জে 30 দিনের জন্য। চাইলে সাথে ডিসকাউন্টে নতুন কপি নিন—অতিরিক্ত ডেলিভারি চার্জ ৳0।
-          </p>
+          {% if BOOK_PURCHASE_ENABLED %}
+            <h3 class="h5 mb-2">বই ধার নিন (বা নতুন কিনুন)</h3>
+            <p class="small text-muted-ink mb-0">
+              মাত্র ৳1 সেবা ফি + কুরিয়ার চার্জে 30 দিনের জন্য। চাইলে সাথে ডিসকাউন্টে নতুন কপি নিন—অতিরিক্ত ডেলিভারি চার্জ ৳0।
+            </p>
+          {% else %}
+            <h3 class="h5 mb-2">বই ধার নিন</h3>
+            <p class="small text-muted-ink mb-0">
+              মাত্র ৳1 সেবা ফি + কুরিয়ার চার্জে 30 দিনের জন্য আপনার পছন্দের বই ধার নিন।
+            </p>
+          {% endif %}
         </div>
         <div class="col-md-4 sphotik-step-col">
           <div class="sphotik-step-num">03</div>

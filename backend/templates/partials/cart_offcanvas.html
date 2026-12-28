@@ -3,7 +3,7 @@
   <div class="offcanvas-header">
     <div>
       <h2 class="offcanvas-title h5 mb-0" id="sphotikCartOffcanvasLabel">আপনার বইয়ের ব্যাগ</h2>
-      <div class="small text-muted-ink">ধারের বই ও নতুন কপি একসাথে</div>
+      <div class="small text-muted-ink">{% if BOOK_PURCHASE_ENABLED %}ধারের বই ও নতুন কপি একসাথে{% else %}আপনার ধারের বইয়ের তালিকা{% endif %}</div>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="বন্ধ করুন"></button>
   </div>

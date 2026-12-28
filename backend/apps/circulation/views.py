@@ -47,10 +47,13 @@ def _parse_body(request) -> dict:
 
 def serialize_cart(user) -> dict:
     rules = get_effective_rules()
+    purchase_enabled = bool(rules.get('BOOK_PURCHASE_ENABLED', True))
+
     if not user or not user.is_authenticated:
         return {
             'authenticated': False,
             'is_active_member': False,
+            'book_purchase_enabled': purchase_enabled,
             'total_count': 0,
             'total_count_bn': '0',
             'borrow_items': [],
@@ -68,7 +71,7 @@ def serialize_cart(user) -> dict:
 
     cart = get_or_create_cart(user)
     borrow_qs = list(cart.borrow_items.select_related('book', 'book__category').all())
-    buy_qs = list(cart.buy_items.select_related('book', 'book__category').all())
+    buy_qs = list(cart.buy_items.select_related('book', 'book__category').all()) if purchase_enabled else []
     metrics = get_borrow_metrics(user, cart)
 
     borrow_items = [
@@ -124,6 +127,7 @@ def serialize_cart(user) -> dict:
     return {
         'authenticated': True,
         'is_active_member': user.is_active_member,
+        'book_purchase_enabled': purchase_enabled,
         'total_count': total_count,
         'total_count_bn': to_bn(total_count),
         'borrow_items': borrow_items,
@@ -231,6 +235,12 @@ def api_cart_buy_add(request):
 def api_cart_buy_update(request):
     if not request.user.is_authenticated:
         return JsonResponse({'ok': False, 'message_bn': 'আগে লগইন করুন।'}, status=401)
+    from apps.core.models import is_book_purchase_enabled
+    if not is_book_purchase_enabled():
+        return JsonResponse(
+            {'ok': False, 'message_bn': 'নতুন বই কেনার সার্ভিসটি বর্তমানে সাময়িকভাবে বন্ধ আছে।', 'cart': serialize_cart(request.user)},
+            status=400,
+        )
 
     body = _parse_body(request)
     book_id = body.get('book_id')
@@ -281,7 +291,8 @@ def checkout_view(request):
 
     cart = get_or_create_cart(request.user)
     borrow_items = list(cart.borrow_items.select_related('book').all())
-    buy_items = list(cart.buy_items.select_related('book').all())
+    purchase_enabled = bool(rules.get('BOOK_PURCHASE_ENABLED', True))
+    buy_items = list(cart.buy_items.select_related('book').all()) if purchase_enabled else []
 
     if not borrow_items and not buy_items:
         return render(request, 'circulation/checkout.html', {'gate': 'empty'})

@@ -170,3 +170,72 @@ class SphotikCoreStep1Tests(TestCase):
         with self.assertRaises(ValidationError) as ctx:
             process_book_photo(_FakeOversizedFile())
         self.assertIn('30 MB', ctx.exception.messages[0])
+
+    def test_one_click_book_purchase_toggle_controls_entire_site_and_api(self):
+        from apps.accounts.models import User
+        from apps.core.models import get_delivery_fee_config
+        from apps.library.models import Book, Category
+
+        admin_user = User.objects.create_superuser(
+            username='toggle_admin',
+            email='toggle_admin@sphotik.com',
+            password='password123',
+        )
+        member = User.objects.create_user(
+            email='toggle_member@sphotik.com',
+            password='password123',
+            full_name_bn='সদস্য টেস্ট',
+            membership_status=User.MembershipStatus.ACTIVE,
+            borrow_limit_bdt=2000,
+        )
+        cat = Category.objects.create(name_bn='উপন্যাস', name_en='Novel')
+        book = Book.objects.create(
+            title_bn='পদ্মা নদীর মাঝি',
+            author_bn='মানিক বন্দ্যোপাধ্যায়',
+            category=cat,
+            mrp=400,
+            can_buy_new=True,
+            sale_discount_percent=20,
+            available_copies=2,
+            total_copies=2,
+        )
+
+        cfg = get_delivery_fee_config()
+        self.assertTrue(cfg.book_purchase_enabled)
+
+        # ON by default: book detail, catalog, rules, and API show purchase option
+        self.assertContains(self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug})), 'নতুন কপি কিনুন')
+        self.assertContains(self.client.get(reverse('library:catalog')), 'ক্রয় সুবিধা')
+        self.assertContains(self.client.get(reverse('rules')), 'id="chapter-5"')
+        self.assertTrue(self.client.get(reverse('api_courier_fees')).json()['courier_fees']['book_purchase_enabled'])
+
+        # 1-click Admin POST turns Book Purchase OFF
+        self.client.force_login(admin_user)
+        changelist_url = reverse('admin:core_deliveryfeeconfig_changelist')
+        toggle_resp = self.client.post(changelist_url, {'_toggle_book_purchase': str(cfg.pk)})
+        self.assertEqual(toggle_resp.status_code, 302)
+
+        cfg.refresh_from_db()
+        self.assertFalse(cfg.book_purchase_enabled)
+
+        # OFF: UI hides buy module everywhere and API blocks adding buy items
+        self.assertNotContains(self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug})), 'নতুন কপি কিনুন')
+        self.assertNotContains(self.client.get(reverse('library:catalog')), 'ক্রয় সুবিধা')
+        self.assertNotContains(self.client.get(reverse('rules')), 'id="chapter-5"')
+        self.assertFalse(self.client.get(reverse('api_courier_fees')).json()['courier_fees']['book_purchase_enabled'])
+
+        self.client.force_login(member)
+        add_resp = self.client.post(
+            reverse('circulation:api_cart_buy_add'),
+            {'book_id': book.id, 'quantity': 1},
+        )
+        self.assertEqual(add_resp.status_code, 400)
+        self.assertEqual(add_resp.json()['code'], 'PURCHASE_DISABLED')
+
+        # 1-click Admin POST turns Book Purchase back ON
+        self.client.force_login(admin_user)
+        toggle_on = self.client.post(changelist_url, {'_toggle_book_purchase': str(cfg.pk)})
+        self.assertEqual(toggle_on.status_code, 302)
+        cfg.refresh_from_db()
+        self.assertTrue(cfg.book_purchase_enabled)
+        self.assertContains(self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug})), 'নতুন কপি কিনুন')

@@ -74,8 +74,10 @@ def catalog_view(request):
     selected_categories = [
         slug.strip() for slug in request.GET.getlist('category') if slug.strip() and slug.strip() != 'all'
     ]
+    from apps.core.models import is_book_purchase_enabled
+
     available_only = request.GET.get('available') in ('1', 'true', 'on')
-    buyable_only = request.GET.get('buyable') in ('1', 'true', 'on')
+    buyable_only = (request.GET.get('buyable') in ('1', 'true', 'on')) and is_book_purchase_enabled()
     sort = request.GET.get('sort') or 'newest'
     if sort not in ('newest', 'price_asc', 'price_desc'):
         sort = 'newest'

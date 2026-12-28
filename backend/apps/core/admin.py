@@ -1,4 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponseRedirect
+from django.utils.html import format_html
 
 from apps.core.models import DeliveryFeeConfig, PaymentMethod
 
@@ -7,6 +10,7 @@ from apps.core.models import DeliveryFeeConfig, PaymentMethod
 class DeliveryFeeConfigAdmin(admin.ModelAdmin):
     list_display = (
         'config_label',
+        'book_purchase_toggle',
         'dhaka_inside_send_fee_bdt',
         'dhaka_inside_return_fee_bdt',
         'inside_total_display',
@@ -26,6 +30,10 @@ class DeliveryFeeConfigAdmin(admin.ModelAdmin):
     )
     readonly_fields = ('courier_dhaka_inside_bdt', 'courier_dhaka_outside_bdt', 'updated_at')
     fieldsets = (
+        ('Service Modules (সার্ভিস কন্ট্রোল)', {
+            'fields': ('book_purchase_enabled',),
+            'description': 'Uncheck (or use the 1-click button on the list page) to completely hide & disable book purchasing across the website.',
+        }),
         ('Inside Dhaka (ঢাকার ভেতরে)', {
             'fields': (
                 ('dhaka_inside_send_fee_bdt', 'dhaka_inside_return_fee_bdt', 'courier_dhaka_inside_bdt'),
@@ -45,9 +53,53 @@ class DeliveryFeeConfigAdmin(admin.ModelAdmin):
         }),
     )
 
+    def changelist_view(self, request, extra_context=None):
+        if request.method == 'POST' and '_toggle_book_purchase' in request.POST:
+            if not self.has_change_permission(request):
+                raise PermissionDenied
+            pk = request.POST.get('_toggle_book_purchase')
+            cfg = DeliveryFeeConfig.objects.filter(pk=pk).first()
+            if cfg:
+                cfg.book_purchase_enabled = not cfg.book_purchase_enabled
+                cfg.save(update_fields=['book_purchase_enabled', 'updated_at'])
+                if cfg.book_purchase_enabled:
+                    self.message_user(
+                        request,
+                        'Book Purchase Service (বই কেনার সার্ভিস) is now ON (চালু করা হয়েছে).',
+                        level=messages.SUCCESS,
+                    )
+                else:
+                    self.message_user(
+                        request,
+                        'Book Purchase Service (বই কেনার সার্ভিস) is now OFF (বন্ধ করা হয়েছে).',
+                        level=messages.WARNING,
+                    )
+            return HttpResponseRedirect(request.get_full_path())
+        return super().changelist_view(request, extra_context=extra_context)
+
     @admin.display(description='Configuration')
     def config_label(self, obj):
-        return 'Courier & Service Fees'
+        return 'Site & Courier Settings'
+
+    @admin.display(description='Book Purchase (বই কেনা)')
+    def book_purchase_toggle(self, obj):
+        if obj.book_purchase_enabled:
+            return format_html(
+                '<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">'
+                '<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">● ON</span>'
+                '<button type="submit" name="_toggle_book_purchase" value="{}" '
+                'style="padding:3px 9px;border-radius:5px;border:1px solid #DC2626;background:#FEF2F2;color:#B91C1C;font-size:11px;font-weight:600;cursor:pointer;">'
+                'Turn OFF</button></span>',
+                obj.pk,
+            )
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">'
+            '<span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">● OFF</span>'
+            '<button type="submit" name="_toggle_book_purchase" value="{}" '
+            'style="padding:3px 9px;border-radius:5px;border:1px solid #15803D;background:#15803D;color:#FFFFFF;font-size:11px;font-weight:600;cursor:pointer;">'
+            'Turn ON</button></span>',
+            obj.pk,
+        )
 
     @admin.display(description='Inside Total')
     def inside_total_display(self, obj):

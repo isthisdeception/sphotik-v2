@@ -83,7 +83,7 @@
         <!-- একীভূত ধার ও নতুন কপি ক্রয় বক্স -->
         <div class="row g-3 mb-4">
           <!-- বক্স 1: বইটি ধার নিন -->
-          <div class="{% if book.can_buy_new %}col-md-6{% else %}col-12{% endif %}">
+          <div class="{% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}col-md-6{% else %}col-12{% endif %}">
             <div class="book-action-box book-action-box-borrow">
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <h2 class="h6 mb-0">বইটি ধার নিন</h2>
@@ -122,8 +122,8 @@
             </div>
           </div>
 
-          <!-- বক্স 2: নতুন কপি কিনুন -->
-          {% if book.can_buy_new %}
+          {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
+            <!-- বক্স 2: নতুন কপি কিনুন -->
             <div class="col-md-6">
               <div class="book-action-box">
                 <div class="d-flex align-items-center justify-content-between mb-2">

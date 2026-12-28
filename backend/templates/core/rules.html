@@ -23,9 +23,11 @@
           <a class="nav-link" href="#chapter-2">02. বই প্রদান ও লাইব্রেরি উন্নয়ন তহবিল</a>
           <a class="nav-link" href="#chapter-3">03. বই ধার নেওয়া, সীমা ও 30 দিন সময়সীমা</a>
           <a class="nav-link" href="#chapter-4">04. সেবা ফি (৳1) ও কুরিয়ার চার্জ</a>
-          <a class="nav-link" href="#chapter-5">05. ধারের সাথে ডিসকাউন্টে নতুন বই কেনা</a>
-          <a class="nav-link" href="#chapter-6">06. বই ফেরত, সময় বাড়ানো ও বইয়ের যত্ন</a>
-          <a class="nav-link" href="#chapter-7">07. গোপনীয়তা, শর্তাবলি ও যোগাযোগ</a>
+          {% if BOOK_PURCHASE_ENABLED %}
+            <a class="nav-link" href="#chapter-5">05. ধারের সাথে ডিসকাউন্টে নতুন বই কেনা</a>
+          {% endif %}
+          <a class="nav-link" href="#chapter-6">{% if BOOK_PURCHASE_ENABLED %}06{% else %}05{% endif %}. বই ফেরত, সময় বাড়ানো ও বইয়ের যত্ন</a>
+          <a class="nav-link" href="#chapter-7">{% if BOOK_PURCHASE_ENABLED %}07{% else %}06{% endif %}. গোপনীয়তা, শর্তাবলি ও যোগাযোগ</a>
         </nav>
       </div>
     </aside>
@@ -77,18 +79,20 @@
           </ul>
         </section>
 
-        <section id="chapter-5" class="rules-chapter">
-          <p class="eyebrow-label mb-1">অধ্যায় 05</p>
-          <h2 class="h4 mb-3">ধারের সাথে ডিসকাউন্টে নতুন বই কেনা</h2>
-          <ul class="text-muted-ink mb-0">
-            <li><strong class="text-ink">সক্রিয় সদস্যের বিশেষ সুবিধা:</strong> যেকোনো সক্রিয় সদস্য বই ধার নেওয়ার সময় লাইব্রেরির তালিকাভুক্ত যেকোনো বইয়ের একদম <strong class="text-ink">নতুন কপি</strong> অ্যাডমিন নির্ধারিত বিশেষ ডিসকাউন্টে কিনতে পারবেন।</li>
-            <li><strong class="text-ink">অতিরিক্ত ডেলিভারি চার্জ ৳0:</strong> কেনা নতুন বইগুলো আপনার ধার নেওয়া বইয়ের প্যাকেটের সাথেই পাঠানো হবে—এর জন্য কোনো বাড়তি ডেলিভারি চার্জ লাগবে না।</li>
-            <li><strong class="text-ink">স্থায়ী মালিকানা:</strong> কেনা নতুন কপিগুলো আপনার ব্যক্তিগত সংগ্রহের জন্য; এগুলো ফেরত দেওয়ার প্রয়োজন নেই এবং আপনার ধারের সীমা থেকেও এর মূল্য কাটা হবে না।</li>
-          </ul>
-        </section>
+        {% if BOOK_PURCHASE_ENABLED %}
+          <section id="chapter-5" class="rules-chapter">
+            <p class="eyebrow-label mb-1">অধ্যায় 05</p>
+            <h2 class="h4 mb-3">ধারের সাথে ডিসকাউন্টে নতুন বই কেনা</h2>
+            <ul class="text-muted-ink mb-0">
+              <li><strong class="text-ink">সক্রিয় সদস্যের বিশেষ সুবিধা:</strong> যেকোনো সক্রিয় সদস্য বই ধার নেওয়ার সময় লাইব্রেরির তালিকাভুক্ত যেকোনো বইয়ের একদম <strong class="text-ink">নতুন কপি</strong> অ্যাডমিন নির্ধারিত বিশেষ ডিসকাউন্টে কিনতে পারবেন।</li>
+              <li><strong class="text-ink">অতিরিক্ত ডেলিভারি চার্জ ৳0:</strong> কেনা নতুন বইগুলো আপনার ধার নেওয়া বইয়ের প্যাকেটের সাথেই পাঠানো হবে—এর জন্য কোনো বাড়তি ডেলিভারি চার্জ লাগবে না।</li>
+              <li><strong class="text-ink">স্থায়ী মালিকানা:</strong> কেনা নতুন কপিগুলো আপনার ব্যক্তিগত সংগ্রহের জন্য; এগুলো ফেরত দেওয়ার প্রয়োজন নেই এবং আপনার ধারের সীমা থেকেও এর মূল্য কাটা হবে না।</li>
+            </ul>
+          </section>
+        {% endif %}
 
         <section id="chapter-6" class="rules-chapter">
-          <p class="eyebrow-label mb-1">অধ্যায় 06</p>
+          <p class="eyebrow-label mb-1">অধ্যায় {% if BOOK_PURCHASE_ENABLED %}06{% else %}05{% endif %}</p>
           <h2 class="h4 mb-3">বই ফেরত, সময় বাড়ানো ও বইয়ের যত্ন</h2>
           <ul class="text-muted-ink mb-0">
             <li><strong class="text-ink">সহজ ফেরত পিকআপ:</strong> পড়া শেষ হলে <a href="{% url 'accounts:profile' %}" class="text-brand fw-medium">আমার প্রোফাইল</a> থেকে এক ক্লিকে <em>বই ফেরত দেওয়ার অনুরোধ করুন</em> বাটনে চাপ দিয়ে পছন্দের তারিখ ও সময় জানান—আমাদের কুরিয়ার আপনার ঠিকানা থেকে বই সংগ্রহ করে নেবে।</li>
@@ -99,7 +103,7 @@
         </section>
 
         <section id="chapter-7" class="rules-chapter">
-          <p class="eyebrow-label mb-1">অধ্যায় 07</p>
+          <p class="eyebrow-label mb-1">অধ্যায় {% if BOOK_PURCHASE_ENABLED %}07{% else %}06{% endif %}</p>
           <h2 class="h4 mb-3">গোপনীয়তা, শর্তাবলি ও যোগাযোগ</h2>
           <ul class="text-muted-ink mb-4">
             <li><strong class="text-ink">তথ্যের গোপনীয়তা:</strong> সদস্যদের নাম, ফোন নম্বর ও ডেলিভারি ঠিকানা কেবল বই আদান-প্রদান ও কুরিয়ার সেবার কাজেই ব্যবহৃত হয় এবং কোনো তৃতীয় পক্ষের সাথে বাণিজ্যিকভাবে ভাগাভাগি করা হয় না।</li>

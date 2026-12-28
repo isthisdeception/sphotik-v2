@@ -25,27 +25,35 @@ def _get_nav_categories():
         return DEFAULT_NAV_CATEGORIES
 
 
-def _get_nav_cart_count(request) -> int:
+def _get_nav_cart_count(request, purchase_enabled: bool = True) -> int:
     if not getattr(request, 'user', None) or not request.user.is_authenticated:
         return 0
     try:
         from apps.circulation.models import Cart
 
         cart = Cart.objects.filter(user=request.user).prefetch_related('buy_items').first()
-        return cart.total_item_count if cart else 0
+        if not cart:
+            return 0
+        if not purchase_enabled:
+            return cart.borrow_items.count()
+        return cart.total_item_count
     except Exception:
         return 0
 
 
 def sphotik_globals(request):
-    """Provide brand links, live courier rules, nav categories, and cart count to base.html on every page."""
+    """Provide brand links, live courier rules, feature toggles, nav categories, and cart count."""
     from apps.core.models import get_delivery_fee_config, get_effective_rules
+
+    cfg = get_delivery_fee_config()
+    purchase_enabled = bool(cfg.book_purchase_enabled)
 
     return {
         'SPHOTIK_WHATSAPP_URL': f'https://wa.me/{settings.SPHOTIK_WHATSAPP_NUMBER}',
         'SPHOTIK_CONTACT_EMAIL': settings.SPHOTIK_CONTACT_EMAIL,
         'SPHOTIK_RULES': get_effective_rules(),
-        'courier_config': get_delivery_fee_config(),
+        'courier_config': cfg,
+        'BOOK_PURCHASE_ENABLED': purchase_enabled,
         'nav_categories': _get_nav_categories(),
-        'nav_cart_count': _get_nav_cart_count(request),
+        'nav_cart_count': _get_nav_cart_count(request, purchase_enabled=purchase_enabled),
     }
