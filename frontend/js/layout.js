@@ -605,6 +605,11 @@
     const store = getStore();
     const user = store.getCurrentUser();
     const page = getCurrentPageFile();
+    if (page === 'book.html') {
+      const existing = document.getElementById('sphotikMobileBottomWrap');
+      if (existing) existing.remove();
+      return;
+    }
     const cartCount = store.getCartTotalCount();
     const isHome = page === 'index.html';
     const isAccount = page === 'profile.html' || page === 'login.html' || page === 'signup.html';

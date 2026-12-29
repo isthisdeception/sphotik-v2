@@ -59,7 +59,7 @@
     });
   }
 
-  function syncBorrowButtons(cart) {
+  function syncCartButtons(cart) {
     var borrowIds = {};
     (cart.borrow_items || []).forEach(function (item) {
       borrowIds[String(item.book_id)] = true;
@@ -85,11 +85,39 @@
         btn.innerHTML = btn.dataset.defaultHtml;
       }
     });
+
+    var buyMap = {};
+    (cart.buy_items || []).forEach(function (item) {
+      buyMap[String(item.book_id)] = item;
+    });
+
+    document.querySelectorAll('[data-buy-book-id]').forEach(function (btn) {
+      if (!btn.dataset.defaultHtml) {
+        btn.dataset.defaultHtml = btn.innerHTML;
+        btn.dataset.defaultOutline = btn.classList.contains('btn-sphotik-outline') ? '1' : '0';
+      }
+      var bid = String(btn.getAttribute('data-buy-book-id'));
+      var buyItem = buyMap[bid];
+      if (buyItem) {
+        btn.dataset.inBuyCart = '1';
+        btn.classList.remove('btn-sphotik-outline');
+        btn.classList.add('btn-sphotik');
+        var qtyNote = buyItem.quantity > 1 ? ' (' + esc(buyItem.quantity_bn) + 'টি)' : '';
+        btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> কার্টে যোগ হয়েছে' + qtyNote;
+      } else {
+        btn.dataset.inBuyCart = '0';
+        if (btn.dataset.defaultOutline === '1') {
+          btn.classList.remove('btn-sphotik');
+          btn.classList.add('btn-sphotik-outline');
+        }
+        btn.innerHTML = btn.dataset.defaultHtml;
+      }
+    });
   }
 
   function renderCart(cart) {
     updateBadges(cart);
-    syncBorrowButtons(cart);
+    syncCartButtons(cart);
     var body = document.getElementById('cartOffcanvasBody');
     var footer = document.getElementById('cartOffcanvasFooter');
     if (!body || !footer) return;
@@ -279,10 +307,23 @@
       var buyBtn = e.target.closest('[data-buy-book-id]');
       if (buyBtn) {
         e.preventDefault();
+        if (buyBtn.dataset.inBuyCart === '1') {
+          var buyOc = document.getElementById('sphotikCartOffcanvas');
+          if (buyOc && global.bootstrap && global.bootstrap.Offcanvas) {
+            global.bootstrap.Offcanvas.getOrCreateInstance(buyOc).show();
+          }
+          return;
+        }
         var buyId = Number(buyBtn.getAttribute('data-buy-book-id'));
-        postJson('/api/cart/buy/add/', { book_id: buyId, quantity: 1 }).then(function (res) {
-          handleActionResponse(res, 'success');
-        });
+        buyBtn.disabled = true;
+        postJson('/api/cart/buy/add/', { book_id: buyId, quantity: 1 })
+          .then(function (res) {
+            buyBtn.disabled = false;
+            handleActionResponse(res, 'success');
+          })
+          .catch(function () {
+            buyBtn.disabled = false;
+          });
         return;
       }
 

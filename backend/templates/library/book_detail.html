@@ -57,44 +57,6 @@
           {% endif %}
         </p>
 
-        <!-- মেটাডাটা টেবিল -->
-        <div class="sphotik-card px-3 py-2 mb-4">
-          <table class="book-meta-table">
-            <tbody>
-              <tr>
-                <th>প্রকাশনী</th>
-                <td>
-                  {% if book.publisher %}
-                    <a href="{% url 'library:publisher_detail' book.publisher.slug %}" class="text-brand fw-medium text-decoration-underline">{{ book.publisher.name_bn }}</a>
-                  {% else %}
-                    {{ book.publisher_bn|default:'—' }}
-                  {% endif %}
-                </td>
-              </tr>
-              <tr><th>পৃষ্ঠা সংখ্যা</th><td>{{ book.pages|to_bn }} পৃষ্ঠা</td></tr>
-              <tr><th>প্রকাশকাল</th><td>{{ book.year|to_bn }}</td></tr>
-              <tr><th>ভাষা</th><td>{{ book.language_bn }}</td></tr>
-              <tr><th>প্রকৃত মূল্য</th><td>{{ book.mrp|format_bdt }}</td></tr>
-              <tr>
-                <th>প্রাপ্যতা</th>
-                <td>
-                  {% if book.is_available %}
-                    <span class="text-brand">
-                      <span class="status-dot status-dot-available me-1"></span>
-                      এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
-                    </span>
-                  {% else %}
-                    <span style="color: var(--amber-text);">
-                      <span class="status-dot status-dot-loaned me-1"></span>
-                      সব কপি ধারে আছে
-                    </span>
-                  {% endif %}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
         <!-- একীভূত ধার ও নতুন কপি ক্রয় বক্স -->
         <div class="row g-3 mb-4">
           <!-- বক্স 1: বইটি ধার নিন -->
@@ -173,6 +135,44 @@
           {% endif %}
         </div>
 
+        <!-- মেটাডাটা টেবিল (বইয়ের বিস্তারিত তথ্য) -->
+        <div class="sphotik-card px-3 py-2 mb-4">
+          <table class="book-meta-table">
+            <tbody>
+              <tr>
+                <th>প্রকাশনী</th>
+                <td>
+                  {% if book.publisher %}
+                    <a href="{% url 'library:publisher_detail' book.publisher.slug %}" class="text-brand fw-medium text-decoration-underline">{{ book.publisher.name_bn }}</a>
+                  {% else %}
+                    {{ book.publisher_bn|default:'—' }}
+                  {% endif %}
+                </td>
+              </tr>
+              <tr><th>পৃষ্ঠা সংখ্যা</th><td>{{ book.pages|to_bn }} পৃষ্ঠা</td></tr>
+              <tr><th>প্রকাশকাল</th><td>{{ book.year|to_bn }}</td></tr>
+              <tr><th>ভাষা</th><td>{{ book.language_bn }}</td></tr>
+              <tr><th>প্রকৃত মূল্য</th><td>{{ book.mrp|format_bdt }}</td></tr>
+              <tr>
+                <th>প্রাপ্যতা</th>
+                <td>
+                  {% if book.is_available %}
+                    <span class="text-brand">
+                      <span class="status-dot status-dot-available me-1"></span>
+                      এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
+                    </span>
+                  {% else %}
+                    <span style="color: var(--amber-text);">
+                      <span class="status-dot status-dot-loaned me-1"></span>
+                      সব কপি ধারে আছে
+                    </span>
+                  {% endif %}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <!-- বইটি সম্পর্কে -->
         <div class="pt-3 border-top">
           <h2 class="h5 mb-2">বইটি সম্পর্কে</h2>
@@ -202,6 +202,37 @@
     </section>
   {% endif %}
 
+</div>
+{% endblock %}
+
+{% block mobile_bottom_bar %}
+<!-- মোবাইল স্টিকি অ্যাকশন বার (বইয়ের বিস্তারিত পেজে নেভিগেশন বারের পরিবর্তে) -->
+<div class="sphotik-book-sticky-bar d-lg-none" role="region" aria-label="বই ধার ও ক্রয় অ্যাকশন">
+  <div class="sphotik-book-sticky-grid {% if not BOOK_PURCHASE_ENABLED or not book.can_buy_new %}is-single{% endif %}">
+    {% if not book.is_available %}
+      <button type="button" class="btn btn-ghost" disabled>সব কপি ধারে আছে</button>
+    {% elif request.user.is_authenticated and request.user.is_active_member %}
+      <button type="button" class="btn btn-sphotik" data-borrow-book-id="{{ book.id }}">
+        <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন
+      </button>
+    {% else %}
+      <a href="/membership/" class="btn btn-sphotik">
+        <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন
+      </a>
+    {% endif %}
+
+    {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
+      {% if request.user.is_authenticated and request.user.is_active_member %}
+        <button type="button" class="btn btn-sphotik-outline" data-buy-book-id="{{ book.id }}">
+          <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন
+        </button>
+      {% else %}
+        <a href="/membership/" class="btn btn-sphotik-outline">
+          <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন
+        </a>
+      {% endif %}
+    {% endif %}
+  </div>
 </div>
 {% endblock %}
 

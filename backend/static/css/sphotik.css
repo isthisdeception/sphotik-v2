@@ -2081,6 +2081,42 @@ a:hover {
   transform: translateY(-2px);
 }
 
+/* Mobile Sticky Book Detail Action Bar (replaces 5-tab nav on /books/<slug>/) */
+.sphotik-book-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 20px -6px rgba(17, 24, 21, 0.12);
+  padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+}
+
+.sphotik-book-sticky-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.sphotik-book-sticky-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.sphotik-book-sticky-grid .btn {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+}
+
 /* --------------------------------------------------------------------------
    Responsive Refinements
    -------------------------------------------------------------------------- */
