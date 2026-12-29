@@ -119,11 +119,16 @@
       })
       .filter(Boolean);
 
+    const borrowIds = new Set((store.getState().borrowCart || []).map(function (i) { return i.bookId; }));
+
     gridEl.innerHTML = books.map(function (book) {
       const avail = book.available_copies > 0;
-      const actionBtn = avail
-        ? '<button type="button" class="btn btn-sphotik-outline btn-sm w-100" data-card-borrow-id="' + book.id + '"><i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন</button>'
-        : '<button type="button" class="btn btn-ghost btn-sm w-100" disabled>এই মুহূর্তে ধারে আছে</button>';
+      const inCart = borrowIds.has(book.id);
+      const actionBtn = !avail
+        ? '<button type="button" class="btn btn-ghost btn-sm w-100" disabled>এই মুহূর্তে ধারে আছে</button>'
+        : (inCart
+            ? '<button type="button" class="btn btn-sphotik btn-sm w-100" data-card-borrow-id="' + book.id + '" data-in-borrow-cart="1"><i class="bi bi-check2" aria-hidden="true"></i> ব্যাগে যোগ হয়েছে</button>'
+            : '<button type="button" class="btn btn-sphotik-outline btn-sm w-100" data-card-borrow-id="' + book.id + '" data-in-borrow-cart="0"><i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন</button>');
 
       return (
         '<div class="col">' +
@@ -158,8 +163,16 @@
 
     gridEl.querySelectorAll('[data-card-borrow-id]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-in-borrow-cart') === '1') {
+          const oc = document.getElementById('sphotikCartOffcanvas');
+          if (oc && window.bootstrap && window.bootstrap.Offcanvas) {
+            window.bootstrap.Offcanvas.getOrCreateInstance(oc).show();
+          }
+          return;
+        }
         const res = store.addToBorrowCart(Number(btn.getAttribute('data-card-borrow-id')));
         layout.showToast(res.reason_bn, res.ok ? 'success' : 'warning');
+        if (res.ok) renderFeaturedBooks(data, store, layout);
       });
     });
   }

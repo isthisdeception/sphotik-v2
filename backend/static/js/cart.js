@@ -59,8 +59,37 @@
     });
   }
 
+  function syncBorrowButtons(cart) {
+    var borrowIds = {};
+    (cart.borrow_items || []).forEach(function (item) {
+      borrowIds[String(item.book_id)] = true;
+    });
+
+    document.querySelectorAll('[data-borrow-book-id]').forEach(function (btn) {
+      if (!btn.dataset.defaultHtml) {
+        btn.dataset.defaultHtml = btn.innerHTML;
+        btn.dataset.defaultOutline = btn.classList.contains('btn-sphotik-outline') ? '1' : '0';
+      }
+      var bid = String(btn.getAttribute('data-borrow-book-id'));
+      if (borrowIds[bid]) {
+        btn.dataset.inBorrowCart = '1';
+        btn.classList.remove('btn-sphotik-outline');
+        btn.classList.add('btn-sphotik');
+        btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> ব্যাগে যোগ হয়েছে';
+      } else {
+        btn.dataset.inBorrowCart = '0';
+        if (btn.dataset.defaultOutline === '1') {
+          btn.classList.remove('btn-sphotik');
+          btn.classList.add('btn-sphotik-outline');
+        }
+        btn.innerHTML = btn.dataset.defaultHtml;
+      }
+    });
+  }
+
   function renderCart(cart) {
     updateBadges(cart);
+    syncBorrowButtons(cart);
     var body = document.getElementById('cartOffcanvasBody');
     var footer = document.getElementById('cartOffcanvasFooter');
     if (!body || !footer) return;
@@ -69,11 +98,14 @@
     var buyItems = cart.buy_items || [];
 
     if (borrowItems.length === 0 && buyItems.length === 0) {
+      var emptySub = cart.book_purchase_enabled === false
+        ? 'লাইব্রেরি থেকে পছন্দের ধারের বই বাছাই করুন।'
+        : 'লাইব্রেরি থেকে ধারের বই বাছাই করুন; চাইলে সাথে ডিসকাউন্টে নতুন কপিও যোগ করতে পারবেন।';
       body.innerHTML =
         '<div class="text-center py-5 px-3">' +
           '<i class="bi bi-bag text-muted-ink fs-2 d-block mb-2" aria-hidden="true"></i>' +
           '<p class="fw-medium mb-1">আপনার বইয়ের ব্যাগ খালি</p>' +
-          '<p class="small text-muted-ink mb-4">লাইব্রেরি থেকে ধারের বই বাছাই করুন; চাইলে সাথে ডিসকাউন্টে নতুন কপিও যোগ করতে পারবেন।</p>' +
+          '<p class="small text-muted-ink mb-4">' + emptySub + '</p>' +
           '<a href="/catalog/" class="btn btn-sphotik-outline btn-sm btn-pill">লাইব্রেরি ঘুরে দেখুন</a>' +
         '</div>';
       footer.innerHTML = '<a href="/catalog/" class="btn btn-sphotik w-100 btn-pill">বই বাছাই করুন</a>';
@@ -230,10 +262,23 @@
       var borrowBtn = e.target.closest('[data-borrow-book-id]');
       if (borrowBtn) {
         e.preventDefault();
+        if (borrowBtn.dataset.inBorrowCart === '1') {
+          var oc = document.getElementById('sphotikCartOffcanvas');
+          if (oc && global.bootstrap && global.bootstrap.Offcanvas) {
+            global.bootstrap.Offcanvas.getOrCreateInstance(oc).show();
+          }
+          return;
+        }
         var bid = Number(borrowBtn.getAttribute('data-borrow-book-id'));
-        postJson('/api/cart/borrow/add/', { book_id: bid }).then(function (res) {
-          handleActionResponse(res, 'success');
-        });
+        borrowBtn.disabled = true;
+        postJson('/api/cart/borrow/add/', { book_id: bid })
+          .then(function (res) {
+            borrowBtn.disabled = false;
+            handleActionResponse(res, 'success');
+          })
+          .catch(function () {
+            borrowBtn.disabled = false;
+          });
         return;
       }
 
