@@ -210,12 +210,12 @@
     } else if (isActive) {
       borrowBtnHtml =
         '<button type="button" id="addToBorrowBtn" class="btn btn-sphotik book-cta-btn">' +
-        '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0' +
+        '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিয়ে পড়ুন · ৳0' +
         '</button>';
     } else {
       borrowBtnHtml =
         '<a href="membership.html" class="btn btn-sphotik book-cta-btn">' +
-        '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0' +
+        '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিয়ে পড়ুন · ৳0' +
         '</a>';
     }
 
@@ -234,10 +234,10 @@
       if (!isActive) {
         buyBtnHtml =
           '<button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য" aria-label="নতুন কপি কিনুন">' +
-            buyCornerBadge +
-            '<i class="bi bi-cart-plus" aria-hidden="true"></i> ' +
-            '<span>নতুন কপি কিনুন · <strong>' + store.formatBDT(book.sale_price) + '</strong></span>' +
-            buyMrpStrike +
+          buyCornerBadge +
+          '<i class="bi bi-cart-plus" aria-hidden="true"></i> ' +
+          '<span>নতুন কপি কিনুন · <strong>' + store.formatBDT(book.sale_price) + '</strong></span>' +
+          buyMrpStrike +
           '</button>';
       } else if (existingBuy) {
         const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + 'টি)' : '';
@@ -248,10 +248,10 @@
       } else {
         buyBtnHtml =
           '<button type="button" id="addToBuyBtn" class="btn btn-sphotik-outline book-cta-btn" aria-label="নতুন কপি কিনুন">' +
-            buyCornerBadge +
-            '<i class="bi bi-cart-plus" aria-hidden="true"></i> ' +
-            '<span>নতুন কপি কিনুন · <strong>' + store.formatBDT(book.sale_price) + '</strong></span>' +
-            buyMrpStrike +
+          buyCornerBadge +
+          '<i class="bi bi-cart-plus" aria-hidden="true"></i> ' +
+          '<span>নতুন কপি কিনুন · <strong>' + store.formatBDT(book.sale_price) + '</strong></span>' +
+          buyMrpStrike +
           '</button>';
       }
     }

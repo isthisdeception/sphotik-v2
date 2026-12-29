@@ -66,11 +66,11 @@
             <button type="button" class="btn btn-ghost book-cta-btn" disabled>সব কপি ধারে আছে</button>
             {% elif request.user.is_authenticated and request.user.is_active_member %}
             <button type="button" class="btn btn-sphotik book-cta-btn" data-borrow-book-id="{{ book.id }}">
-              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
+              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিয়ে পড়ুন · ৳0
             </button>
             {% else %}
             <a href="/membership/" class="btn btn-sphotik book-cta-btn">
-              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
+              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিয়ে পড়ুন · ৳0
             </a>
             {% endif %}
 

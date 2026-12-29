@@ -1594,15 +1594,15 @@ a:hover {
 
 .btn-sphotik-outline.book-cta-btn:hover .book-cta-mrp,
 .btn-sphotik-outline.book-cta-btn:focus-visible .book-cta-mrp {
-  color: rgba(255, 255, 255, 0.8);
-  text-decoration-color: rgba(255, 255, 255, 0.72);
+  color: #3d4e47;
+  text-decoration-color: #4e6159;
 }
 
 .book-cta-corner-badge {
   position: absolute;
   top: -11px;
   right: 12px;
-  background-color: #2bb673;
+  background-color: var(--brand);
   color: #ffffff;
   border: 1.5px solid var(--bg-paper);
   border-radius: 999px;
@@ -1612,13 +1612,13 @@ a:hover {
   line-height: 1.25;
   letter-spacing: 0.01em;
   pointer-events: none;
-  box-shadow: 0 2px 6px rgba(43, 182, 115, 0.28);
+  box-shadow: 0 2px 6px rgba(21, 65, 49, 0.2);
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-sphotik-outline.book-cta-btn:hover .book-cta-corner-badge,
 .btn-sphotik-outline.book-cta-btn:focus-visible .book-cta-corner-badge {
-  background-color: #24a064;
+  background-color: var(--brand-dark);
   color: #ffffff;
   border-color: var(--bg-paper);
 }
