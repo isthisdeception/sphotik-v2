@@ -80,7 +80,7 @@
       '<div class="mb-4">' +
         '<div class="d-flex justify-content-between align-items-center mb-2">' +
           '<h3 class="h6 mb-0">ধারের বই (' + store.toBnDigits(borrowBooks.length) + 'টি)</h3>' +
-          '<span class="small text-muted-ink">30 দিন · সেবা ফি ৳1</span>' +
+          '<span class="small text-muted-ink">30 দিন মেয়াদ</span>' +
         '</div>';
 
     if (borrowBooks.length === 0) {
@@ -162,17 +162,10 @@
 
     footer.innerHTML =
       '<div class="small mb-3">' +
-        (borrowBooks.length > 0
-          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>লাইব্রেরি সেবা ফি</span><span class="text-ink fw-medium">' + store.formatBDT(serviceFee) + '</span></div>'
-          : '') +
         (buyItems.length > 0
           ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>নতুন বইয়ের মূল্য (ডেলিভারি ৳0)</span><span class="text-ink fw-medium">' + store.formatBDT(buySubtotal) + '</span></div>'
           : '') +
-        '<div class="d-flex justify-content-between text-muted-ink mb-2"><span>কুরিয়ার চার্জ (যাওয়া-আসা)</span><span>চেকআউটে যুক্ত হবে</span></div>' +
-        '<div class="d-flex justify-content-between fw-semibold pt-2 border-top text-ink">' +
-          '<span>প্রাথমিক মোট</span>' +
-          '<span>' + store.formatBDT(preCourierTotal) + ' + কুরিয়ার</span>' +
-        '</div>' +
+        '<div class="d-flex justify-content-between text-muted-ink mb-0"><span>কুরিয়ার ও অন্যান্য চার্জ</span><span>চেকআউটে যুক্ত হবে</span></div>' +
       '</div>' +
       (canProceed
         ? '<a href="checkout.html" class="btn btn-sphotik w-100 btn-pill">চেকআউটে যান <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>'

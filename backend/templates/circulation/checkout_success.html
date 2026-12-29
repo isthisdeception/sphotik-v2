@@ -28,7 +28,7 @@
               {% endfor %}
             </td>
           </tr>
-          <tr><th>লাইব্রেরি সেবা ফি</th><td>{{ order.service_fee_bdt|format_bdt }}</td></tr>
+          <tr><th>লাইব্রেরি ফি</th><td>{{ order.service_fee_bdt|format_bdt }}</td></tr>
           <tr><th>কুরিয়ার চার্জ (যাওয়া-আসা)</th><td>{{ order.courier_fee_bdt|format_bdt }}</td></tr>
         {% endif %}
         {% if order.purchased_items.exists %}

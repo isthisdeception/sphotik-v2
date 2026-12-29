@@ -37,7 +37,7 @@ class SphotikCoreStep1Tests(TestCase):
         for i in range(1, 8):
             self.assertContains(response, f'id="chapter-{i}"')
         self.assertContains(response, 'অফেরতযোগ্য')
-        self.assertContains(response, '৳1')
+        self.assertNotContains(response, 'সেবা ফি')
 
     def test_payment_methods_api_and_membership_reflect_backend_db(self):
         from apps.core.models import PaymentMethod

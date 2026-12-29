@@ -424,7 +424,7 @@
     breakdownEl.innerHTML =
       '<div class="d-flex flex-column gap-2 small">' +
         (borrowBooks.length > 0
-          ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">লাইব্রেরি সেবা ফি</span><span class="fw-medium">' + store.formatBDT(serviceFee) + '</span></div>' +
+          ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">লাইব্রেরি ফি</span><span class="fw-medium">' + store.formatBDT(serviceFee) + '</span></div>' +
             '<div class="d-flex justify-content-between"><span class="text-muted-ink">কুরিয়ার চার্জ (যাওয়া-আসা)</span><span class="fw-medium">' + store.formatBDT(courierFee) + '</span></div>'
           : '') +
         (buyItems.length > 0
@@ -579,7 +579,7 @@
           '<tbody>' +
             '<tr><th>ডেলিভারি ঠিকানা</th><td>' + layout.escapeHtml(deliverySummary) + '</td></tr>' +
             '<tr><th>পেমেন্ট মাধ্যম</th><td>' + layout.escapeHtml(paymentLabel) + '</td></tr>' +
-            '<tr><th>লাইব্রেরি সেবা ফি</th><td>' + store.formatBDT(res.service_fee_bdt) + '</td></tr>' +
+            '<tr><th>লাইব্রেরি ফি</th><td>' + store.formatBDT(res.service_fee_bdt) + '</td></tr>' +
             '<tr><th>কুরিয়ার চার্জ (যাওয়া-আসা)</th><td>' + store.formatBDT(res.courier_fee_bdt) + '</td></tr>' +
             (res.buy_subtotal_bdt > 0
               ? '<tr><th>নতুন বইয়ের মূল্য</th><td>' + store.formatBDT(res.buy_subtotal_bdt) + ' (অতিরিক্ত ডেলিভারি ৳0)</td></tr>'
