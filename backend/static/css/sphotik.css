@@ -1036,9 +1036,9 @@ a:hover {
 }
 
 .book-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(21, 65, 49, 0.38);
-  box-shadow: 0 12px 26px -10px rgba(21, 65, 49, 0.16), 0 4px 10px -4px rgba(17, 24, 21, 0.06);
+  transform: translateY(-2px);
+  border-color: rgba(21, 65, 49, 0.28);
+  box-shadow: 0 6px 16px -8px rgba(21, 65, 49, 0.12), 0 2px 6px -2px rgba(17, 24, 21, 0.04);
 }
 
 .book-card .book-cover-frame {
@@ -1047,12 +1047,12 @@ a:hover {
 
 .book-card .book-cover-frame > img,
 .book-card .book-cover-frame > .book-cover-art {
-  transition: transform 0.28s ease;
+  transition: transform 0.25s ease;
 }
 
 .book-card:hover .book-cover-frame > img,
 .book-card:hover .book-cover-frame > .book-cover-art {
-  transform: scale(1.03);
+  transform: scale(1.015);
 }
 
 .book-card-title {
