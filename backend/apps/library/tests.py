@@ -207,3 +207,22 @@ class LibraryStep3Tests(TestCase):
         r_b1 = self.client.get(reverse('library:book_detail', kwargs={'slug': b_inherit.slug}))
         self.assertContains(r_b1, '30% ছাড়')
         self.assertContains(r_b1, '৳280')
+
+    def test_catalog_pagination_16_books_per_page_and_preserves_filters(self):
+        # 20 seeded books -> 16 on page 1, 4 on page 2
+        r1 = self.client.get(reverse('library:catalog'))
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(len(r1.context['books']), 16)
+        self.assertEqual(r1.context['total_books_count'], 20)
+        self.assertContains(r1, 'মোট 20টি বই পাওয়া গেছে')
+        self.assertContains(r1, '?page=2')
+
+        r2 = self.client.get(reverse('library:catalog'), {'page': 2})
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(len(r2.context['books']), 4)
+        self.assertContains(r2, 'দেখানো হচ্ছে 17–20 (মোট 20টি বই)')
+
+        # Preserves active filters (e.g. available=1 -> 18 books -> 16 + 2)
+        r_avail = self.client.get(reverse('library:catalog'), {'available': '1'})
+        self.assertEqual(len(r_avail.context['books']), 16)
+        self.assertContains(r_avail, 'available=1&amp;page=2')

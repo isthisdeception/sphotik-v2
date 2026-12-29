@@ -147,7 +147,7 @@
             <i class="bi bi-sliders" aria-hidden="true"></i>
             <span>ফিল্টার</span>
           </button>
-          <div class="small fw-medium text-muted-ink">মোট {{ books|length|to_bn }}টি বই পাওয়া গেছে</div>
+          <div class="small fw-medium text-muted-ink">মোট {{ total_books_count|to_bn }}টি বই পাওয়া গেছে</div>
         </div>
 
         <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
@@ -187,6 +187,56 @@
             {% include 'partials/book_card.html' with book=book %}
           {% endfor %}
         </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+          <!-- ক্যাটালগ পেজিনেশন -->
+          <nav class="sphotik-pagination-wrap mt-4 pt-2" aria-label="ক্যাটালগ পৃষ্ঠা নেভিগেশন">
+            <div class="small text-muted-ink">
+              দেখানো হচ্ছে {{ page_obj.start_index }}–{{ page_obj.end_index }} (মোট {{ page_obj.paginator.count }}টি বই)
+            </div>
+            <ul class="sphotik-pagination mb-0">
+              <li>
+                {% if page_obj.has_previous %}
+                  <a class="sphotik-page-btn" href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="পূর্ববর্তী পৃষ্ঠা">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline">পূর্ববর্তী</span>
+                  </a>
+                {% else %}
+                  <span class="sphotik-page-btn is-disabled" aria-disabled="true">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline">পূর্ববর্তী</span>
+                  </span>
+                {% endif %}
+              </li>
+
+              {% for num in page_range %}
+                <li>
+                  {% if num == ellipsis %}
+                    <span class="sphotik-page-ellipsis">…</span>
+                  {% elif num == page_obj.number %}
+                    <span class="sphotik-page-btn is-active" aria-current="page">{{ num }}</span>
+                  {% else %}
+                    <a class="sphotik-page-btn" href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+                  {% endif %}
+                </li>
+              {% endfor %}
+
+              <li>
+                {% if page_obj.has_next %}
+                  <a class="sphotik-page-btn" href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="পরবর্তী পৃষ্ঠা">
+                    <span class="d-none d-sm-inline">পরবর্তী</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                  </a>
+                {% else %}
+                  <span class="sphotik-page-btn is-disabled" aria-disabled="true">
+                    <span class="d-none d-sm-inline">পরবর্তী</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                  </span>
+                {% endif %}
+              </li>
+            </ul>
+          </nav>
+        {% endif %}
       {% else %}
         <div class="sphotik-card p-5 text-center">
           <i class="bi bi-book fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>

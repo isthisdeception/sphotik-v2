@@ -5,6 +5,7 @@ Live Search API (/api/search/), and SavedBook Toggle API (/api/saved/toggle/<id>
 """
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -98,7 +99,7 @@ def _render_catalog(request, forced_author=None, forced_publisher=None):
         next((p for p in publishers if p.slug == publisher_slug), None) if publisher_slug else None
     )
 
-    books = search_books(
+    all_books = search_books(
         query=query,
         category_slugs=selected_categories,
         author_slug=selected_author_obj.slug if selected_author_obj else None,
@@ -107,6 +108,18 @@ def _render_catalog(request, forced_author=None, forced_publisher=None):
         buyable_only=buyable_only,
         sort=sort,
     )
+
+    total_books_count = len(all_books)
+    paginator = Paginator(all_books, 16)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    books = list(page_obj.object_list)
+    page_range = list(
+        paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1)
+    ) if paginator.num_pages > 1 else []
+
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+    base_query = query_params.urlencode()
 
     selected_category_objs = [c for c in categories if c.slug in selected_categories]
     has_active_filters = bool(
@@ -120,6 +133,11 @@ def _render_catalog(request, forced_author=None, forced_publisher=None):
 
     return render(request, 'library/catalog.html', {
         'books': books,
+        'total_books_count': total_books_count,
+        'page_obj': page_obj,
+        'page_range': page_range,
+        'ellipsis': paginator.ELLIPSIS,
+        'base_query': base_query,
         'categories': categories,
         'authors': authors,
         'publishers': publishers,

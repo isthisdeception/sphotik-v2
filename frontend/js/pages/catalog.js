@@ -7,6 +7,8 @@
 (function () {
   'use strict';
 
+  const PER_PAGE = 16;
+
   const filterState = {
     query: '',
     categories: [], // selected category slugs
@@ -15,7 +17,8 @@
     availableOnly: false,
     buyableOnly: false,
     sort: 'newest', // 'newest' | 'price_asc' | 'price_desc'
-    bookPurchaseEnabled: true
+    bookPurchaseEnabled: true,
+    page: 1
   };
 
   function fetchCatalogFeatureFlags(data, store, layout) {
@@ -234,6 +237,7 @@
     filterState.availableOnly = false;
     filterState.buyableOnly = false;
     filterState.sort = 'newest';
+    filterState.page = 1;
 
     const searchInput = document.getElementById('catalogSearchInput');
     const sortSelect = document.getElementById('catalogSortSelect');
@@ -245,6 +249,7 @@
   }
 
   function applyAndRender(data, store, layout) {
+    filterState.page = 1;
     const clearBtn = document.getElementById('catalogSearchClear');
     if (clearBtn) {
       clearBtn.classList.toggle('d-none', !filterState.query);
@@ -356,6 +361,7 @@
     const countEl = document.getElementById('catalogResultCount');
     const gridEl = document.getElementById('catalogBooksGrid');
     const emptyEl = document.getElementById('catalogEmptyState');
+    const paginationWrap = document.getElementById('catalogPaginationWrap');
     const reqLink = document.getElementById('emptyRequestLink');
 
     if (countEl) {
@@ -366,6 +372,10 @@
 
     if (books.length === 0) {
       gridEl.innerHTML = '';
+      if (paginationWrap) {
+        paginationWrap.innerHTML = '';
+        paginationWrap.classList.add('d-none');
+      }
       emptyEl.classList.remove('d-none');
       if (reqLink) {
         reqLink.href = filterState.query
@@ -377,7 +387,16 @@
 
     emptyEl.classList.add('d-none');
 
-    gridEl.innerHTML = books.map(function (book) {
+    const totalBooks = books.length;
+    const totalPages = Math.max(1, Math.ceil(totalBooks / PER_PAGE));
+    if (filterState.page > totalPages) filterState.page = totalPages;
+    if (filterState.page < 1) filterState.page = 1;
+
+    const startIdx = (filterState.page - 1) * PER_PAGE;
+    const endIdx = Math.min(startIdx + PER_PAGE, totalBooks);
+    const pageBooks = books.slice(startIdx, endIdx);
+
+    gridEl.innerHTML = pageBooks.map(function (book) {
       const avail = book.available_copies > 0;
       const buyTag = (filterState.bookPurchaseEnabled && book.can_buy_new)
         ? '<div class="mt-2"><span class="sphotik-badge badge-neutral" style="font-size: 0.72rem;">নতুন কপি কেনা যাবে</span></div>'
@@ -407,6 +426,45 @@
         '</div>'
       );
     }).join('');
+
+    if (paginationWrap) {
+      if (totalPages <= 1) {
+        paginationWrap.innerHTML = '';
+        paginationWrap.classList.add('d-none');
+      } else {
+        let pageButtons = '';
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === filterState.page) {
+            pageButtons += '<li><span class="sphotik-page-btn is-active" aria-current="page">' + p + '</span></li>';
+          } else {
+            pageButtons += '<li><button type="button" class="sphotik-page-btn" data-catalog-page="' + p + '">' + p + '</button></li>';
+          }
+        }
+        const prevBtn = filterState.page > 1
+          ? '<button type="button" class="sphotik-page-btn" data-catalog-page="' + (filterState.page - 1) + '" aria-label="পূর্ববর্তী পৃষ্ঠা"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="d-none d-sm-inline">পূর্ববর্তী</span></button>'
+          : '<span class="sphotik-page-btn is-disabled" aria-disabled="true"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="d-none d-sm-inline">পূর্ববর্তী</span></span>';
+        const nextBtn = filterState.page < totalPages
+          ? '<button type="button" class="sphotik-page-btn" data-catalog-page="' + (filterState.page + 1) + '" aria-label="পরবর্তী পৃষ্ঠা"><span class="d-none d-sm-inline">পরবর্তী</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>'
+          : '<span class="sphotik-page-btn is-disabled" aria-disabled="true"><span class="d-none d-sm-inline">পরবর্তী</span><i class="bi bi-chevron-right" aria-hidden="true"></i></span>';
+
+        paginationWrap.innerHTML =
+          '<div class="small text-muted-ink">দেখানো হচ্ছে ' + (startIdx + 1) + '–' + endIdx + ' (মোট ' + totalBooks + 'টি বই)</div>' +
+          '<ul class="sphotik-pagination mb-0">' +
+            '<li>' + prevBtn + '</li>' +
+            pageButtons +
+            '<li>' + nextBtn + '</li>' +
+          '</ul>';
+        paginationWrap.classList.remove('d-none');
+
+        paginationWrap.querySelectorAll('[data-catalog-page]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            filterState.page = parseInt(btn.getAttribute('data-catalog-page'), 10) || 1;
+            renderBooksGrid(books, store, layout);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+    }
   }
 
   if (document.readyState === 'loading') {
