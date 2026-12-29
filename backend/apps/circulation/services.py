@@ -21,35 +21,31 @@ from apps.library.models import Book
 
 
 @transaction.atomic
-def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
+def place_order(user, payload: dict) -> LoanOrder:
     """
     Atomically validate cart, lock Book rows (for borrows), decrement available_copies,
     create LoanOrder + LoanOrderBook + PurchasedBookItem, and clear the cart.
 
-    Supports:
-    - Active Member: Borrow-only, Borrow + Buy (round-trip courier + ৳1 library fee, ৳0 extra delivery),
+    Every order requires a logged-in account:
+    - Active Library Member: Borrow-only, Borrow + Buy (round-trip courier + ৳1 library fee, ৳0 extra delivery),
       or Buy-only (one-way delivery fee, ৳0 library fee). Tagged `is_member_order=True`.
-    - Non-Member (logged-in without active membership) or Guest (not logged in):
-      Buy-only order (one-way delivery fee, ৳0 library fee). Tagged `is_member_order=False`
-      so it appears cleanly in Non-Member Book Orders in Django Admin.
+    - Normal User (authenticated, not an active member): Buy-only order (one-way delivery fee, ৳0 library fee).
+      Tagged `is_member_order=False` so admin clearly distinguishes Normal Users from Active Members.
     """
-    is_authenticated = bool(user and getattr(user, 'is_authenticated', False))
-    is_active_member = bool(is_authenticated and getattr(user, 'is_active_member', False))
+    if not user or not getattr(user, 'is_authenticated', False):
+        raise ValidationError('অর্ডার সম্পন্ন করতে আগে লগইন বা নতুন অ্যাকাউন্ট তৈরি করুন।')
+
+    is_active_member = bool(getattr(user, 'is_active_member', False))
     rules = get_effective_rules()
     purchase_enabled = bool(rules.get('BOOK_PURCHASE_ENABLED', True))
 
-    cart = None
-    borrow_entries = []
-    buy_entries = []
-
-    if is_authenticated:
-        cart = get_or_create_cart(user)
-        borrow_entries = list(cart.borrow_items.select_related('book').all())
-        if purchase_enabled:
-            buy_entries = [(entry.book, entry.quantity) for entry in cart.buy_items.select_related('book').all()]
-    else:
-        if purchase_enabled and guest_buy_entries:
-            buy_entries = [(book, qty) for book, qty in guest_buy_entries if qty > 0]
+    cart = get_or_create_cart(user)
+    borrow_entries = list(cart.borrow_items.select_related('book').all())
+    buy_entries = (
+        [(entry.book, entry.quantity) for entry in cart.buy_items.select_related('book').all()]
+        if purchase_enabled
+        else []
+    )
 
     if not borrow_entries and not buy_entries:
         raise ValidationError('আপনার চেকআউট তালিকা খালি। আগে লাইব্রেরি থেকে বই বাছাই করুন।')
@@ -71,8 +67,8 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
         )
 
     # 1. Resolve & validate delivery address & recipient details
-    use_new_address = bool(payload.get('use_new_address')) or not is_authenticated
-    if is_authenticated and not use_new_address and payload.get('saved_address_id'):
+    use_new_address = bool(payload.get('use_new_address'))
+    if not use_new_address and payload.get('saved_address_id'):
         addr = DeliveryAddress.objects.filter(pk=payload['saved_address_id'], user=user).first()
         if not addr:
             raise ValidationError('অনুগ্রহ করে একটি সঠিক ডেলিভারি ঠিকানা নির্বাচন করুন।')
@@ -85,7 +81,7 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
         delivery_whatsapp = normalize_bd_phone(payload.get('whatsapp') or '') or (payload.get('whatsapp') or '').strip() or delivery_phone
         delivery_email = (payload.get('email') or getattr(user, 'email', '') or '').strip()
     else:
-        default_name = (user.full_name_bn or str(user)) if is_authenticated else ''
+        default_name = user.full_name_bn or str(user)
         delivery_name = (payload.get('delivery_name_bn') or default_name).strip()
         delivery_division = (payload.get('division_bn') or 'ঢাকা').strip()
         delivery_district = (payload.get('district_bn') or 'ঢাকা').strip()
@@ -94,7 +90,7 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
         delivery_phone = normalize_bd_phone(payload.get('phone') or '') or (payload.get('phone') or '').strip()
         raw_wa = (payload.get('whatsapp') or '').strip()
         delivery_whatsapp = normalize_bd_phone(raw_wa) or raw_wa or delivery_phone
-        delivery_email = (payload.get('email') or (getattr(user, 'email', '') if is_authenticated else '') or '').strip()
+        delivery_email = (payload.get('email') or getattr(user, 'email', '') or '').strip()
 
         if delivery_division not in BANGLADESH_DIVISIONS:
             delivery_division = 'ঢাকা'
@@ -105,7 +101,7 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
         if not delivery_area or not delivery_line or not delivery_phone:
             raise ValidationError('অনুগ্রহ করে থানা/এলাকা, বিস্তারিত ঠিকানা এবং ফোন নম্বর পূরণ করুন।')
 
-        if is_authenticated and payload.get('save_new_address') and DeliveryAddress.objects.filter(user=user).count() < DeliveryAddress.MAX_ADDRESSES_PER_USER:
+        if payload.get('save_new_address') and DeliveryAddress.objects.filter(user=user).count() < DeliveryAddress.MAX_ADDRESSES_PER_USER:
             DeliveryAddress.objects.create(
                 user=user,
                 label_bn=f'{delivery_area} ({delivery_district})',
@@ -177,11 +173,9 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
     is_outside = courier_zone == LoanOrder.CourierZone.DHAKA_OUTSIDE
 
     if has_borrow:
-        # Borrow-only or Borrow + Buy: round-trip courier + library fee; new books ride free (৳0 extra)
         service_fee = rules['SERVICE_FEE_BDT']
         courier_fee = rules['COURIER_DHAKA_OUTSIDE_BDT'] if is_outside else rules['COURIER_DHAKA_INSIDE_BDT']
     else:
-        # Buy-only order (member, non-member, or guest): one-way delivery fee ONLY, no return fee, no library fee
         service_fee = 0
         courier_fee = rules['COURIER_DHAKA_OUTSIDE_SEND_BDT'] if is_outside else rules['COURIER_DHAKA_INSIDE_SEND_BDT']
 
@@ -191,7 +185,7 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
     # 5. Create LoanOrder, snapshots & decrement stock atomically
     loan_days = rules.get('LOAN_DAYS', 30)
     order = LoanOrder.objects.create(
-        user=user if is_authenticated else None,
+        user=user,
         is_member_order=is_active_member,
         delivery_name_bn=delivery_name,
         delivery_phone=delivery_phone,
@@ -229,7 +223,7 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
     for book, qty in buy_entries:
         PurchasedBookItem.objects.create(
             order=order,
-            user=user if is_authenticated else None,
+            user=user,
             book=book,
             title_bn_snapshot=book.title_bn,
             author_bn_snapshot=book.author_bn,
@@ -239,10 +233,9 @@ def place_order(user, payload: dict, guest_buy_entries=None) -> LoanOrder:
             delivery_fee_bdt=0,
         )
 
-    # Clear authenticated DB cart (guest session cart is cleared by the view)
-    if cart is not None:
-        cart.borrow_items.all().delete()
-        cart.buy_items.all().delete()
+    # Clear DB cart
+    cart.borrow_items.all().delete()
+    cart.buy_items.all().delete()
 
     return order
 

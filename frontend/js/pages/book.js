@@ -253,7 +253,7 @@
       memberNoteHtml =
         '<div class="small text-muted-ink mt-2">' +
         'বই ধার নিয়ে পড়তে স্ফটিক-এর সদস্য হতে হবে (<a href="membership.html" class="fw-medium text-brand">সদস্য হোন</a>)' +
-        (canShowBuy ? ' — তবে নতুন কপি এখনই লগইন ছাড়াই অর্ডার করতে পারবেন' : '') + '।' +
+        (canShowBuy ? ' — তবে ফ্রি অ্যাকাউন্ট খুলেই নতুন কপি কিনতে পারবেন' : '') + '।' +
         '</div>';
     } else if (isPending) {
       memberNoteHtml =

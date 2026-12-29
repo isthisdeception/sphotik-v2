@@ -392,41 +392,38 @@ def api_cart_buy_remove(request):
 
 
 def checkout_view(request):
-    """Single-page checkout for active members (loan / loan+buy / buy) and guests/non-members (buy-only)."""
+    """Single-page checkout: requires login/account for ALL orders (active members: loan/buy; normal users: buy-only)."""
     rules = get_effective_rules()
     purchase_enabled = bool(rules.get('BOOK_PURCHASE_ENABLED', True))
-    is_authenticated = request.user.is_authenticated
-    is_active_member = bool(is_authenticated and request.user.is_active_member)
 
-    borrow_items = []
-    buy_items = []
-    guest_buy_entries = []
+    if not request.user.is_authenticated:
+        guest_entries = _get_guest_buy_entries(request) if purchase_enabled else []
+        return render(request, 'circulation/checkout.html', {
+            'gate': 'guest',
+            'guest_buy_count': sum(qty for _, qty in guest_entries),
+        })
 
-    if is_authenticated:
-        _merge_guest_buy_cart_into_user(request)
-        cart = get_or_create_cart(request.user)
-        borrow_items = list(cart.borrow_items.select_related('book').all())
-        if purchase_enabled:
-            buy_items = [
-                {'book': item.book, 'quantity': item.quantity, 'subtotal': item.subtotal}
-                for item in cart.buy_items.select_related('book').all()
-            ]
-    else:
-        if purchase_enabled:
-            guest_buy_entries = _get_guest_buy_entries(request)
-            buy_items = [
-                {'book': book, 'quantity': qty, 'subtotal': book.sale_price * qty}
-                for book, qty in guest_buy_entries
-            ]
+    _merge_guest_buy_cart_into_user(request)
+    is_active_member = bool(request.user.is_active_member)
+    cart = get_or_create_cart(request.user)
+    borrow_items = list(cart.borrow_items.select_related('book').all())
+    buy_items = (
+        [
+            {'book': item.book, 'quantity': item.quantity, 'subtotal': item.subtotal}
+            for item in cart.buy_items.select_related('book').all()
+        ]
+        if purchase_enabled
+        else []
+    )
 
     if not borrow_items and not buy_items:
         return render(request, 'circulation/checkout.html', {'gate': 'empty'})
 
     if borrow_items and not is_active_member:
-        gate = 'pending' if (is_authenticated and request.user.membership_status == 'pending') else 'inactive'
+        gate = 'pending' if request.user.membership_status == 'pending' else 'inactive'
         return render(request, 'circulation/checkout.html', {'gate': gate})
 
-    addresses = list(DeliveryAddress.objects.filter(user=request.user)) if is_authenticated else []
+    addresses = list(DeliveryAddress.objects.filter(user=request.user))
     default_addr = next((a for a in addresses if a.is_default), addresses[0] if addresses else None)
     default_zone = (
         LoanOrder.CourierZone.DHAKA_INSIDE
@@ -436,10 +433,10 @@ def checkout_view(request):
 
     checkout_error = ''
     form_values = {
-        'delivery_name_bn': (request.user.full_name_bn if is_authenticated else ''),
-        'phone': (request.user.phone if is_authenticated else ''),
-        'whatsapp': (request.user.phone if is_authenticated else ''),
-        'email': (request.user.email if is_authenticated else ''),
+        'delivery_name_bn': request.user.full_name_bn or '',
+        'phone': request.user.phone or '',
+        'whatsapp': request.user.phone or '',
+        'email': request.user.email or '',
         'division_bn': 'ঢাকা',
         'district_bn': 'ঢাকা',
         'area_bn': '',
@@ -476,18 +473,7 @@ def checkout_view(request):
             'mfs_trx_id': request.POST.get('mfs_trx_id'),
         }
         try:
-            order = place_order(
-                request.user if is_authenticated else None,
-                payload,
-                guest_buy_entries=guest_buy_entries if not is_authenticated else None,
-            )
-            if not is_authenticated:
-                _save_guest_buy_map(request, {})
-            codes = list(request.session.get(GUEST_ORDER_CODES_SESSION_KEY) or [])
-            if order.order_code not in codes:
-                codes.append(order.order_code)
-                request.session[GUEST_ORDER_CODES_SESSION_KEY] = codes[-20:]
-                request.session.modified = True
+            order = place_order(request.user, payload)
             messages.success(request, 'আপনার অর্ডারটি নিশ্চিত হয়েছে!')
             return redirect('circulation:checkout_success', order_code=order.order_code)
         except ValidationError as exc:
@@ -508,7 +494,6 @@ def checkout_view(request):
         'borrow_items': borrow_items,
         'buy_items': buy_items,
         'has_borrow': has_borrow,
-        'is_guest_checkout': not is_authenticated,
         'is_active_member': is_active_member,
         'addresses': addresses,
         'default_addr': default_addr,
@@ -525,17 +510,13 @@ def checkout_view(request):
     })
 
 
+@login_required
 def checkout_success_view(request, order_code):
     order = get_object_or_404(
         LoanOrder.objects.prefetch_related('borrowed_books', 'purchased_items'),
         order_code=order_code,
+        user=request.user,
     )
-    allowed_session_codes = request.session.get(GUEST_ORDER_CODES_SESSION_KEY) or []
-    is_owner = request.user.is_authenticated and order.user_id == request.user.id
-    is_session_holder = order.order_code in allowed_session_codes
-    is_staff = request.user.is_authenticated and request.user.is_staff
-    if not (is_owner or is_session_holder or is_staff):
-        raise Http404('অর্ডারটি খুঁজে পাওয়া যায়নি।')
     return render(request, 'circulation/checkout_success.html', {'order': order})
 
 

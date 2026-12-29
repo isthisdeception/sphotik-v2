@@ -12,13 +12,19 @@
   </div>
 
   {% if gate == 'guest' %}
-    <div class="sphotik-card p-5 text-center">
-      <i class="bi bi-shield-lock fs-2 text-brand d-block mb-2" aria-hidden="true"></i>
-      <h2 class="h4 mb-2">অর্ডার করতে লগইন ও সক্রিয় সদস্যপদ প্রয়োজন</h2>
-      <p class="small text-muted-ink mb-4">বই ধার নিতে আগে লগইন করে স্ফটিক-এর সদস্য হোন।</p>
+    <div class="sphotik-card p-5 text-center mx-auto" style="max-width: 560px;">
+      <i class="bi bi-person-check fs-2 text-brand d-block mb-2" aria-hidden="true"></i>
+      <h2 class="h4 mb-2">অর্ডার করতে লগইন বা অ্যাকাউন্ট তৈরি করুন</h2>
+      <p class="small text-muted-ink mb-4">
+        {% if guest_buy_count %}
+          আপনার কার্টে {{ guest_buy_count|to_bn }}টি নতুন বই রয়েছে। অর্ডার সম্পন্ন ও ট্র্যাক করতে লগইন করুন অথবা ফ্রি অ্যাকাউন্ট তৈরি করুন (শুধু বই কেনার জন্য লাইব্রেরি সদস্যপদ বাধ্যতামূলক নয়)।
+        {% else %}
+          বই ধার নিতে অথবা নতুন কপি কিনতে আগে লগইন করুন বা একটি নতুন অ্যাকাউন্ট তৈরি করুন।
+        {% endif %}
+      </p>
       <div class="d-flex justify-content-center gap-2 flex-wrap">
-        <a href="{% url 'accounts:login' %}?next=/checkout/" class="btn btn-sphotik btn-pill">লগইন করুন</a>
-        <a href="/membership/" class="btn btn-sphotik-outline btn-pill">সদস্য হোন</a>
+        <a href="{% url 'accounts:login' %}?next=/checkout/" class="btn btn-sphotik btn-pill px-4">লগইন করুন</a>
+        <a href="{% url 'accounts:signup' %}?next=/checkout/" class="btn btn-sphotik-outline btn-pill px-4">নতুন অ্যাকাউন্ট তৈরি করুন</a>
       </div>
     </div>
 
@@ -101,14 +107,8 @@
 
             <!-- নতুন ঠিকানার ইনলাইন ফর্ম -->
             <div id="newAddressInlineForm" class="{% if addresses %}mt-3 pt-3 border-top d-none{% endif %}">
-              {% if is_guest_checkout %}
-                <div class="sphotik-notice small mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <span>লগইন ছাড়াই সরাসরি অর্ডার করতে নিচে আপনার তথ্য ও ঠিকানা দিন।</span>
-                  <a href="{% url 'accounts:login' %}?next=/checkout/" class="fw-medium text-brand text-decoration-underline">সদস্য হলে লগইন করুন</a>
-                </div>
-              {% endif %}
               <div class="row g-3">
-                {% if is_guest_checkout or not addresses %}
+                {% if not addresses %}
                   <div class="col-12">
                     <label for="newAddrName" class="form-label">আপনার নাম <span class="text-danger">*</span></label>
                     <input id="newAddrName" name="delivery_name_bn" type="text" class="form-control" value="{{ form_values.delivery_name_bn|default:'' }}" placeholder="আপনার পূর্ণ নাম লিখুন" required>
@@ -142,14 +142,12 @@
                   <label for="newAddrLine" class="form-label">বিস্তারিত ঠিকানা <span class="text-danger">*</span></label>
                   <input id="newAddrLine" name="address_line_bn" type="text" class="form-control" value="{{ form_values.address_line_bn|default:'' }}" placeholder="বাড়ি, রোড, ফ্ল্যাট নম্বর ও পরিচিত স্থান">
                 </div>
-                {% if not is_guest_checkout %}
-                  <div class="col-12">
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" name="save_new_address" id="saveNewAddrCheck" checked>
-                      <label class="form-check-label small" for="saveNewAddrCheck">ভবিষ্যতের অর্ডারের জন্য এই ঠিকানাটি সংরক্ষণ করুন</label>
-                    </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="save_new_address" id="saveNewAddrCheck" checked>
+                    <label class="form-check-label small" for="saveNewAddrCheck">ভবিষ্যতের অর্ডারের জন্য এই ঠিকানাটি সংরক্ষণ করুন</label>
                   </div>
-                {% endif %}
+                </div>
               </div>
             </div>
           </section>

@@ -75,6 +75,23 @@
     const borrowBooks = store.getBorrowCartBooks();
     const buyItems = store.getBuyCartItems();
 
+    // Gate 0: Account required for ALL orders (borrow or buy)
+    if (store.isGuest()) {
+      formEl.classList.add('d-none');
+      gateEl.classList.remove('d-none');
+      gateEl.innerHTML =
+        '<div class="sphotik-card p-5 text-center mx-auto" style="max-width: 560px;">' +
+          '<i class="bi bi-person-check fs-2 text-brand d-block mb-2" aria-hidden="true"></i>' +
+          '<h2 class="h4 mb-2">অর্ডার করতে লগইন বা অ্যাকাউন্ট তৈরি করুন</h2>' +
+          '<p class="small text-muted-ink mb-4">বই ধার নিতে অথবা নতুন কপি কিনতে আগে লগইন করুন বা একটি ফ্রি অ্যাকাউন্ট তৈরি করুন (শুধু বই কেনার জন্য লাইব্রেরি সদস্যপদ বাধ্যতামূলক নয়)।</p>' +
+          '<div class="d-flex justify-content-center gap-2 flex-wrap">' +
+            '<a href="login.html" class="btn btn-sphotik btn-pill px-4">লগইন করুন</a>' +
+            '<a href="signup.html" class="btn btn-sphotik-outline btn-pill px-4">নতুন অ্যাকাউন্ট তৈরি করুন</a>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
     // Gate 1: Empty cart
     if (borrowBooks.length === 0 && buyItems.length === 0) {
       formEl.classList.add('d-none');

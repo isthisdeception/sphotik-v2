@@ -252,7 +252,9 @@
         '<div class="d-flex justify-content-between text-muted-ink mb-0"><span>' + deliveryRowLabel + '</span><span>চেকআউটে যুক্ত হবে</span></div>' +
       '</div>' +
       (cart.can_checkout
-        ? '<a href="/checkout/" class="btn btn-sphotik w-100 btn-pill">চেকআউটে যান <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>'
+        ? '<a href="/checkout/" class="btn btn-sphotik w-100 btn-pill">' +
+            (cart.authenticated ? 'চেকআউটে যান' : 'লগইন করে চেকআউট করুন') +
+            ' <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>'
         : '<a href="/membership/" class="btn btn-sphotik-outline w-100 btn-pill">চেকআউট করতে সদস্য হোন</a>');
   }
 

@@ -75,11 +75,9 @@
       </div>
 
       <div class="d-flex flex-wrap gap-2">
-        <a href="/membership/" class="btn btn-sphotik btn-pill px-4">সদস্য হোন</a>
-        {% if request.user.is_authenticated %}
-          <a href="/profile/" class="btn btn-sphotik-outline btn-pill">আমার প্রোফাইল</a>
-        {% endif %}
-        <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-pill">লাইব্রেরিতে ফিরে যান</a>
+        <a href="/profile/" class="btn btn-sphotik btn-pill px-4">আমার প্রোফাইলে দেখুন</a>
+        <a href="/membership/" class="btn btn-sphotik-outline btn-pill">সদস্য হোন</a>
+        <a href="{% url 'library:catalog' %}" class="btn btn-ghost btn-pill">লাইব্রেরিতে ফিরে যান</a>
       </div>
     {% endif %}
   </div>
