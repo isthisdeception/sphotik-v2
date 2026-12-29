@@ -166,6 +166,10 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
 
 
 def validate_add_buy(user, book: Book) -> ValidationResult:
+    """
+    Anyone (guest, non-member, or active member) can buy a new copy as long as
+    the global book purchase module is enabled and the book is marked for sale.
+    """
     from apps.core.models import is_book_purchase_enabled
 
     if not is_book_purchase_enabled():
@@ -180,38 +184,6 @@ def validate_add_buy(user, book: Book) -> ValidationResult:
             ok=False,
             code='NOT_FOR_SALE',
             message_bn='এই বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।',
-        )
-
-    if not user or not user.is_authenticated:
-        return ValidationResult(
-            ok=False,
-            code='LOGIN_REQUIRED',
-            message_bn='ডিসকাউন্টে নতুন বই কেনার সুবিধা কেবল সক্রিয় সদস্যদের জন্য। আগে লগইন করে সদস্য হোন।',
-        )
-
-    if user.membership_status == User.MembershipStatus.PENDING:
-        return ValidationResult(
-            ok=False,
-            code='MEMBERSHIP_PENDING',
-            message_bn='আপনার সদস্যপদ সক্রিয় হলেই ধারের বইয়ের সাথে ডিসকাউন্টে নতুন কপি কিনতে পারবেন।',
-        )
-
-    if not user.is_active_member:
-        return ValidationResult(
-            ok=False,
-            code='MEMBERSHIP_REQUIRED',
-            message_bn='ডিসকাউন্টে নতুন বই কেনার সুবিধা কেবল সক্রিয় সদস্যদের জন্য।',
-        )
-
-    cart = get_or_create_cart(user)
-    has_borrow_in_cart = cart.borrow_items.exists()
-    active_info = get_active_loan_summary(user)
-
-    if not has_borrow_in_cart and not active_info['has_active_loan']:
-        return ValidationResult(
-            ok=False,
-            code='NEEDS_BORROW_ORDER',
-            message_bn='নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।',
         )
 
     return ValidationResult(ok=True, code='OK')

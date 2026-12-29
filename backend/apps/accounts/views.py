@@ -324,8 +324,9 @@ def profile_view(request):
         active_tab = 'history'
 
     active_loan = (
-        LoanOrder.objects.filter(user=user)
+        LoanOrder.objects.filter(user=user, borrowed_books__isnull=False)
         .exclude(status=LoanOrder.Status.COMPLETED)
+        .distinct()
         .prefetch_related('borrowed_books__book', 'renewal_requests')
         .first()
     )

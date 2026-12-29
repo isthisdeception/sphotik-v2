@@ -17,6 +17,7 @@
 
     <table class="book-meta-table mb-4">
       <tbody>
+        <tr><th>প্রাপক</th><td>{{ order.delivery_name_bn }} ({{ order.delivery_phone|to_bn }})</td></tr>
         <tr><th>ডেলিভারি ঠিকানা</th><td>{{ order.delivery_address_summary|to_bn }}</td></tr>
         <tr><th>পেমেন্ট মাধ্যম</th><td>{{ order.payment_summary_bn }}</td></tr>
         {% if order.borrowed_books.exists %}
@@ -38,9 +39,14 @@
               {% for p in order.purchased_items.all %}
                 <div>{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }} — <strong>{{ p.subtotal_bdt|format_bdt }}</strong></div>
               {% endfor %}
-              <div class="small text-brand">অতিরিক্ত ডেলিভারি চার্জ ৳0</div>
+              {% if order.borrowed_books.exists %}
+                <div class="small text-brand">ধারের সাথে অতিরিক্ত ডেলিভারি চার্জ ৳0</div>
+              {% endif %}
             </td>
           </tr>
+          {% if not order.borrowed_books.exists %}
+            <tr><th>ডেলিভারি চার্জ (ওয়ান-ওয়ে)</th><td>{{ order.courier_fee_bdt|format_bdt }}</td></tr>
+          {% endif %}
         {% endif %}
         <tr>
           <th>সর্বমোট প্রদেয়</th>
@@ -49,14 +55,33 @@
       </tbody>
     </table>
 
-    <div class="sphotik-notice small mb-4">
-      আপনার বইগুলো কুরিয়ারে পাঠানোর প্রস্তুতি শুরু হয়েছে। প্রোফাইল থেকে যেকোনো সময় অর্ডারের অগ্রগতি ও ফেরত পিকআপ অনুরোধ করতে পারবেন।
-    </div>
+    {% if order.is_member_order %}
+      <div class="sphotik-notice small mb-4">
+        আপনার বইগুলো কুরিয়ারে পাঠানোর প্রস্তুতি শুরু হয়েছে। প্রোফাইল থেকে যেকোনো সময় অর্ডারের অগ্রগতি{% if order.borrowed_books.exists %} ও ফেরত পিকআপ অনুরোধ{% endif %} দেখতে পারবেন।
+      </div>
 
-    <div class="d-flex flex-wrap gap-2">
-      <a href="/profile/" class="btn btn-sphotik btn-pill px-4">আমার প্রোফাইলে দেখুন</a>
-      <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-pill">লাইব্রেরিতে ফিরে যান</a>
-    </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/profile/" class="btn btn-sphotik btn-pill px-4">আমার প্রোফাইলে দেখুন</a>
+        <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-pill">লাইব্রেরিতে ফিরে যান</a>
+      </div>
+    {% else %}
+      <div class="sphotik-notice small mb-3">
+        আপনার অর্ডারটি নিশ্চিত হয়েছে! দ্রুতই আমাদের প্রতিনিধি আপনার সাথে ফোনে/হোয়াটসঅ্যাপে যোগাযোগ করে বই পাঠিয়ে দেবেন। অনুগ্রহ করে অর্ডার নম্বরটি (<strong class="text-ink">{{ order.order_code|to_bn }}</strong>) সংরক্ষণ করে রাখুন।
+      </div>
+
+      <div class="p-3 bg-paper border rounded mb-4 small">
+        <div class="fw-semibold text-brand mb-1">স্ফটিক পাঠাগারের সদস্য হোন — ৳0-তে বই ধার নিয়ে পড়ুন!</div>
+        <div class="text-muted-ink">সদস্য হলে 30 দিনের জন্য পছন্দের বই ধার নিয়ে পড়তে পারবেন, আর ধারের সাথে নতুন বই নিলে অতিরিক্ত ডেলিভারি চার্জ ৳0।</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/membership/" class="btn btn-sphotik btn-pill px-4">সদস্য হোন</a>
+        {% if request.user.is_authenticated %}
+          <a href="/profile/" class="btn btn-sphotik-outline btn-pill">আমার প্রোফাইল</a>
+        {% endif %}
+        <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-pill">লাইব্রেরিতে ফিরে যান</a>
+      </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

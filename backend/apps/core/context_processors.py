@@ -27,7 +27,13 @@ def _get_nav_categories():
 
 def _get_nav_cart_count(request, purchase_enabled: bool = True) -> int:
     if not getattr(request, 'user', None) or not request.user.is_authenticated:
-        return 0
+        if not purchase_enabled:
+            return 0
+        try:
+            guest_map = request.session.get('guest_buy_cart') or {}
+            return sum(int(v) for v in guest_map.values() if int(v) > 0)
+        except Exception:
+            return 0
     try:
         from apps.circulation.models import Cart
 

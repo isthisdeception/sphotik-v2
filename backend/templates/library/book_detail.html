@@ -75,7 +75,6 @@
             {% endif %}
 
             {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-            {% if request.user.is_authenticated and request.user.is_active_member %}
             <button type="button" class="btn btn-sphotik-outline book-cta-btn" data-buy-book-id="{{ book.id }}"
               aria-label="নতুন কপি কিনুন">
               {% if book.effective_discount_percent > 0 %}
@@ -87,19 +86,6 @@
               <span class="book-cta-mrp">{{ book.mrp|format_bdt }}</span>
               {% endif %}
             </button>
-            {% else %}
-            <button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য"
-              aria-label="নতুন কপি কিনুন">
-              {% if book.effective_discount_percent > 0 %}
-              <span class="book-cta-corner-badge">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
-              {% endif %}
-              <i class="bi bi-cart-plus" aria-hidden="true"></i>
-              <span>নতুন কপি কিনুন · <strong>{{ book.sale_price|format_bdt }}</strong></span>
-              {% if book.effective_discount_percent > 0 %}
-              <span class="book-cta-mrp">{{ book.mrp|format_bdt }}</span>
-              {% endif %}
-            </button>
-            {% endif %}
             {% endif %}
           </div>
 
@@ -113,17 +99,14 @@
 
           {% if not request.user.is_authenticated %}
           <div class="small text-muted-ink mt-2">
-            {% if BOOK_PURCHASE_ENABLED %}বই ধার নিতে বা নতুন কপি কিনতে{% else %}বই ধার নিতে{% endif %} স্ফটিক-এর সদস্য
-            হতে হবে। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+            বই ধার নিয়ে পড়তে স্ফটিক-এর সদস্য হতে হবে (<a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>){% if BOOK_PURCHASE_ENABLED and book.can_buy_new %} — তবে নতুন কপি এখনই লগইন ছাড়াই অর্ডার করতে পারবেন{% endif %}।
           </div>
           {% elif not request.user.is_active_member %}
           <div class="small mt-2" style="color: var(--amber-text);">
             {% if request.user.membership_status == 'pending' %}
-            আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। <a href="/profile/" class="fw-medium text-brand">অবস্থা
-              দেখুন</a>
+            আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে (<a href="/profile/" class="fw-medium text-brand">অবস্থা দেখুন</a>){% if BOOK_PURCHASE_ENABLED and book.can_buy_new %} — তবে নতুন কপি এখনই অর্ডার করতে পারবেন{% endif %}।
             {% else %}
-            বই ধার নিতে আগে সদস্যপদের আবেদন সম্পন্ন করুন। <a href="/membership/" class="fw-medium text-brand">সদস্য
-              হোন</a>
+            বই ধার নিয়ে পড়তে আগে সদস্যপদের আবেদন সম্পন্ন করুন (<a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>){% if BOOK_PURCHASE_ENABLED and book.can_buy_new %} — তবে নতুন কপি এখনই অর্ডার করতে পারবেন{% endif %}।
             {% endif %}
           </div>
           {% endif %}

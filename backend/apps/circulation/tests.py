@@ -50,26 +50,21 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(r_unavail.status_code, 400)
         self.assertEqual(r_unavail.json()['code'], 'UNAVAILABLE')
 
-        # 2. Buy-new blocked without a borrow book
-        r_buy_early = self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id})
-        self.assertEqual(r_buy_early.status_code, 400)
-        self.assertEqual(r_buy_early.json()['code'], 'NEEDS_BORROW_ORDER')
-
-        # 3. Not-for-sale book blocked
+        # 2. Not-for-sale book blocked
         r_nfs = self._post_json('circulation:api_cart_buy_add', {'book_id': shonkho.id})
         self.assertEqual(r_nfs.status_code, 400)
         self.assertEqual(r_nfs.json()['code'], 'NOT_FOR_SALE')
 
-        # 4. Add guru (320) + golpo (780) = 1100 <= 1500 -> OK
+        # 3. Add guru (320) + golpo (780) = 1100 <= 1500 -> OK
         self.assertEqual(self._post_json('circulation:api_cart_borrow_add', {'book_id': guru.id}).status_code, 200)
         self.assertEqual(self._post_json('circulation:api_cart_borrow_add', {'book_id': golpo.id}).status_code, 200)
 
-        # 5. Adding khowab (620) -> 1720 > 1500 -> LIMIT_EXCEEDED
+        # 4. Adding khowab (620) -> 1720 > 1500 -> LIMIT_EXCEEDED
         r_limit = self._post_json('circulation:api_cart_borrow_add', {'book_id': khowab.id})
         self.assertEqual(r_limit.status_code, 400)
         self.assertEqual(r_limit.json()['code'], 'LIMIT_EXCEEDED')
 
-        # 6. Now buy-new succeeds with ৳0 extra delivery & quantity update works
+        # 5. Now buy-new succeeds with ৳0 extra delivery & quantity update works
         r_buy = self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id, 'quantity': 1})
         self.assertEqual(r_buy.status_code, 200)
         self.assertEqual(r_buy.json()['cart']['buy_subtotal_bdt'], 256)
@@ -79,11 +74,12 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(r_inc.json()['cart']['service_fee_bdt'], 1)
         self.assertEqual(r_inc.json()['cart']['total_count'], 4)  # 2 borrow + 2 buy qty
 
-        # 7. Removing both borrow books triggers needs_borrow_notice and disables checkout
+        # 6. Removing both borrow books leaves a valid buy-only cart (can still checkout!)
         self._post_json('circulation:api_cart_borrow_remove', {'book_id': guru.id})
         r_rm = self._post_json('circulation:api_cart_borrow_remove', {'book_id': golpo.id})
-        self.assertTrue(r_rm.json()['cart']['needs_borrow_notice'])
-        self.assertFalse(r_rm.json()['cart']['can_checkout'])
+        self.assertFalse(r_rm.json()['cart']['needs_borrow_notice'])
+        self.assertTrue(r_rm.json()['cart']['is_buy_only'])
+        self.assertTrue(r_rm.json()['cart']['can_checkout'])
 
     def test_max_five_books_cap_enforced(self):
         rich_member = User.objects.create_user(
@@ -214,7 +210,7 @@ class CirculationCartStep7Tests(TestCase):
     def test_admin_order_lifecycle_renewal_and_idempotent_stock_restore(self):
         from django.contrib import admin as django_admin
 
-        from apps.circulation.models import Cart, LoanRenewalRequest, ReturnPickupRequest
+        from apps.circulation.models import Cart, GuestBookOrder, LoanRenewalRequest, ReturnPickupRequest
         from apps.circulation.services import (
             approve_renewal_request,
             assign_return_courier,
@@ -223,8 +219,9 @@ class CirculationCartStep7Tests(TestCase):
             mark_order_dispatched,
         )
 
-        # Unified Admin check: ONLY LoanOrder is registered under Circulation & Orders
+        # Separated Admin check: Member Orders (LoanOrder) + Non-Member Orders (GuestBookOrder)
         self.assertIn(LoanOrder, django_admin.site._registry)
+        self.assertIn(GuestBookOrder, django_admin.site._registry)
         self.assertNotIn(Cart, django_admin.site._registry)
         self.assertNotIn(PurchasedBookItem, django_admin.site._registry)
         self.assertNotIn(ReturnPickupRequest, django_admin.site._registry)
@@ -340,3 +337,153 @@ class CirculationCartStep7Tests(TestCase):
         complete_order_and_restore_stock(order)
         r_ok = self._post_json('circulation:api_cart_borrow_add', {'book_id': padma.id})
         self.assertEqual(r_ok.status_code, 200)
+
+    def test_guest_and_non_member_buy_orders_separate_from_member_orders(self):
+        from django.test import Client
+
+        from apps.core.models import get_effective_rules
+
+        guru = Book.objects.get(slug='jodyopi-amar-guru')  # sale_price = 256
+        rules = get_effective_rules()
+
+        # 1. Guest (unauthenticated) adds book to buy cart, updates qty, and places order
+        guest_client = Client()
+        r_add = guest_client.post(
+            reverse('circulation:api_cart_buy_add'),
+            data=json.dumps({'book_id': guru.id, 'quantity': 1}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_add.status_code, 200)
+        self.assertTrue(r_add.json()['cart']['can_checkout'])
+        self.assertEqual(r_add.json()['cart']['total_count'], 1)
+
+        r_inc = guest_client.post(
+            reverse('circulation:api_cart_buy_update'),
+            data=json.dumps({'book_id': guru.id, 'delta': 1}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_inc.json()['cart']['total_count'], 2)
+        self.assertEqual(r_inc.json()['cart']['buy_subtotal_bdt'], guru.sale_price * 2)
+
+        r_co_get = guest_client.get(reverse('circulation:checkout'))
+        self.assertEqual(r_co_get.status_code, 200)
+        self.assertContains(r_co_get, 'লগইন ছাড়াই সরাসরি অর্ডার করতে')
+
+        r_co_post = guest_client.post(reverse('circulation:checkout'), {
+            'use_new_address': '1',
+            'delivery_name_bn': 'অতিথি পাঠক',
+            'phone': '01711009988',
+            'whatsapp': '01711009988',
+            'division_bn': 'ঢাকা',
+            'district_bn': 'ঢাকা',
+            'area_bn': 'ধানমন্ডি',
+            'address_line_bn': 'রোড 7, বাড়ি 12',
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(r_co_post.status_code, 302)
+
+        guest_order = LoanOrder.objects.get(delivery_phone='01711009988')
+        self.assertIsNone(guest_order.user)
+        self.assertFalse(guest_order.is_member_order)
+        self.assertEqual(guest_order.service_fee_bdt, 0)
+        self.assertEqual(guest_order.courier_fee_bdt, rules['COURIER_DHAKA_INSIDE_SEND_BDT'])
+        self.assertEqual(
+            guest_order.total_payable_bdt,
+            guru.sale_price * 2 + rules['COURIER_DHAKA_INSIDE_SEND_BDT'],
+        )
+        self.assertEqual(guest_order.purchased_items.count(), 1)
+        self.assertEqual(guest_order.borrowed_books.count(), 0)
+
+        # Guest cart cleared & guest can view own receipt via session, while stranger gets 404
+        self.assertEqual(guest_client.get(reverse('circulation:api_cart_get')).json()['cart']['total_count'], 0)
+        receipt_url = reverse('circulation:checkout_success', kwargs={'order_code': guest_order.order_code})
+        self.assertEqual(guest_client.get(receipt_url).status_code, 200)
+        self.assertEqual(Client().get(receipt_url).status_code, 404)
+
+        # 2. Logged-in non-active user (pending) buys standalone -> also Non-Member Order (is_member_order=False)
+        pending_user = User.objects.get(email='tasnim@sphotik.com')
+        pending_client = Client()
+        pending_client.force_login(pending_user)
+        self.assertEqual(
+            pending_client.post(
+                reverse('circulation:api_cart_buy_add'),
+                data=json.dumps({'book_id': guru.id, 'quantity': 1}),
+                content_type='application/json',
+            ).status_code,
+            200,
+        )
+        r_pend_co = pending_client.post(reverse('circulation:checkout'), {
+            'use_new_address': '1',
+            'delivery_name_bn': 'তাসনিম নন-মেম্বার',
+            'phone': '01812000111',
+            'division_bn': 'চট্টগ্রাম',
+            'district_bn': 'চট্টগ্রাম',
+            'area_bn': 'নাসিরাবাদ',
+            'address_line_bn': 'রোড 2',
+            'courier_zone': 'dhaka_outside',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(r_pend_co.status_code, 302)
+        pending_order = LoanOrder.objects.get(user=pending_user)
+        self.assertFalse(pending_order.is_member_order)
+        self.assertEqual(pending_order.service_fee_bdt, 0)
+        self.assertEqual(pending_order.courier_fee_bdt, rules['COURIER_DHAKA_OUTSIDE_SEND_BDT'])
+
+        # 3. Active member buys standalone -> Member Order (is_member_order=True), one-way delivery, not an active loan
+        active = User.objects.get(email='rafiul@sphotik.com')
+        member_client = Client()
+        member_client.force_login(active)
+        self.assertEqual(
+            member_client.post(
+                reverse('circulation:api_cart_buy_add'),
+                data=json.dumps({'book_id': guru.id, 'quantity': 1}),
+                content_type='application/json',
+            ).status_code,
+            200,
+        )
+        addr = DeliveryAddress.objects.filter(user=active).first()
+        r_mem_co = member_client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(r_mem_co.status_code, 302)
+        member_buy_order = LoanOrder.objects.get(user=active)
+        self.assertTrue(member_buy_order.is_member_order)
+        self.assertEqual(member_buy_order.service_fee_bdt, 0)
+        self.assertEqual(member_buy_order.courier_fee_bdt, rules['COURIER_DHAKA_INSIDE_SEND_BDT'])
+        self.assertIsNone(member_buy_order.due_date)
+
+        # Profile does NOT confuse member's buy-only order with an active loan
+        prof = member_client.get(reverse('accounts:profile'))
+        self.assertEqual(prof.status_code, 200)
+        self.assertIsNone(prof.context['active_loan'])
+
+        # 4. Django Admin cleanly separates Member Orders vs Non-Member Book Orders
+        admin_user = User.objects.get(username='admin')
+        admin_client = Client()
+        admin_client.force_login(admin_user)
+
+        member_admin_resp = admin_client.get(reverse('admin:circulation_loanorder_changelist'))
+        self.assertEqual(member_admin_resp.status_code, 200)
+        self.assertContains(member_admin_resp, member_buy_order.order_code)
+        self.assertNotContains(member_admin_resp, guest_order.order_code)
+        self.assertNotContains(member_admin_resp, pending_order.order_code)
+
+        guest_admin_url = reverse('admin:circulation_guestbookorder_changelist')
+        guest_admin_resp = admin_client.get(guest_admin_url)
+        self.assertEqual(guest_admin_resp.status_code, 200)
+        self.assertContains(guest_admin_resp, guest_order.order_code)
+        self.assertContains(guest_admin_resp, pending_order.order_code)
+        self.assertNotContains(guest_admin_resp, member_buy_order.order_code)
+
+        # 1-click Dispatch & Mark Delivered on GuestBookOrderAdmin
+        self.assertEqual(admin_client.post(guest_admin_url, {'_advance_guest_order': f'{guest_order.pk}:dispatched'}).status_code, 302)
+        guest_order.refresh_from_db()
+        self.assertEqual(guest_order.status, LoanOrder.Status.DISPATCHED)
+
+        self.assertEqual(admin_client.post(guest_admin_url, {'_advance_guest_order': f'{guest_order.pk}:delivered'}).status_code, 302)
+        guest_order.refresh_from_db()
+        self.assertEqual(guest_order.status, LoanOrder.Status.COMPLETED)

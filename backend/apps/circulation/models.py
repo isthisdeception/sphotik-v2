@@ -129,14 +129,24 @@ class LoanOrder(models.Model):
     order_code = models.CharField('Order code', max_length=32, unique=True, blank=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name='loan_orders',
-        verbose_name='Member',
+        verbose_name='Member / User',
+    )
+    is_member_order = models.BooleanField(
+        'Member order',
+        default=True,
+        db_index=True,
+        help_text='Checked for active member orders (loan / loan + buy / buy). Unchecked for non-member & guest book purchases.',
     )
 
     # Delivery address snapshot
     delivery_name_bn = models.CharField('Recipient name', max_length=150)
     delivery_phone = models.CharField('Delivery phone', max_length=25)
+    delivery_whatsapp = models.CharField('WhatsApp number', max_length=25, blank=True)
+    delivery_email = models.EmailField('Contact email', blank=True)
     delivery_division_bn = models.CharField('Division', max_length=50, blank=True, default='ঢাকা')
     delivery_district_bn = models.CharField('District', max_length=60, default='ঢাকা')
     delivery_area_bn = models.CharField('Area / Thana', max_length=100)
@@ -192,12 +202,13 @@ class LoanOrder(models.Model):
     completed_at = models.DateTimeField('Returned to library at', null=True, blank=True)
 
     class Meta:
-        verbose_name = 'Loan & Purchase'
-        verbose_name_plural = 'Loans & Purchases'
+        verbose_name = 'Member Order'
+        verbose_name_plural = 'Member Orders (সদস্য অর্ডার)'
         ordering = ['-ordered_at']
 
     def __str__(self):
-        return f'{self.order_code} — {self.user} ({self.get_status_display()})'
+        who = self.user if self.user_id else (self.delivery_name_bn or self.delivery_phone or 'Guest')
+        return f'{self.order_code} — {who} ({self.get_status_display()})'
 
     def save(self, *args, **kwargs):
         if not self.order_code:
@@ -230,6 +241,19 @@ class LoanOrder(models.Model):
             provider = self.mfs_provider or 'মোবাইল ব্যাংকিং'
             return f'অগ্রিম {provider} (TrxID: {self.mfs_trx_id})'
         return 'ক্যাশ অন ডেলিভারি'
+
+    @property
+    def has_borrowed_books(self) -> bool:
+        return self.borrowed_books.exists()
+
+
+class GuestBookOrder(LoanOrder):
+    """Proxy model separating Non-Member / Guest book purchases in Django Admin."""
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Non-Member Book Order'
+        verbose_name_plural = 'Non-Member Book Orders (অ-সদস্য বই ক্রয়)'
 
 
 class LoanOrderBook(models.Model):
@@ -269,7 +293,9 @@ class PurchasedBookItem(models.Model):
     )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name='purchased_books',
         verbose_name='Buyer',
     )

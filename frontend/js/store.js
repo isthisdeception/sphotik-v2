@@ -567,30 +567,6 @@
         reason_bn: 'এই বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।'
       };
     }
-    if (isGuest()) {
-      return {
-        ok: false,
-        code: 'LOGIN_REQUIRED',
-        reason_bn: 'ডিসকাউন্টে নতুন বই কেনার সুবিধা কেবল সক্রিয় সদস্যদের জন্য। আগে লগইন করে সদস্য হোন।'
-      };
-    }
-    if (isPending()) {
-      return {
-        ok: false,
-        code: 'MEMBERSHIP_PENDING',
-        reason_bn: 'আপনার সদস্যপদ সক্রিয় হলেই ধারের বইয়ের সাথে ডিসকাউন্টে নতুন কপি কিনতে পারবেন।'
-      };
-    }
-
-    const hasBorrowOrder = state.borrowCart.length > 0 || Boolean(state.activeLoan);
-    if (!hasBorrowOrder) {
-      return {
-        ok: false,
-        code: 'NEEDS_BORROW_ORDER',
-        reason_bn: 'নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন অথবা সক্রিয় ধার থাকতে হবে।'
-      };
-    }
-
     return { ok: true, code: 'OK', reason_bn: '' };
   }
 
@@ -748,22 +724,23 @@
     const borrowBooks = getBorrowCartBooks();
     const buyItems = getBuyCartItems();
 
-    if (borrowBooks.length === 0 && !state.activeLoan) {
+    const hasBorrow = borrowBooks.length > 0;
+    if (!hasBorrow && buyItems.length === 0) {
       return {
         ok: false,
-        reason_bn: 'অর্ডার নিশ্চিত করতে অন্তত 1টি ধারের বই থাকতে হবে।'
+        reason_bn: 'আপনার চেকআউট তালিকা খালি। আগে লাইব্রেরি থেকে বই বাছাই করুন।'
       };
     }
 
-    const courierFee =
-      orderPayload.courier_zone === 'dhaka_outside'
-        ? rules.COURIER_DHAKA_OUTSIDE_BDT
-        : rules.COURIER_DHAKA_INSIDE_BDT;
-    const serviceFee = borrowBooks.length > 0 ? rules.SERVICE_FEE_BDT : 0;
+    const isOut = orderPayload.courier_zone === 'dhaka_outside';
+    const courierFee = hasBorrow
+      ? (isOut ? rules.COURIER_DHAKA_OUTSIDE_BDT : rules.COURIER_DHAKA_INSIDE_BDT)
+      : (isOut ? (rules.COURIER_DHAKA_OUTSIDE_SEND_BDT || 120) : (rules.COURIER_DHAKA_INSIDE_SEND_BDT || 80));
+    const serviceFee = hasBorrow ? rules.SERVICE_FEE_BDT : 0;
     const buySubtotal = buyItems.reduce(function (s, i) {
       return s + i.subtotal;
     }, 0);
-    const totalPayable = serviceFee + (borrowBooks.length > 0 ? courierFee : 0) + buySubtotal;
+    const totalPayable = serviceFee + courierFee + buySubtotal;
 
     const orderId = 'SPH-2026-' + toBnDigits(Math.floor(1000 + Math.random() * 8999));
     const next = deepClone(state);

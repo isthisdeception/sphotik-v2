@@ -72,18 +72,35 @@
 
     if (receiptEl) receiptEl.classList.add('d-none');
 
-    // Gate 1: Non-active member
-    if (!store.isActiveMember()) {
+    const borrowBooks = store.getBorrowCartBooks();
+    const buyItems = store.getBuyCartItems();
+
+    // Gate 1: Empty cart
+    if (borrowBooks.length === 0 && buyItems.length === 0) {
+      formEl.classList.add('d-none');
+      gateEl.classList.remove('d-none');
+      gateEl.innerHTML =
+        '<div class="sphotik-card p-5 text-center">' +
+          '<i class="bi bi-bag fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>' +
+          '<h2 class="h4 mb-2">আপনার চেকআউট তালিকা খালি</h2>' +
+          '<p class="small text-muted-ink mb-4">চেকআউট করতে লাইব্রেরি থেকে পছন্দের বই বাছাই করুন।</p>' +
+          '<a href="catalog.html" class="btn btn-sphotik btn-pill">লাইব্রেরি থেকে বই বাছাই করুন</a>' +
+        '</div>';
+      return;
+    }
+
+    // Gate 2: Non-active member trying to borrow
+    if (borrowBooks.length > 0 && !store.isActiveMember()) {
       formEl.classList.add('d-none');
       gateEl.classList.remove('d-none');
       const isPending = store.isPending();
       gateEl.innerHTML =
         '<div class="sphotik-card p-5 text-center">' +
           '<i class="bi bi-shield-lock fs-2 text-brand d-block mb-2" aria-hidden="true"></i>' +
-          '<h2 class="h4 mb-2">' + (isPending ? 'আপনার সদস্যপদ যাচাইকরণ অপেক্ষমাণ' : 'অর্ডার করতে সক্রিয় সদস্য হতে হবে') + '</h2>' +
+          '<h2 class="h4 mb-2">' + (isPending ? 'আপনার সদস্যপদ যাচাইকরণ অপেক্ষমাণ' : 'বই ধার নিতে সক্রিয় সদস্য হতে হবে') + '</h2>' +
           '<p class="small text-muted-ink mb-4">' +
             (isPending
-              ? 'অ্যাডমিন যাচাই সম্পন্ন হলেই আপনি বই ধার নিতে ও ডিসকাউন্টে নতুন বই কিনতে পারবেন।'
+              ? 'অ্যাডমিন যাচাই সম্পন্ন হলেই আপনি বই ধার নিতে পারবেন।'
               : 'বই ধার নিতে আগে লগইন করে স্ফটিক-এর সদস্য হোন।') +
           '</p>' +
           '<div class="d-flex justify-content-center gap-2 flex-wrap">' +
@@ -92,38 +109,6 @@
             '</a>' +
             '<a href="catalog.html" class="btn btn-ghost btn-pill">লাইব্রেরি দেখুন</a>' +
           '</div>' +
-        '</div>';
-      return;
-    }
-
-    const state = store.getState();
-    const borrowBooks = store.getBorrowCartBooks();
-    const buyItems = store.getBuyCartItems();
-
-    // Gate 2: Empty cart
-    if (borrowBooks.length === 0 && buyItems.length === 0) {
-      formEl.classList.add('d-none');
-      gateEl.classList.remove('d-none');
-      gateEl.innerHTML =
-        '<div class="sphotik-card p-5 text-center">' +
-          '<i class="bi bi-bag fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>' +
-          '<h2 class="h4 mb-2">আপনার চেকআউট তালিকা খালি</h2>' +
-          '<p class="small text-muted-ink mb-4">চেকআউট করতে লাইব্রেরি থেকে পছন্দের বই ধারের তালিকায় যোগ করুন।</p>' +
-          '<a href="catalog.html" class="btn btn-sphotik btn-pill">লাইব্রেরি থেকে বই বাছাই করুন</a>' +
-        '</div>';
-      return;
-    }
-
-    // Gate 3: Buy-new without any borrow book or active loan
-    if (borrowBooks.length === 0 && !state.activeLoan) {
-      formEl.classList.add('d-none');
-      gateEl.classList.remove('d-none');
-      gateEl.innerHTML =
-        '<div class="sphotik-card p-5 text-center">' +
-          '<i class="bi bi-info-circle fs-2 d-block mb-2" style="color: var(--amber-text);" aria-hidden="true"></i>' +
-          '<h2 class="h4 mb-2">অন্তত 1টি ধারের বই যোগ করুন</h2>' +
-          '<p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।</p>' +
-          '<a href="catalog.html" class="btn btn-sphotik btn-pill">ধারের বই বাছাই করুন</a>' +
         '</div>';
       return;
     }

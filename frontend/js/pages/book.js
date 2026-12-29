@@ -231,15 +231,7 @@
       const existingBuy = (store.getState().buyCart || []).find(function (i) {
         return i.bookId === book.id;
       });
-      if (!isActive) {
-        buyBtnHtml =
-          '<button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য" aria-label="নতুন কপি কিনুন">' +
-          buyCornerBadge +
-          '<i class="bi bi-cart-plus" aria-hidden="true"></i> ' +
-          '<span>নতুন কপি কিনুন · <strong>' + store.formatBDT(book.sale_price) + '</strong></span>' +
-          buyMrpStrike +
-          '</button>';
-      } else if (existingBuy) {
+      if (existingBuy) {
         const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + 'টি)' : '';
         buyBtnHtml =
           '<button type="button" class="btn btn-sphotik book-cta-btn" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
@@ -260,14 +252,14 @@
     if (isGuest) {
       memberNoteHtml =
         '<div class="small text-muted-ink mt-2">' +
-        'বই ধার নিতে বা নতুন কপি কিনতে স্ফটিক-এর সদস্য হতে হবে। ' +
-        '<a href="membership.html" class="fw-medium text-brand">সদস্য হোন</a>' +
+        'বই ধার নিয়ে পড়তে স্ফটিক-এর সদস্য হতে হবে (<a href="membership.html" class="fw-medium text-brand">সদস্য হোন</a>)' +
+        (canShowBuy ? ' — তবে নতুন কপি এখনই লগইন ছাড়াই অর্ডার করতে পারবেন' : '') + '।' +
         '</div>';
     } else if (isPending) {
       memberNoteHtml =
         '<div class="small mt-2" style="color: var(--amber-text);">' +
-        'আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। ' +
-        '<a href="profile.html" class="fw-medium text-brand">অবস্থা দেখুন</a>' +
+        'আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে (<a href="profile.html" class="fw-medium text-brand">অবস্থা দেখুন</a>)' +
+        (canShowBuy ? ' — তবে নতুন কপি এখনই অর্ডার করতে পারবেন' : '') + '।' +
         '</div>';
     }
 

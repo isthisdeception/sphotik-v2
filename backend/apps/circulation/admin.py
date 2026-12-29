@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from apps.circulation.models import (
+    GuestBookOrder,
     LoanOrder,
     LoanOrderBook,
     LoanRenewalRequest,
@@ -34,6 +35,13 @@ STAGE_META = {
     LoanOrder.Status.RETURN_REQUESTED: ('4/6 · Return Requested', '#B45309', '#FEF3C7'),
     LoanOrder.Status.RETURN_COURIER_ASSIGNED: ('5/6 · Return Courier Set', '#6D28D9', '#EDE9FE'),
     LoanOrder.Status.COMPLETED: ('6/6 · Returned to Library', '#0F766E', '#CCFBF1'),
+}
+
+PURCHASE_ONLY_STAGE_META = {
+    LoanOrder.Status.RECEIVED: ('1/3 · Confirmed', '#475569', '#F1F5F9'),
+    LoanOrder.Status.DISPATCHED: ('2/3 · Dispatched', '#1D4ED8', '#DBEAFE'),
+    LoanOrder.Status.DELIVERED: ('3/3 · Delivered ✓', '#15803D', '#DCFCE7'),
+    LoanOrder.Status.COMPLETED: ('3/3 · Delivered ✓', '#0F766E', '#CCFBF1'),
 }
 
 
@@ -285,7 +293,7 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         }),
         ('Delivery Address & Payment Summary', {
             'fields': (
-                ('delivery_name_bn', 'delivery_phone'),
+                ('delivery_name_bn', 'delivery_phone', 'delivery_whatsapp'),
                 ('delivery_division_bn', 'delivery_district_bn', 'delivery_area_bn'),
                 'delivery_address_line_bn',
                 ('payment_method', 'mfs_provider', 'mfs_sender_phone', 'mfs_trx_id'),
@@ -311,7 +319,7 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     )
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
+        qs = super().get_queryset(request).filter(is_member_order=True)
         return (
             qs.select_related('user', 'return_pickup')
             .prefetch_related('borrowed_books', 'purchased_items', 'renewal_requests')
@@ -506,7 +514,11 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
 
     @admin.display(description='Journey Stage', ordering='status')
     def stage_badge(self, obj):
-        label, fg, bg = STAGE_META.get(obj.status, (obj.get_status_display(), '#334155', '#E2E8F0'))
+        b_cnt = getattr(obj, '_borrow_count', obj.borrowed_books.count())
+        if b_cnt == 0:
+            label, fg, bg = PURCHASE_ONLY_STAGE_META.get(obj.status, (obj.get_status_display(), '#334155', '#E2E8F0'))
+        else:
+            label, fg, bg = STAGE_META.get(obj.status, (obj.get_status_display(), '#334155', '#E2E8F0'))
         return format_html(
             '<span style="display:inline-block;padding:3px 10px;border-radius:999px;'
             'font-size:11px;font-weight:600;color:{};background:{};white-space:nowrap;">{}</span>',
@@ -515,6 +527,9 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
 
     @admin.display(description='Due Date', ordering='due_date')
     def due_status_display(self, obj):
+        b_cnt = getattr(obj, '_borrow_count', obj.borrowed_books.count())
+        if b_cnt == 0:
+            return format_html('<span style="color:#64748b;font-size:11px;">{}</span>', 'Purchase only')
         if obj.status == LoanOrder.Status.COMPLETED:
             return format_html('<span style="color:#0F766E;font-size:12px;">{}</span>', 'Returned')
         if not obj.due_date:
@@ -546,6 +561,21 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             'background:#ffffff;color:#0f172a;font-size:11px;font-weight:600;'
             'cursor:pointer;white-space:nowrap;'
         )
+        b_cnt = getattr(obj, '_borrow_count', obj.borrowed_books.count())
+        if b_cnt == 0:
+            if obj.status == LoanOrder.Status.RECEIVED:
+                return format_html(
+                    '<button type="submit" name="_advance_order" value="{}:dispatched" style="{}">Dispatch →</button>',
+                    obj.pk, btn_style,
+                )
+            if obj.status == LoanOrder.Status.DISPATCHED:
+                return format_html(
+                    '<button type="submit" name="_advance_order" value="{}:completed" '
+                    'style="{}background:#0F766E;color:#fff;border-color:#0F766E;">Mark Delivered ✓</button>',
+                    obj.pk, btn_style,
+                )
+            return format_html('<span style="color:#0F766E;font-size:11px;font-weight:600;">{}</span>', '✓ Delivered')
+
         buttons = []
         if obj.status == LoanOrder.Status.RECEIVED:
             buttons.append(
@@ -681,3 +711,262 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             f'Approved {total} pending renewal request(s) and extended due date(s).',
             level=messages.SUCCESS,
         )
+
+
+class GuestOrderStageFilter(admin.SimpleListFilter):
+    title = 'Order status'
+    parameter_name = 'guest_stage'
+
+    def lookups(self, request, model_admin):
+        return [
+            (LoanOrder.Status.RECEIVED, '1 · Order Confirmed (Needs Dispatch)'),
+            (LoanOrder.Status.DISPATCHED, '2 · Dispatched (On the Way)'),
+            (LoanOrder.Status.COMPLETED, '3 · Delivered (Completed)'),
+        ]
+
+    def queryset(self, request, queryset):
+        val = self.value()
+        if not val:
+            return queryset
+        if val == LoanOrder.Status.COMPLETED:
+            return queryset.filter(status__in=[LoanOrder.Status.DELIVERED, LoanOrder.Status.COMPLETED])
+        return queryset.filter(status=val)
+
+
+class GuestPurchasedBookItemInline(admin.TabularInline):
+    model = PurchasedBookItem
+    extra = 0
+    verbose_name = 'Ordered book'
+    verbose_name_plural = 'Ordered new books'
+    readonly_fields = ('title_bn_snapshot', 'author_bn_snapshot', 'unit_sale_price_bdt', 'quantity', 'subtotal_bdt')
+    fields = ('book', 'title_bn_snapshot', 'author_bn_snapshot', 'unit_sale_price_bdt', 'quantity', 'subtotal_bdt')
+
+
+@admin.register(GuestBookOrder)
+class GuestBookOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
+    """Dedicated Admin view for Non-Member & Guest book purchases (no loan/return clutter)."""
+
+    list_display = (
+        'order_code',
+        'buyer_display',
+        'books_summary',
+        'guest_stage_badge',
+        'payment_display',
+        'total_payable_display',
+        'ordered_at',
+        'quick_guest_action',
+    )
+    list_filter = (
+        GuestOrderStageFilter,
+        OrderTimeFilter,
+        PaymentMethodFilter,
+        CourierZoneFilter,
+    )
+    date_hierarchy = 'ordered_at'
+    search_fields = (
+        'order_code',
+        'delivery_name_bn',
+        'delivery_phone',
+        'delivery_whatsapp',
+        'delivery_email',
+        'user__email',
+        'mfs_trx_id',
+        'courier_tracking_info',
+        'purchased_items__title_bn_snapshot',
+    )
+    readonly_fields = (
+        'order_code',
+        'is_member_order',
+        'ordered_at',
+        'dispatched_at',
+        'delivered_at',
+        'completed_at',
+    )
+    fieldsets = (
+        ('Order Overview (Non-Member / Guest Purchase)', {
+            'fields': ('order_code', 'status', 'user', 'is_member_order', 'ordered_at'),
+        }),
+        ('Buyer Contact & Delivery Address', {
+            'fields': (
+                ('delivery_name_bn', 'delivery_phone', 'delivery_whatsapp'),
+                'delivery_email',
+                ('delivery_division_bn', 'delivery_district_bn', 'delivery_area_bn'),
+                'delivery_address_line_bn',
+            ),
+        }),
+        ('Outbound Delivery & Payment', {
+            'fields': (
+                ('courier_zone', 'courier_tracking_info'),
+                ('dispatched_at', 'delivered_at', 'completed_at'),
+                ('payment_method', 'mfs_provider', 'mfs_sender_phone', 'mfs_trx_id'),
+                ('buy_subtotal_bdt', 'courier_fee_bdt', 'total_payable_bdt'),
+            ),
+        }),
+        ('Admin Notes', {
+            'fields': ('admin_note',),
+        }),
+    )
+    inlines = [GuestPurchasedBookItemInline]
+    actions = (
+        'action_guest_mark_dispatched',
+        'action_guest_mark_delivered',
+    )
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .filter(is_member_order=False)
+            .select_related('user')
+            .prefetch_related('purchased_items')
+            .annotate(_buy_count=Count('purchased_items', distinct=True))
+        )
+
+    def changelist_view(self, request, extra_context=None):
+        if request.method == 'POST' and '_advance_guest_order' in request.POST:
+            if not self.has_change_permission(request):
+                raise PermissionDenied
+            raw = (request.POST.get('_advance_guest_order') or '').strip()
+            parts = raw.split(':', 1)
+            if len(parts) == 2 and parts[0].isdigit():
+                order = GuestBookOrder.objects.filter(pk=int(parts[0]), is_member_order=False).first()
+                target = parts[1]
+                if order:
+                    if target == 'dispatched':
+                        mark_order_dispatched(order)
+                        self.message_user(
+                            request,
+                            f'{order.order_code}: Marked Dispatched.',
+                            level=messages.SUCCESS,
+                        )
+                    elif target == 'delivered':
+                        now = timezone.now()
+                        if not order.dispatched_at:
+                            order.dispatched_at = now
+                        if not order.delivered_at:
+                            order.delivered_at = now
+                        order.completed_at = now
+                        order.status = LoanOrder.Status.COMPLETED
+                        order.save(update_fields=['status', 'dispatched_at', 'delivered_at', 'completed_at'])
+                        self.message_user(
+                            request,
+                            f'{order.order_code}: Marked Delivered & Completed.',
+                            level=messages.SUCCESS,
+                        )
+            return HttpResponseRedirect(request.get_full_path())
+        return super().changelist_view(request, extra_context=extra_context)
+
+    def save_model(self, request, obj, form, change):
+        obj.is_member_order = False
+        now = timezone.now()
+        if obj.status == LoanOrder.Status.DISPATCHED and not obj.dispatched_at:
+            obj.dispatched_at = now
+        elif obj.status in (LoanOrder.Status.DELIVERED, LoanOrder.Status.COMPLETED):
+            if not obj.dispatched_at:
+                obj.dispatched_at = now
+            if not obj.delivered_at:
+                obj.delivered_at = now
+            if not obj.completed_at:
+                obj.completed_at = now
+            obj.status = LoanOrder.Status.COMPLETED
+        super().save_model(request, obj, form, change)
+
+    @admin.display(description='Buyer', ordering='delivery_name_bn')
+    def buyer_display(self, obj):
+        tag = 'Guest' if not obj.user_id else 'Non-member'
+        phone = obj.delivery_phone or '—'
+        wa = f' · WA: {obj.delivery_whatsapp}' if obj.delivery_whatsapp and obj.delivery_whatsapp != obj.delivery_phone else ''
+        return format_html(
+            '<strong>{}</strong> <span style="background:#f1f5f9;color:#475569;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:600;">{}</span>'
+            '<br><span style="color:#64748b;font-size:11px;">{}{}</span>',
+            obj.delivery_name_bn or '—',
+            tag,
+            phone,
+            wa,
+        )
+
+    @admin.display(description='Books')
+    def books_summary(self, obj):
+        items = list(obj.purchased_items.all())
+        if not items:
+            return '—'
+        total_qty = sum(i.quantity for i in items)
+        first_title = items[0].title_bn_snapshot
+        extra = f' +{len(items) - 1} more' if len(items) > 1 else ''
+        return format_html(
+            '<strong>{} pcs</strong><br><span style="color:#64748b;font-size:11px;">{}{}</span>',
+            total_qty,
+            first_title,
+            extra,
+        )
+
+    @admin.display(description='Status', ordering='status')
+    def guest_stage_badge(self, obj):
+        label, fg, bg = PURCHASE_ONLY_STAGE_META.get(obj.status, (obj.get_status_display(), '#334155', '#E2E8F0'))
+        return format_html(
+            '<span style="display:inline-block;padding:3px 10px;border-radius:999px;'
+            'font-size:11px;font-weight:600;color:{};background:{};white-space:nowrap;">{}</span>',
+            fg, bg, label,
+        )
+
+    @admin.display(description='Payment', ordering='payment_method')
+    def payment_display(self, obj):
+        if obj.payment_method == LoanOrder.PaymentMethod.MFS:
+            return format_html(
+                '<span style="color:#0F766E;font-weight:600;">{}</span><br><span style="font-size:11px;color:#64748b;">{}</span>',
+                obj.mfs_provider or 'MFS',
+                obj.mfs_trx_id or '—',
+            )
+        return 'COD'
+
+    @admin.display(description='Total', ordering='total_payable_bdt')
+    def total_payable_display(self, obj):
+        return format_html(
+            '<strong>৳{}</strong><br><span style="color:#64748b;font-size:11px;">Books ৳{} + Del ৳{}</span>',
+            obj.total_payable_bdt,
+            obj.buy_subtotal_bdt,
+            obj.courier_fee_bdt,
+        )
+
+    @admin.display(description='Next Step')
+    def quick_guest_action(self, obj):
+        btn_style = (
+            'padding:3px 9px;border-radius:5px;border:1px solid #cbd5e1;'
+            'background:#ffffff;color:#0f172a;font-size:11px;font-weight:600;'
+            'cursor:pointer;white-space:nowrap;'
+        )
+        if obj.status == LoanOrder.Status.RECEIVED:
+            return format_html(
+                '<button type="submit" name="_advance_guest_order" value="{}:dispatched" style="{}">Dispatch →</button>',
+                obj.pk, btn_style,
+            )
+        if obj.status == LoanOrder.Status.DISPATCHED:
+            return format_html(
+                '<button type="submit" name="_advance_guest_order" value="{}:delivered" '
+                'style="{}background:#0F766E;color:#fff;border-color:#0F766E;">Mark Delivered ✓</button>',
+                obj.pk, btn_style,
+            )
+        return format_html('<span style="color:#0F766E;font-size:11px;font-weight:600;">{}</span>', '✓ Delivered')
+
+    @admin.action(description='Mark selected orders Dispatched')
+    def action_guest_mark_dispatched(self, request, queryset):
+        count = 0
+        for order in queryset.exclude(status=LoanOrder.Status.COMPLETED):
+            mark_order_dispatched(order)
+            count += 1
+        self.message_user(request, f'Marked {count} non-member order(s) Dispatched.', level=messages.SUCCESS)
+
+    @admin.action(description='Mark selected orders Delivered (Completed)')
+    def action_guest_mark_delivered(self, request, queryset):
+        now = timezone.now()
+        count = 0
+        for order in queryset.exclude(status=LoanOrder.Status.COMPLETED):
+            if not order.dispatched_at:
+                order.dispatched_at = now
+            if not order.delivered_at:
+                order.delivered_at = now
+            order.completed_at = now
+            order.status = LoanOrder.Status.COMPLETED
+            order.save(update_fields=['status', 'dispatched_at', 'delivered_at', 'completed_at'])
+            count += 1
+        self.message_user(request, f'Marked {count} non-member order(s) Delivered.', level=messages.SUCCESS)
