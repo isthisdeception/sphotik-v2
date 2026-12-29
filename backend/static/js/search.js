@@ -110,6 +110,18 @@
         if ((input.value || '').trim()) performSearch();
       });
 
+      var submitBtn = box.querySelector('[data-search-submit]');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function () {
+          var val = (input.value || '').trim();
+          if (val) {
+            window.location.href = '/catalog/?q=' + encodeURIComponent(val);
+          } else {
+            input.focus();
+          }
+        });
+      }
+
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           dropdown.classList.add('d-none');

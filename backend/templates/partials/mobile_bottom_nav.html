@@ -42,7 +42,7 @@
   >
     <span class="sphotik-bottom-nav-icon">
       <i class="bi bi-bag" aria-hidden="true"></i>
-      <span class="sphotik-bottom-nav-badge" data-cart-badge>{{ nav_cart_count|default:0|to_bn }}</span>
+      <span class="sphotik-bottom-nav-badge {% if not nav_cart_count %}d-none{% endif %}" data-cart-badge>{{ nav_cart_count|default:0|to_bn }}</span>
     </span>
     <span class="sphotik-bottom-nav-label">কার্ট</span>
   </button>

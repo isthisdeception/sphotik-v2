@@ -185,13 +185,14 @@
       '<header class="sphotik-header">' +
         '<!-- Row 1: Signature Centered SPHOTIK Masthead -->' +
         '<div class="container sphotik-container sphotik-masthead">' +
-          '<!-- Desktop Masthead (>= 992px) -->' +
+          '<!-- Desktop Masthead (>= 992px): Search Left · Signature Centered SPHOTIK · Actions Right -->' +
           '<div class="row align-items-center d-none d-lg-flex">' +
-            '<!-- Left: Minimal Search Bar -->' +
+            '<!-- Left: Search Bar with Search Button -->' +
             '<div class="col-lg-4">' +
-              '<div class="sphotik-search-wrap" data-search-box="desktop">' +
+              '<div class="sphotik-search-wrap sphotik-search-desktop" data-search-box="desktop">' +
                 '<i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>' +
-                '<input type="search" class="sphotik-search-input" placeholder="বই খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>' +
+                '<input type="search" class="sphotik-search-input" placeholder="বই বা লেখক খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>' +
+                '<button type="button" class="sphotik-search-btn" data-search-submit>খুঁজুন</button>' +
                 '<div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>' +
               '</div>' +
             '</div>' +
@@ -246,17 +247,6 @@
           '</div>' +
         '</div>' +
 
-        '<!-- Mobile Search Bar (directly accessible below compact masthead) -->' +
-        '<div class="sphotik-mobile-search d-lg-none">' +
-          '<div class="container sphotik-container">' +
-            '<div class="sphotik-search-wrap" data-search-box="mobile">' +
-              '<i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>' +
-              '<input type="search" class="sphotik-search-input" placeholder="বই বা লেখক খুঁজুন (বাংলা বা ইংরেজিতে)..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>' +
-              '<div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-
         '<!-- Row 2: Clean Centered Navigation Bar (Desktop) -->' +
         '<nav class="sphotik-nav-bar d-none d-lg-block" aria-label="প্রধান নেভিগেশন">' +
           '<div class="container sphotik-container">' +
@@ -278,6 +268,27 @@
           '</div>' +
         '</nav>' +
       '</header>' +
+
+      '<!-- Sticky Mobile Search Bar (sticks on scroll with Hamburger + Search + Cart) -->' +
+      '<div class="sphotik-mobile-search d-lg-none" id="sphotikMobileStickySearch">' +
+        '<div class="container sphotik-container">' +
+          '<div class="sphotik-mobile-sticky-row">' +
+            '<button type="button" class="btn btn-icon sphotik-sticky-only-btn" data-bs-toggle="offcanvas" data-bs-target="#sphotikMobileMenu" aria-controls="sphotikMobileMenu" aria-label="মেনু খুলুন">' +
+              '<i class="bi bi-list fs-5" aria-hidden="true"></i>' +
+            '</button>' +
+            '<div class="sphotik-search-wrap flex-grow-1 min-w-0" data-search-box="mobile">' +
+              '<i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>' +
+              '<input type="search" class="sphotik-search-input" placeholder="বই, লেখক বা প্রকাশনী খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>' +
+              '<button type="button" class="sphotik-search-btn" data-search-submit>খুঁজুন</button>' +
+              '<div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-icon sphotik-sticky-only-btn" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন">' +
+              '<i class="bi bi-bag" aria-hidden="true"></i>' +
+              cartBadgeHtml +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
 
       '<!-- Mobile Navigation Offcanvas -->' +
       '<div class="offcanvas offcanvas-start" tabindex="-1" id="sphotikMobileMenu" aria-labelledby="sphotikMobileMenuLabel">' +
@@ -547,6 +558,18 @@
         }
       });
 
+      const submitBtn = box.querySelector('[data-search-submit]');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function () {
+          const val = input.value.trim();
+          if (val) {
+            window.location.href = 'catalog.html?q=' + encodeURIComponent(val);
+          } else {
+            input.focus();
+          }
+        });
+      }
+
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           dropdown.classList.add('d-none');
@@ -639,7 +662,7 @@
         '<button type="button" class="sphotik-bottom-nav-item" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas">' +
           '<span class="sphotik-bottom-nav-icon">' +
             '<i class="bi bi-bag" aria-hidden="true"></i>' +
-            '<span class="sphotik-bottom-nav-badge" data-cart-badge>' + store.toBnDigits(cartCount) + '</span>' +
+            '<span class="sphotik-bottom-nav-badge ' + (cartCount > 0 ? '' : 'd-none') + '" data-cart-badge>' + store.toBnDigits(cartCount) + '</span>' +
           '</span>' +
           '<span class="sphotik-bottom-nav-label">কার্ট</span>' +
         '</button>' +
@@ -677,6 +700,15 @@
     if (headerMount) {
       headerMount.innerHTML = buildHeaderHtml();
       bindSearchBoxes(headerMount);
+      var stickyBar = document.getElementById('sphotikMobileStickySearch');
+      if (stickyBar && !global.__sphotikStickyScrollBound) {
+        global.__sphotikStickyScrollBound = true;
+        window.addEventListener('scroll', function () {
+          var el = document.getElementById('sphotikMobileStickySearch');
+          if (el) el.classList.toggle('is-stuck', window.scrollY > 64);
+        }, { passive: true });
+      }
+      if (stickyBar) stickyBar.classList.toggle('is-stuck', window.scrollY > 64);
     }
 
     ensureCartOffcanvas();

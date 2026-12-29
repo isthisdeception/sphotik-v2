@@ -178,6 +178,10 @@ a:hover {
   color: var(--ink);
 }
 
+.sphotik-brand-link.sphotik-brand-left {
+  align-items: flex-start;
+}
+
 .sphotik-brand-link:hover {
   color: var(--ink);
 }
@@ -250,19 +254,23 @@ a:hover {
 /* Search Input & Dropdown */
 .sphotik-search-wrap {
   position: relative;
-  max-width: 260px;
   width: 100%;
+}
+
+.sphotik-search-wrap.sphotik-search-desktop {
+  max-width: 340px;
 }
 
 .sphotik-search-input {
   background-color: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  padding: 0.42rem 0.9rem 0.42rem 2.25rem;
-  font-size: 0.875rem;
+  padding: 0.56rem 5.4rem 0.56rem 2.45rem;
+  font-size: 0.9rem;
   color: var(--ink);
   width: 100%;
-  transition: border-color 0.15s ease;
+  height: 44px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .sphotik-search-input::placeholder {
@@ -272,17 +280,39 @@ a:hover {
 .sphotik-search-input:focus {
   outline: none;
   border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(21, 65, 49, 0.1);
   background-color: var(--surface);
 }
 
 .sphotik-search-icon {
   position: absolute;
-  left: 0.85rem;
+  left: 0.95rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.92rem;
   pointer-events: none;
+}
+
+.sphotik-search-btn {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0 1.05rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.sphotik-search-btn:hover,
+.sphotik-search-btn:focus-visible {
+  background-color: var(--brand-dark);
 }
 
 .sphotik-search-dropdown {
@@ -353,18 +383,45 @@ a:hover {
   height: 19px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
-  background-color: var(--brand);
+  background-color: #DC2626;
   color: #FFFFFF;
   font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 19px;
+  font-weight: 700;
+  line-height: 17px;
   text-align: center;
-  border: 1px solid var(--bg-paper);
+  border: 1.5px solid #FFFFFF;
 }
 
 .sphotik-mobile-search {
-  border-top: 1px solid var(--border);
-  padding: 0.6rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1025;
+  background-color: var(--bg-paper);
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sphotik-mobile-search.is-stuck {
+  background-color: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px -6px rgba(17, 24, 21, 0.14);
+}
+
+.sphotik-mobile-sticky-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sphotik-sticky-only-btn {
+  display: none;
+  flex-shrink: 0;
+}
+
+.sphotik-mobile-search.is-stuck .sphotik-sticky-only-btn {
+  display: inline-flex;
 }
 
 .sphotik-mobile-search .sphotik-search-wrap {
@@ -2020,10 +2077,12 @@ a:hover {
   z-index: 1030;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background-color: var(--brand);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 -4px 18px rgba(15, 48, 36, 0.18);
-  padding: 0.42rem 0.25rem calc(0.42rem + env(safe-area-inset-bottom, 0px));
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(21, 65, 49, 0.12);
+  box-shadow: 0 -6px 20px -8px rgba(17, 24, 21, 0.12);
+  padding: 0.44rem 0.25rem calc(0.44rem + env(safe-area-inset-bottom, 0px));
 }
 
 .sphotik-bottom-nav-item {
@@ -2035,18 +2094,24 @@ a:hover {
   gap: 0.16rem;
   background: transparent;
   border: 0;
+  outline: none;
   padding: 0.22rem 0.15rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: #4B5551;
   text-decoration: none;
   cursor: pointer;
   transition: color 0.15s ease, transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
+.sphotik-bottom-nav-item:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
 .sphotik-bottom-nav-item:hover,
 .sphotik-bottom-nav-item:focus-visible,
 .sphotik-bottom-nav-item.is-active {
-  color: #FFFFFF;
+  color: var(--brand);
 }
 
 .sphotik-bottom-nav-item:active {
@@ -2056,11 +2121,11 @@ a:hover {
 .sphotik-bottom-nav-item.is-active::before {
   content: '';
   position: absolute;
-  top: -0.42rem;
+  top: -0.44rem;
   width: 28px;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background-color: #FFFFFF;
+  background-color: var(--brand);
 }
 
 .sphotik-bottom-nav-icon {
@@ -2087,15 +2152,15 @@ a:hover {
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background-color: #171717;
+  background-color: #DC2626;
   color: #FFFFFF;
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 1;
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--brand);
+  border: 1.5px solid #FFFFFF;
 }
 
 .sphotik-mobile-wa-fab {
@@ -2131,8 +2196,10 @@ a:hover {
   right: 0;
   bottom: 0;
   z-index: 1030;
-  background-color: #FFFFFF;
-  border-top: 1px solid var(--border);
+  background-color: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(21, 65, 49, 0.12);
   box-shadow: 0 -6px 20px -6px rgba(17, 24, 21, 0.12);
   padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
 }
