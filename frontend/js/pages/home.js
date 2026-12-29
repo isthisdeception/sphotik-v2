@@ -125,7 +125,7 @@
       const avail = book.available_copies > 0;
       const inCart = borrowIds.has(book.id);
       const actionBtn = !avail
-        ? '<button type="button" class="btn btn-ghost btn-sm w-100" disabled>এই মুহূর্তে ধারে আছে</button>'
+        ? '<button type="button" class="btn btn-ghost btn-sm w-100" disabled>সব কপি ধারে আছে</button>'
         : (inCart
             ? '<button type="button" class="btn btn-sphotik btn-sm w-100" data-card-borrow-id="' + book.id + '" data-in-borrow-cart="1"><i class="bi bi-check2" aria-hidden="true"></i> ব্যাগে যোগ হয়েছে</button>'
             : '<button type="button" class="btn btn-sphotik-outline btn-sm w-100" data-card-borrow-id="' + book.id + '" data-in-borrow-cart="0"><i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন</button>');
@@ -149,7 +149,7 @@
                     '<span class="fw-semibold small text-ink">' + store.formatBDT(book.mrp) + '</span>' +
                     '<span class="small ' + (avail ? 'text-brand' : '') + '" style="' + (avail ? '' : 'color: var(--amber-text);') + '">' +
                       '<span class="status-dot ' + (avail ? 'status-dot-available' : 'status-dot-loaned') + ' me-1"></span>' +
-                      (avail ? 'এখনই পাওয়া যাবে' : 'ধারে আছে') +
+                      (avail ? store.toBnDigits(book.available_copies) + 'টি কপি অ্যাভেইলেবল' : 'সব কপি ধারে আছে') +
                     '</span>' +
                   '</div>' +
                 '</a>' +

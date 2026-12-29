@@ -21,11 +21,11 @@
             <span class="fw-semibold small text-ink">{{ book.mrp|format_bdt }}</span>
             {% if book.is_available %}
               <span class="small text-brand">
-                <span class="status-dot status-dot-available me-1"></span>এখনই পাওয়া যাবে
+                <span class="status-dot status-dot-available me-1"></span>{{ book.available_copies|to_bn }}টি কপি অ্যাভেইলেবল
               </span>
             {% else %}
               <span class="small" style="color: var(--amber-text);">
-                <span class="status-dot status-dot-loaned me-1"></span>ধারে আছে
+                <span class="status-dot status-dot-loaned me-1"></span>সব কপি ধারে আছে
               </span>
             {% endif %}
           </div>
@@ -36,7 +36,7 @@
               <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন
             </button>
           {% else %}
-            <button type="button" class="btn btn-ghost btn-sm w-100" disabled>এই মুহূর্তে ধারে আছে</button>
+            <button type="button" class="btn btn-ghost btn-sm w-100" disabled>সব কপি ধারে আছে</button>
           {% endif %}
         </div>
       </div>

@@ -512,7 +512,7 @@
               '<span class="text-muted-ink">·</span>' +
               '<span class="' + (avail ? 'text-brand' : '') + '" style="' + (avail ? '' : 'color: var(--amber-text);') + '">' +
                 '<span class="status-dot ' + (avail ? 'status-dot-available' : 'status-dot-loaned') + ' me-1"></span>' +
-                (avail ? 'পাওয়া যাবে' : 'ধারে আছে') +
+                (avail ? store.toBnDigits(book.available_copies) + 'টি কপি অ্যাভেইলেবল' : 'সব কপি ধারে আছে') +
               '</span>' +
             '</div>' +
           '</div>' +

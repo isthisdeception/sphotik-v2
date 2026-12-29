@@ -81,12 +81,12 @@
                   {% if book.is_available %}
                     <span class="text-brand">
                       <span class="status-dot status-dot-available me-1"></span>
-                      এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
+                      {{ book.available_copies|to_bn }}টি কপি অ্যাভেইলেবল
                     </span>
                   {% else %}
                     <span style="color: var(--amber-text);">
                       <span class="status-dot status-dot-loaned me-1"></span>
-                      এই মুহূর্তে ধারে আছে
+                      সব কপি ধারে আছে
                     </span>
                   {% endif %}
                 </td>
@@ -111,7 +111,7 @@
               </ul>
               <div class="mt-auto">
                 {% if not book.is_available %}
-                  <button type="button" class="btn btn-ghost w-100" disabled>এই মুহূর্তে ধারে আছে</button>
+                  <button type="button" class="btn btn-ghost w-100" disabled>সব কপি ধারে আছে</button>
                 {% elif request.user.is_authenticated and request.user.is_active_member %}
                   <button type="button" class="btn btn-sphotik w-100" data-borrow-book-id="{{ book.id }}">
                     <i class="bi bi-bag-plus" aria-hidden="true"></i> ধারের তালিকায় যোগ করুন
