@@ -15,25 +15,31 @@
           {{ book.author_bn }}
         {% endif %}
       </div>
-      <a href="{% url 'library:book_detail' book.slug %}" class="mt-auto pt-2 border-top text-decoration-none text-reset d-block">
-        <div class="d-flex justify-content-between align-items-center gap-2">
-          <span class="fw-semibold small text-ink">{{ book.mrp|format_bdt }}</span>
+      <div class="mt-auto pt-2 border-top">
+        <a href="{% url 'library:book_detail' book.slug %}" class="text-decoration-none text-reset d-block">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <span class="fw-semibold small text-ink">{{ book.mrp|format_bdt }}</span>
+            {% if book.is_available %}
+              <span class="small text-brand">
+                <span class="status-dot status-dot-available me-1"></span>এখনই পাওয়া যাবে
+              </span>
+            {% else %}
+              <span class="small" style="color: var(--amber-text);">
+                <span class="status-dot status-dot-loaned me-1"></span>ধারে আছে
+              </span>
+            {% endif %}
+          </div>
+        </a>
+        <div class="mt-2">
           {% if book.is_available %}
-            <span class="small text-brand">
-              <span class="status-dot status-dot-available me-1"></span>এখনই পাওয়া যাবে
-            </span>
+            <button type="button" class="btn btn-sphotik-outline btn-sm w-100" data-borrow-book-id="{{ book.id }}">
+              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন
+            </button>
           {% else %}
-            <span class="small" style="color: var(--amber-text);">
-              <span class="status-dot status-dot-loaned me-1"></span>ধারে আছে
-            </span>
+            <button type="button" class="btn btn-ghost btn-sm w-100" disabled>এই মুহূর্তে ধারে আছে</button>
           {% endif %}
         </div>
-        {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-          <div class="mt-2">
-            <span class="sphotik-badge badge-neutral" style="font-size: 0.72rem;">নতুন কপি কেনা যাবে</span>
-          </div>
-        {% endif %}
-      </a>
+      </div>
     </div>
   </article>
 </div>
