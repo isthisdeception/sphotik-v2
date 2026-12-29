@@ -144,6 +144,77 @@
         }
       });
     });
+
+    initAnimatedPlaceholders(boxes);
+  }
+
+  function segmentGraphemes(text) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      var seg = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+      return Array.from(seg.segment(text), function (item) { return item.segment; });
+    }
+    return Array.from(text);
+  }
+
+  function initAnimatedPlaceholders(boxes) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    var phrases = [
+      'বই খুঁজুন (যেমন: যদ্যপি আমার গুরু)...',
+      'লেখক খুঁজুন (যেমন: হুমায়ূন আহমেদ)...',
+      'প্রকাশনী খুঁজুন (যেমন: প্রথমা, ঐতিহ্য)...',
+      'বাংলিশে খুঁজুন (যেমন: jodyopi, 1984)...',
+      'বই খুঁজুন (যেমন: পদ্মানদীর মাঝি)...'
+    ].map(segmentGraphemes);
+
+    var inputs = [];
+    boxes.forEach(function (box) {
+      var inp = box.querySelector('[data-search-input]');
+      if (inp) inputs.push(inp);
+    });
+    if (!inputs.length) return;
+
+    var phraseIdx = 0;
+    var charIdx = 0;
+    var deleting = false;
+
+    function tick() {
+      var current = phrases[phraseIdx];
+      var anyFocused = inputs.some(function (inp) {
+        return document.activeElement === inp || (inp.value && inp.value.length > 0);
+      });
+
+      if (anyFocused) {
+        setTimeout(tick, 500);
+        return;
+      }
+
+      if (!deleting) {
+        charIdx += 1;
+        var nextText = current.slice(0, charIdx).join('');
+        inputs.forEach(function (inp) { inp.setAttribute('placeholder', nextText); });
+        if (charIdx >= current.length) {
+          deleting = true;
+          setTimeout(tick, 1800);
+          return;
+        }
+        setTimeout(tick, 68);
+      } else {
+        charIdx -= 1;
+        var delText = current.slice(0, charIdx).join('');
+        inputs.forEach(function (inp) { inp.setAttribute('placeholder', delText); });
+        if (charIdx <= 0) {
+          deleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          setTimeout(tick, 320);
+          return;
+        }
+        setTimeout(tick, 34);
+      }
+    }
+
+    setTimeout(tick, 700);
   }
 
   if (document.readyState === 'loading') {

@@ -193,7 +193,7 @@
             '<div class="flex-grow-1 min-w-0">' +
               '<a href="' + esc(b.url) + '" class="small fw-semibold text-ink d-block text-truncate">' + esc(b.title_bn) + '</a>' +
               '<div class="small text-muted-ink text-truncate">' + esc(b.author_bn) + '</div>' +
-              '<div class="small text-muted-ink mt-1">সীমা গণনা: <strong class="text-ink">' + esc(b.mrp_bn) + '</strong></div>' +
+              '<div class="small text-muted-ink mt-1">বইয়ের মূল্য: <strong class="text-ink">' + esc(b.mrp_bn) + '</strong></div>' +
             '</div>' +
             '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-cart-remove-borrow="' + b.book_id + '" aria-label="সরান">' +
               '<i class="bi bi-trash3" aria-hidden="true"></i>' +

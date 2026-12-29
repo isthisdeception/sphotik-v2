@@ -87,7 +87,7 @@ class LibraryStep3Tests(TestCase):
         r_detail = self.client.get(reverse('library:book_detail', kwargs={'slug': 'jodyopi-amar-guru'}))
         self.assertEqual(r_detail.status_code, 200)
         self.assertContains(r_detail, 'আহমদ ছফা')
-        self.assertContains(r_detail, 'অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳0)')
+        self.assertContains(r_detail, 'ডেলিভারি চার্জ ৳0')
 
     def test_live_search_api_and_saved_toggle_api(self):
         # /api/search/

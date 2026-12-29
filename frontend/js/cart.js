@@ -99,7 +99,7 @@
                 layout.escapeHtml(b.title_bn) +
               '</a>' +
               '<div class="small text-muted-ink text-truncate">' + layout.escapeHtml(b.author_bn) + '</div>' +
-              '<div class="small text-muted-ink mt-1">সীমা গণনা: <strong class="text-ink">' + store.formatBDT(b.mrp) + '</strong></div>' +
+              '<div class="small text-muted-ink mt-1">বইয়ের মূল্য: <strong class="text-ink">' + store.formatBDT(b.mrp) + '</strong></div>' +
             '</div>' +
             '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-remove-borrow="' + b.id + '" aria-label="তালিকা থেকে সরান" title="সরান">' +
               '<i class="bi bi-trash3" aria-hidden="true"></i>' +

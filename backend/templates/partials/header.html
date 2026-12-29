@@ -127,9 +127,11 @@
 <script>
   (function () {
     var bar = document.getElementById('sphotikMobileStickySearch');
-    if (!bar) return;
+    var header = document.querySelector('.sphotik-header');
     function onScroll() {
-      bar.classList.toggle('is-stuck', window.scrollY > 64);
+      var y = window.scrollY;
+      if (bar) bar.classList.toggle('is-stuck', y > 64);
+      if (header) header.classList.toggle('is-scrolled', y > 24);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();

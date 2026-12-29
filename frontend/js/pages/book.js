@@ -196,110 +196,89 @@
     });
 
     const canShowBuy = Boolean(book.can_buy_new && bookPurchaseEnabled);
-    const colClass = canShowBuy ? 'col-md-6' : 'col-12';
 
-    /* ---- Box 1: বইটি ধার নিন (Borrow) ---- */
+    /* ---- Minimal Dual-Action Strip (Option 1) ---- */
     let borrowBtnHtml = '';
     if (!avail) {
       borrowBtnHtml =
-        '<button type="button" class="btn btn-ghost w-100" disabled>সব কপি ধারে আছে</button>';
+        '<button type="button" class="btn btn-ghost book-cta-btn" disabled>সব কপি ধারে আছে</button>';
     } else if (inBorrowCart) {
       borrowBtnHtml =
-        '<button type="button" class="btn btn-sphotik-outline w-100" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
-          '<i class="bi bi-check2" aria-hidden="true"></i> ধারের তালিকায় যুক্ত আছে — ব্যাগ দেখুন' +
+        '<button type="button" class="btn btn-sphotik book-cta-btn" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
+          '<i class="bi bi-check2" aria-hidden="true"></i> ব্যাগে যোগ হয়েছে' +
+        '</button>';
+    } else if (isActive) {
+      borrowBtnHtml =
+        '<button type="button" id="addToBorrowBtn" class="btn btn-sphotik book-cta-btn">' +
+          '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0' +
         '</button>';
     } else {
       borrowBtnHtml =
-        '<button type="button" id="addToBorrowBtn" class="btn btn-sphotik w-100">' +
-          '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধারের তালিকায় যোগ করুন' +
-        '</button>';
+        '<a href="membership.html" class="btn btn-sphotik book-cta-btn">' +
+          '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0' +
+        '</a>';
     }
 
-    let borrowNoteHtml = '';
+    let buyBtnHtml = '';
+    if (canShowBuy) {
+      const existingBuy = (store.getState().buyCart || []).find(function (i) {
+        return i.bookId === book.id;
+      });
+      if (!isActive) {
+        buyBtnHtml =
+          '<button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য">' +
+            '<i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন · ' + store.formatBDT(book.sale_price) +
+          '</button>';
+      } else if (existingBuy) {
+        const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + 'টি)' : '';
+        buyBtnHtml =
+          '<button type="button" class="btn btn-sphotik book-cta-btn" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
+            '<i class="bi bi-check2" aria-hidden="true"></i> কার্টে যোগ হয়েছে' + qtyNote +
+          '</button>';
+      } else {
+        buyBtnHtml =
+          '<button type="button" id="addToBuyBtn" class="btn btn-sphotik-outline book-cta-btn">' +
+            '<i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন · ' + store.formatBDT(book.sale_price) +
+          '</button>';
+      }
+    }
+
+    let memberNoteHtml = '';
     if (isGuest) {
-      borrowNoteHtml =
-        '<div class="small text-muted-ink mt-2 pt-2 border-top">' +
-          'বই ধার নিতে স্ফটিক-এর সদস্য হতে হবে। ' +
+      memberNoteHtml =
+        '<div class="small text-muted-ink mt-2">' +
+          'বই ধার নিতে বা নতুন কপি কিনতে স্ফটিক-এর সদস্য হতে হবে। ' +
           '<a href="membership.html" class="fw-medium text-brand">সদস্য হোন</a>' +
         '</div>';
     } else if (isPending) {
-      borrowNoteHtml =
-        '<div class="small mt-2 pt-2 border-top" style="color: var(--amber-text);">' +
+      memberNoteHtml =
+        '<div class="small mt-2" style="color: var(--amber-text);">' +
           'আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। ' +
           '<a href="profile.html" class="fw-medium text-brand">অবস্থা দেখুন</a>' +
         '</div>';
     }
 
-    const borrowBoxHtml =
-      '<div class="' + colClass + '">' +
-        '<div class="book-action-box book-action-box-borrow">' +
-          '<div class="d-flex align-items-center justify-content-between mb-2">' +
-            '<h2 class="h6 mb-0">বইটি ধার নিন</h2>' +
-          '</div>' +
-          '<ul class="list-unstyled small text-muted-ink mb-3 d-flex flex-column gap-1">' +
-            '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">30 দিন</strong> (নবায়নযোগ্য)</li>' +
-            '<li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>আপনার ধারের সীমা থেকে <strong class="text-ink">' + store.formatBDT(book.mrp) + '</strong> গণনা হবে</li>' +
-          '</ul>' +
-          '<div class="mt-auto">' +
-            borrowBtnHtml +
-            borrowNoteHtml +
-          '</div>' +
-        '</div>' +
-      '</div>';
+    const buyMetaHtml = canShowBuy
+      ? '<span class="mx-1">·</span>' +
+        '<span>নতুন কপি <strong class="text-brand">' + store.formatBDT(book.sale_price) + '</strong> ' +
+          '<span class="text-decoration-line-through ms-1">' + store.formatBDT(book.mrp) + '</span> ' +
+          '<span class="sphotik-badge badge-sage ms-1" style="font-size: 0.7rem;">' + store.toBnDigits(book.sale_discount_percent) + '% ছাড়</span>' +
+        '</span>' +
+        '<span class="mx-1">·</span>' +
+        '<span>ধারের সাথে নতুন কপিতে ডেলিভারি চার্জ ৳0</span>'
+      : '';
 
-    /* ---- Box 2: নতুন কপি কিনুন (Buy New Copy — shown if enabled & can_buy_new) ---- */
-    let buyBoxHtml = '';
-    if (canShowBuy) {
-      const existingBuy = (store.getState().buyCart || []).find(function (i) {
-        return i.bookId === book.id;
-      });
-      let buyBtnHtml = '';
-      if (!isActive) {
-        buyBtnHtml = '<button type="button" class="btn btn-ghost w-100" disabled>কেবল সক্রিয় সদস্যদের জন্য</button>';
-      } else if (existingBuy) {
-        const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + 'টি)' : '';
-        buyBtnHtml =
-          '<button type="button" class="btn btn-sphotik w-100" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
-            '<i class="bi bi-check2" aria-hidden="true"></i> কার্টে যোগ হয়েছে' + qtyNote +
-          '</button>';
-      } else {
-        buyBtnHtml =
-          '<button type="button" id="addToBuyBtn" class="btn btn-sphotik-outline w-100">' +
-            '<i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কার্টে যোগ করুন' +
-          '</button>';
-      }
-
-      const buyMemberNote = !isActive
-        ? '<div class="small text-muted-ink mt-2 pt-2 border-top">' +
-            'ডিসকাউন্টে নতুন বই কেনার সুবিধা কেবল সক্রিয় সদস্যরা ধারের বইয়ের সাথে নিতে পারবেন। ' +
-            '<a href="membership.html" class="fw-medium text-brand">সদস্য হোন</a>' +
-          '</div>'
-        : '';
-
-      buyBoxHtml =
-        '<div class="col-md-6">' +
-          '<div class="book-action-box">' +
-            '<div class="d-flex align-items-center justify-content-between mb-2">' +
-              '<h2 class="h6 mb-0">নতুন কপি কিনুন</h2>' +
-              '<span class="sphotik-badge badge-sage">' + store.toBnDigits(book.sale_discount_percent) + '% ছাড়</span>' +
-            '</div>' +
-            '<div class="d-flex align-items-baseline gap-2 mb-2">' +
-              '<span class="h4 mb-0 text-brand">' + store.formatBDT(book.sale_price) + '</span>' +
-              '<span class="small text-muted-ink text-decoration-line-through">' + store.formatBDT(book.mrp) + '</span>' +
-            '</div>' +
-            '<p class="small text-muted-ink mb-3">' +
-              '<i class="bi bi-truck text-brand me-1" aria-hidden="true"></i>' +
-              '<strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳0)</strong>' +
-            '</p>' +
-            '<div class="mt-auto">' +
-              buyBtnHtml +
-              buyMemberNote +
-            '</div>' +
-          '</div>' +
-        '</div>';
-    }
-
-    container.innerHTML = borrowBoxHtml + buyBoxHtml;
+    container.className = 'book-minimal-actions mb-4';
+    container.innerHTML =
+      '<div class="book-cta-row ' + (canShowBuy ? '' : 'is-single') + ' mb-2">' +
+        borrowBtnHtml +
+        buyBtnHtml +
+      '</div>' +
+      '<div class="d-flex flex-wrap align-items-center small text-muted-ink">' +
+        '<span>30 দিন মেয়াদ (নবায়নযোগ্য · কুরিয়ার চার্জ প্রযোজ্য)</span>' +
+        buyMetaHtml +
+      '</div>' +
+      memberNoteHtml;
 
     const borrowBtn = document.getElementById('addToBorrowBtn');
     if (borrowBtn) {
@@ -312,83 +291,6 @@
     const buyBtn = document.getElementById('addToBuyBtn');
     if (buyBtn) {
       buyBtn.addEventListener('click', function () {
-        const res = store.addToBuyCart(book.id, 1);
-        layout.showToast(res.reason_bn, res.ok ? 'success' : 'warning');
-      });
-    }
-
-    renderMobileStickyActionBar(book, store, layout, canShowBuy, avail, isActive, inBorrowCart);
-  }
-
-  function renderMobileStickyActionBar(book, store, layout, canShowBuy, avail, isActive, inBorrowCart) {
-    let bar = document.getElementById('bookMobileStickyBar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'bookMobileStickyBar';
-      bar.className = 'sphotik-book-sticky-bar d-lg-none';
-      bar.setAttribute('role', 'region');
-      bar.setAttribute('aria-label', 'বই ধার ও ক্রয় অ্যাকশন');
-      document.body.appendChild(bar);
-    }
-
-    let stickyBorrowHtml = '';
-    if (!avail) {
-      stickyBorrowHtml = '<button type="button" class="btn btn-ghost" disabled>সব কপি ধারে আছে</button>';
-    } else if (inBorrowCart) {
-      stickyBorrowHtml =
-        '<button type="button" class="btn btn-sphotik" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
-          '<i class="bi bi-check2" aria-hidden="true"></i> ব্যাগে যোগ হয়েছে' +
-        '</button>';
-    } else if (isActive) {
-      stickyBorrowHtml =
-        '<button type="button" id="stickyBorrowBtn" class="btn btn-sphotik">' +
-          '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন' +
-        '</button>';
-    } else {
-      stickyBorrowHtml =
-        '<a href="membership.html" class="btn btn-sphotik">' +
-          '<i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন' +
-        '</a>';
-    }
-
-    let stickyBuyHtml = '';
-    if (canShowBuy) {
-      const existingBuy = (store.getState().buyCart || []).find(function (i) { return i.bookId === book.id; });
-      if (!isActive) {
-        stickyBuyHtml =
-          '<a href="membership.html" class="btn btn-sphotik-outline">' +
-            '<i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন' +
-          '</a>';
-      } else if (existingBuy) {
-        const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + 'টি)' : '';
-        stickyBuyHtml =
-          '<button type="button" class="btn btn-sphotik" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
-            '<i class="bi bi-check2" aria-hidden="true"></i> কার্টে যোগ হয়েছে' + qtyNote +
-          '</button>';
-      } else {
-        stickyBuyHtml =
-          '<button type="button" id="stickyBuyBtn" class="btn btn-sphotik-outline">' +
-            '<i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন' +
-          '</button>';
-      }
-    }
-
-    bar.innerHTML =
-      '<div class="sphotik-book-sticky-grid ' + (canShowBuy ? '' : 'is-single') + '">' +
-        stickyBorrowHtml +
-        stickyBuyHtml +
-      '</div>';
-
-    const sBorrow = document.getElementById('stickyBorrowBtn');
-    if (sBorrow) {
-      sBorrow.addEventListener('click', function () {
-        const res = store.addToBorrowCart(book.id);
-        layout.showToast(res.reason_bn, res.ok ? 'success' : 'warning');
-      });
-    }
-    const sBuy = document.getElementById('stickyBuyBtn');
-    if (sBuy) {
-      sBuy.addEventListener('click', function () {
         const res = store.addToBuyCart(book.id, 1);
         layout.showToast(res.reason_bn, res.ok ? 'success' : 'warning');
       });

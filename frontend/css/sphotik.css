@@ -168,6 +168,28 @@ a:hover {
 .sphotik-masthead {
   padding-top: 1.25rem;
   padding-bottom: 1.1rem;
+  transition: padding 0.2s ease;
+}
+
+@media (min-width: 992px) {
+  .sphotik-header {
+    position: sticky;
+    top: 0;
+    z-index: 1025;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .sphotik-header.is-scrolled {
+    background-color: rgba(247, 246, 242, 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 18px -8px rgba(17, 24, 21, 0.14);
+  }
+
+  .sphotik-header.is-scrolled .sphotik-masthead {
+    padding-top: 0.65rem;
+    padding-bottom: 0.55rem;
+  }
 }
 
 .sphotik-brand-link {
@@ -419,7 +441,7 @@ a:hover {
   gap: 0.5rem;
 }
 
-.sphotik-sticky-only-btn {
+.sphotik-mobile-search .sphotik-sticky-only-btn {
   display: none;
   flex-shrink: 0;
 }
@@ -1473,6 +1495,48 @@ a:hover {
   }
 }
 
+.book-cta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  max-width: 460px;
+}
+
+.book-cta-row.is-single {
+  grid-template-columns: 1fr;
+  max-width: 240px;
+}
+
+.book-cta-btn {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .book-cta-row {
+    max-width: 100%;
+    gap: 0.5rem;
+  }
+
+  .book-cta-row.is-single {
+    max-width: 100%;
+  }
+
+  .book-cta-btn {
+    padding: 0 0.7rem;
+    font-size: 0.84rem;
+  }
+}
+
 .book-meta-table {
   width: 100%;
   border-collapse: collapse;
@@ -1887,7 +1951,7 @@ a:hover {
 
 .checkout-sticky-summary {
   position: sticky;
-  top: 1.5rem;
+  top: 142px;
 }
 
 .checkout-choice-card {
@@ -1969,7 +2033,7 @@ a:hover {
    -------------------------------------------------------------------------- */
 .rules-toc-sticky {
   position: sticky;
-  top: 1.5rem;
+  top: 142px;
 }
 
 .rules-toc-nav .nav-link {

@@ -596,6 +596,78 @@
         });
       });
     }
+
+    if (!global.__sphotikPlaceholderAnimStarted) {
+      global.__sphotikPlaceholderAnimStarted = true;
+      startSearchPlaceholderTypewriter();
+    }
+  }
+
+  function startSearchPlaceholderTypewriter() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    function splitGraphemes(text) {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const seg = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+        const out = [];
+        for (const item of seg.segment(text)) out.push(item.segment);
+        return out;
+      }
+      return Array.from(text);
+    }
+
+    const phrases = [
+      'বই খুঁজুন (যেমন: যদ্যপি আমার গুরু)...',
+      'লেখক খুঁজুন (যেমন: হুমায়ূন আহমেদ)...',
+      'প্রকাশনী খুঁজুন (যেমন: প্রথমা, ঐতিহ্য)...',
+      'বাংলিশে খুঁজুন (যেমন: jodyopi, 1984)...',
+      'বই খুঁজুন (যেমন: পদ্মানদীর মাঝি)...'
+    ].map(splitGraphemes);
+
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+
+    function tick() {
+      const inputs = Array.from(document.querySelectorAll('[data-search-box] [data-search-input]'));
+      if (!inputs.length) {
+        setTimeout(tick, 600);
+        return;
+      }
+      const anyFocused = inputs.some(function (inp) {
+        return document.activeElement === inp || (inp.value && inp.value.length > 0);
+      });
+      if (anyFocused) {
+        setTimeout(tick, 500);
+        return;
+      }
+
+      const current = phrases[phraseIdx];
+      if (!deleting) {
+        charIdx += 1;
+        const txt = current.slice(0, charIdx).join('');
+        inputs.forEach(function (inp) { inp.setAttribute('placeholder', txt); });
+        if (charIdx >= current.length) {
+          deleting = true;
+          setTimeout(tick, 1800);
+          return;
+        }
+        setTimeout(tick, 68);
+      } else {
+        charIdx -= 1;
+        const txt = current.slice(0, charIdx).join('');
+        inputs.forEach(function (inp) { inp.setAttribute('placeholder', txt); });
+        if (charIdx <= 0) {
+          deleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          setTimeout(tick, 320);
+          return;
+        }
+        setTimeout(tick, 34);
+      }
+    }
+
+    setTimeout(tick, 700);
   }
 
   /* ------------------------------------------------------------------------
@@ -628,11 +700,6 @@
     const store = getStore();
     const user = store.getCurrentUser();
     const page = getCurrentPageFile();
-    if (page === 'book.html') {
-      const existing = document.getElementById('sphotikMobileBottomWrap');
-      if (existing) existing.remove();
-      return;
-    }
     const cartCount = store.getCartTotalCount();
     const isHome = page === 'index.html';
     const isAccount = page === 'profile.html' || page === 'login.html' || page === 'signup.html';
@@ -701,14 +768,19 @@
       headerMount.innerHTML = buildHeaderHtml();
       bindSearchBoxes(headerMount);
       var stickyBar = document.getElementById('sphotikMobileStickySearch');
-      if (stickyBar && !global.__sphotikStickyScrollBound) {
+      var headerEl = document.querySelector('.sphotik-header');
+      if (!global.__sphotikStickyScrollBound) {
         global.__sphotikStickyScrollBound = true;
         window.addEventListener('scroll', function () {
+          var y = window.scrollY;
           var el = document.getElementById('sphotikMobileStickySearch');
-          if (el) el.classList.toggle('is-stuck', window.scrollY > 64);
+          var hdr = document.querySelector('.sphotik-header');
+          if (el) el.classList.toggle('is-stuck', y > 64);
+          if (hdr) hdr.classList.toggle('is-scrolled', y > 24);
         }, { passive: true });
       }
       if (stickyBar) stickyBar.classList.toggle('is-stuck', window.scrollY > 64);
+      if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 24);
     }
 
     ensureCartOffcanvas();

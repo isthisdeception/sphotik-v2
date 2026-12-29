@@ -59,80 +59,61 @@
           {% endif %}
         </p>
 
-        <!-- একীভূত ধার ও নতুন কপি ক্রয় বক্স -->
-        <div class="row g-3 mb-4">
-          <!-- বক্স 1: বইটি ধার নিন -->
-          <div class="{% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}col-md-6{% else %}col-12{% endif %}">
-            <div class="book-action-box book-action-box-borrow">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <h2 class="h6 mb-0">বইটি ধার নিন</h2>
-              </div>
-              <ul class="list-unstyled small text-muted-ink mb-3 d-flex flex-column gap-1">
-                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>সময়সীমা: <strong class="text-ink">30 দিন</strong> (নবায়নযোগ্য)</li>
-                <li><i class="bi bi-check2 text-brand me-1" aria-hidden="true"></i>আপনার ধারের সীমা থেকে <strong class="text-ink">{{ book.mrp|format_bdt }}</strong> গণনা হবে</li>
-              </ul>
-              <div class="mt-auto">
-                {% if not book.is_available %}
-                  <button type="button" class="btn btn-ghost w-100" disabled>সব কপি ধারে আছে</button>
-                {% elif request.user.is_authenticated and request.user.is_active_member %}
-                  <button type="button" class="btn btn-sphotik w-100" data-borrow-book-id="{{ book.id }}">
-                    <i class="bi bi-bag-plus" aria-hidden="true"></i> ধারের তালিকায় যোগ করুন
-                  </button>
-                {% else %}
-                  <a href="/membership/" class="btn btn-sphotik w-100">ধার নিতে সদস্য হোন</a>
-                {% endif %}
+        <!-- মিনিমাল অ্যাকশন বার -->
+        <div class="book-minimal-actions mb-4">
+          <div class="book-cta-row {% if not BOOK_PURCHASE_ENABLED or not book.can_buy_new %}is-single{% endif %} mb-2">
+            {% if not book.is_available %}
+              <button type="button" class="btn btn-ghost book-cta-btn" disabled>সব কপি ধারে আছে</button>
+            {% elif request.user.is_authenticated and request.user.is_active_member %}
+              <button type="button" class="btn btn-sphotik book-cta-btn" data-borrow-book-id="{{ book.id }}">
+                <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
+              </button>
+            {% else %}
+              <a href="/membership/" class="btn btn-sphotik book-cta-btn">
+                <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
+              </a>
+            {% endif %}
 
-                {% if not request.user.is_authenticated %}
-                  <div class="small text-muted-ink mt-2 pt-2 border-top">
-                    বই ধার নিতে স্ফটিক-এর সদস্য হতে হবে। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
-                  </div>
-                {% elif not request.user.is_active_member %}
-                  <div class="small mt-2 pt-2 border-top" style="color: var(--amber-text);">
-                    {% if request.user.membership_status == 'pending' %}
-                      আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। <a href="/profile/" class="fw-medium text-brand">অবস্থা দেখুন</a>
-                    {% else %}
-                      বই ধার নিতে আগে সদস্যপদের আবেদন সম্পন্ন করুন। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
-                    {% endif %}
-                  </div>
-                {% endif %}
-              </div>
-            </div>
+            {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
+              {% if request.user.is_authenticated and request.user.is_active_member %}
+                <button type="button" class="btn btn-sphotik-outline book-cta-btn" data-buy-book-id="{{ book.id }}">
+                  <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন · {{ book.sale_price|format_bdt }}
+                </button>
+              {% else %}
+                <button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য">
+                  <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন · {{ book.sale_price|format_bdt }}
+                </button>
+              {% endif %}
+            {% endif %}
           </div>
 
-          {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-            <!-- বক্স 2: নতুন কপি কিনুন -->
-            <div class="col-md-6">
-              <div class="book-action-box">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <h2 class="h6 mb-0">নতুন কপি কিনুন</h2>
-                  {% if book.effective_discount_percent > 0 %}
-                    <span class="sphotik-badge badge-sage">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
-                  {% endif %}
-                </div>
-                <div class="d-flex align-items-baseline gap-2 mb-2">
-                  <span class="h4 mb-0 text-brand">{{ book.sale_price|format_bdt }}</span>
-                  {% if book.effective_discount_percent > 0 %}
-                    <span class="small text-muted-ink text-decoration-line-through">{{ book.mrp|format_bdt }}</span>
-                  {% endif %}
-                </div>
-                <p class="small text-muted-ink mb-3">
-                  <i class="bi bi-truck text-brand me-1" aria-hidden="true"></i>
-                  <strong class="text-ink">ধার নেওয়া বইয়ের সাথে নিলে অতিরিক্ত কোনো ডেলিভারি চার্জ নেই (৳0)</strong>
-                </p>
-                <div class="mt-auto">
-                  {% if request.user.is_authenticated and request.user.is_active_member %}
-                    <button type="button" class="btn btn-sphotik-outline w-100" data-buy-book-id="{{ book.id }}">
-                      <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কার্টে যোগ করুন
-                    </button>
-                  {% else %}
-                    <button type="button" class="btn btn-ghost w-100" disabled>কেবল সক্রিয় সদস্যদের জন্য</button>
-                    <div class="small text-muted-ink mt-2 pt-2 border-top">
-                      ডিসকাউন্টে নতুন বই কেনার সুবিধা কেবল সক্রিয় সদস্যরা ধারের বইয়ের সাথে নিতে পারবেন।
-                      <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
-                    </div>
-                  {% endif %}
-                </div>
-              </div>
+          <div class="d-flex flex-wrap align-items-center gap-x-3 gap-y-1 small text-muted-ink">
+            <span>30 দিন মেয়াদ (নবায়নযোগ্য · কুরিয়ার চার্জ প্রযোজ্য)</span>
+            {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
+              <span class="mx-1">·</span>
+              <span>
+                নতুন কপি <strong class="text-brand">{{ book.sale_price|format_bdt }}</strong>
+                {% if book.effective_discount_percent > 0 %}
+                  <span class="text-decoration-line-through ms-1">{{ book.mrp|format_bdt }}</span>
+                  <span class="sphotik-badge badge-sage ms-1" style="font-size: 0.7rem;">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
+                {% endif %}
+              </span>
+              <span class="mx-1">·</span>
+              <span>ধারের সাথে নতুন কপিতে ডেলিভারি চার্জ ৳0</span>
+            {% endif %}
+          </div>
+
+          {% if not request.user.is_authenticated %}
+            <div class="small text-muted-ink mt-2">
+              {% if BOOK_PURCHASE_ENABLED %}বই ধার নিতে বা নতুন কপি কিনতে{% else %}বই ধার নিতে{% endif %} স্ফটিক-এর সদস্য হতে হবে। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+            </div>
+          {% elif not request.user.is_active_member %}
+            <div class="small mt-2" style="color: var(--amber-text);">
+              {% if request.user.membership_status == 'pending' %}
+                আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। <a href="/profile/" class="fw-medium text-brand">অবস্থা দেখুন</a>
+              {% else %}
+                বই ধার নিতে আগে সদস্যপদের আবেদন সম্পন্ন করুন। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+              {% endif %}
             </div>
           {% endif %}
         </div>
@@ -204,37 +185,6 @@
     </section>
   {% endif %}
 
-</div>
-{% endblock %}
-
-{% block mobile_bottom_bar %}
-<!-- মোবাইল স্টিকি অ্যাকশন বার (বইয়ের বিস্তারিত পেজে নেভিগেশন বারের পরিবর্তে) -->
-<div class="sphotik-book-sticky-bar d-lg-none" role="region" aria-label="বই ধার ও ক্রয় অ্যাকশন">
-  <div class="sphotik-book-sticky-grid {% if not BOOK_PURCHASE_ENABLED or not book.can_buy_new %}is-single{% endif %}">
-    {% if not book.is_available %}
-      <button type="button" class="btn btn-ghost" disabled>সব কপি ধারে আছে</button>
-    {% elif request.user.is_authenticated and request.user.is_active_member %}
-      <button type="button" class="btn btn-sphotik" data-borrow-book-id="{{ book.id }}">
-        <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন
-      </button>
-    {% else %}
-      <a href="/membership/" class="btn btn-sphotik">
-        <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন
-      </a>
-    {% endif %}
-
-    {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-      {% if request.user.is_authenticated and request.user.is_active_member %}
-        <button type="button" class="btn btn-sphotik-outline" data-buy-book-id="{{ book.id }}">
-          <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন
-        </button>
-      {% else %}
-        <a href="/membership/" class="btn btn-sphotik-outline">
-          <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন
-        </a>
-      {% endif %}
-    {% endif %}
-  </div>
 </div>
 {% endblock %}
 
