@@ -80,8 +80,8 @@
 
     const avail = book.available_copies > 0;
     const availText = avail
-      ? '<span class="text-brand"><span class="status-dot status-dot-available me-1"></span>' + store.toBnDigits(book.available_copies) + 'টি কপি অ্যাভেইলেবল</span>'
-      : '<span style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>সব কপি ধারে আছে</span>';
+      ? '<span class="text-brand"><span class="status-dot status-dot-available me-1"></span>এখনই পাওয়া যাবে (' + store.toBnDigits(book.available_copies) + 'টি কপি)</span>'
+      : '<span style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>এই মুহূর্তে ধারে আছে</span>';
 
     detailEl.innerHTML =
       '<div class="row g-4 g-lg-5 align-items-start">' +
@@ -200,7 +200,7 @@
     let borrowBtnHtml = '';
     if (!avail) {
       borrowBtnHtml =
-        '<button type="button" class="btn btn-ghost w-100" disabled>সব কপি ধারে আছে</button>';
+        '<button type="button" class="btn btn-ghost w-100" disabled>এই মুহূর্তে ধারে আছে</button>';
     } else if (inBorrowCart) {
       borrowBtnHtml =
         '<button type="button" class="btn btn-sphotik-outline w-100" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
@@ -340,7 +340,7 @@
                 '<span class="fw-semibold small text-ink">' + store.formatBDT(b.mrp) + '</span>' +
                 '<span class="small ' + (avail ? 'text-brand' : '') + '" style="' + (avail ? '' : 'color: var(--amber-text);') + '">' +
                   '<span class="status-dot ' + (avail ? 'status-dot-available' : 'status-dot-loaned') + ' me-1"></span>' +
-                  (avail ? store.toBnDigits(b.available_copies) + 'টি কপি অ্যাভেইলেবল' : 'সব কপি ধারে আছে') +
+                  (avail ? 'পাওয়া যাবে' : 'ধারে আছে') +
                 '</span>' +
               '</div>' +
             '</a>' +
