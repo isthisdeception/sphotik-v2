@@ -11,7 +11,9 @@
     <ol class="breadcrumb sphotik-breadcrumb mb-0">
       <li class="breadcrumb-item"><a href="{% url 'library:home' %}">হোম</a></li>
       <li class="breadcrumb-item"><a href="{% url 'library:catalog' %}">লাইব্রেরি</a></li>
-      <li class="breadcrumb-item"><a href="{% url 'library:catalog' %}?category={{ book.category.slug }}">{{ book.category.name_bn }}</a></li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}">{{ book.category.name_bn }}</a>
+      </li>
       <li class="breadcrumb-item active text-ink" aria-current="page">{{ book.title_bn }}</li>
     </ol>
   </nav>
@@ -25,19 +27,15 @@
           <div class="book-cover-frame book-cover-lg mb-3">
             {% include 'partials/book_cover.html' with book=book size='md' %}
           </div>
-          <button
-            type="button"
-            id="saveBookBtn"
-            class="btn btn-ghost w-100 book-save-btn"
+          <button type="button" id="saveBookBtn" class="btn btn-ghost w-100 book-save-btn"
             data-toggle-url="{% url 'library:api_toggle_saved' book.id %}"
-            data-saved="{% if is_saved %}1{% else %}0{% endif %}"
-          >
+            data-saved="{% if is_saved %}1{% else %}0{% endif %}">
             {% if is_saved %}
-              <i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i>
-              <span>সংরক্ষিত আছে</span>
+            <i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i>
+            <span>সংরক্ষিত আছে</span>
             {% else %}
-              <i class="bi bi-bookmark" aria-hidden="true"></i>
-              <span>সংরক্ষণ করুন</span>
+            <i class="bi bi-bookmark" aria-hidden="true"></i>
+            <span>সংরক্ষণ করুন</span>
             {% endif %}
           </button>
         </div>
@@ -46,16 +44,18 @@
       <!-- ডান দিক: বিবরণ, মেটাডাটা, ধার ও ক্রয় অ্যাকশন বক্স -->
       <div class="col-md-7 col-lg-8">
         <div class="mb-2">
-          <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}" class="sphotik-badge badge-neutral text-decoration-none">
+          <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}"
+            class="sphotik-badge badge-neutral text-decoration-none">
             {{ book.category.name_bn }}
           </a>
         </div>
         <h1 class="h2 mb-1">{{ book.title_bn }}</h1>
         <p class="text-muted-ink mb-4">
           {% if book.author %}
-            <a href="{% url 'library:author_detail' book.author.slug %}" class="text-brand text-decoration-none fw-medium">{{ book.author.name_bn }}</a>
+          <a href="{% url 'library:author_detail' book.author.slug %}"
+            class="text-brand text-decoration-none fw-medium">{{ book.author.name_bn }}</a>
           {% else %}
-            {{ book.author_bn }}
+          {{ book.author_bn }}
           {% endif %}
         </p>
 
@@ -63,58 +63,69 @@
         <div class="book-minimal-actions mb-4">
           <div class="book-cta-row {% if not BOOK_PURCHASE_ENABLED or not book.can_buy_new %}is-single{% endif %} mb-2">
             {% if not book.is_available %}
-              <button type="button" class="btn btn-ghost book-cta-btn" disabled>সব কপি ধারে আছে</button>
+            <button type="button" class="btn btn-ghost book-cta-btn" disabled>সব কপি ধারে আছে</button>
             {% elif request.user.is_authenticated and request.user.is_active_member %}
-              <button type="button" class="btn btn-sphotik book-cta-btn" data-borrow-book-id="{{ book.id }}">
-                <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
-              </button>
+            <button type="button" class="btn btn-sphotik book-cta-btn" data-borrow-book-id="{{ book.id }}">
+              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
+            </button>
             {% else %}
-              <a href="/membership/" class="btn btn-sphotik book-cta-btn">
-                <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
-              </a>
+            <a href="/membership/" class="btn btn-sphotik book-cta-btn">
+              <i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন · ৳0
+            </a>
             {% endif %}
 
             {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-              {% if request.user.is_authenticated and request.user.is_active_member %}
-                <button type="button" class="btn btn-sphotik-outline book-cta-btn" data-buy-book-id="{{ book.id }}">
-                  <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন · {{ book.sale_price|format_bdt }}
-                </button>
-              {% else %}
-                <button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য">
-                  <i class="bi bi-cart-plus" aria-hidden="true"></i> নতুন কপি কিনুন · {{ book.sale_price|format_bdt }}
-                </button>
+            {% if request.user.is_authenticated and request.user.is_active_member %}
+            <button type="button" class="btn btn-sphotik-outline book-cta-btn" data-buy-book-id="{{ book.id }}"
+              aria-label="নতুন কপি কিনুন">
+              {% if book.effective_discount_percent > 0 %}
+              <span class="book-cta-corner-badge">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
               {% endif %}
+              <i class="bi bi-cart-plus" aria-hidden="true"></i>
+              <span>নতুন কপি কিনুন · <strong>{{ book.sale_price|format_bdt }}</strong></span>
+              {% if book.effective_discount_percent > 0 %}
+              <span class="book-cta-mrp">{{ book.mrp|format_bdt }}</span>
+              {% endif %}
+            </button>
+            {% else %}
+            <button type="button" class="btn btn-ghost book-cta-btn" disabled title="কেবল সক্রিয় সদস্যদের জন্য"
+              aria-label="নতুন কপি কিনুন">
+              {% if book.effective_discount_percent > 0 %}
+              <span class="book-cta-corner-badge">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
+              {% endif %}
+              <i class="bi bi-cart-plus" aria-hidden="true"></i>
+              <span>নতুন কপি কিনুন · <strong>{{ book.sale_price|format_bdt }}</strong></span>
+              {% if book.effective_discount_percent > 0 %}
+              <span class="book-cta-mrp">{{ book.mrp|format_bdt }}</span>
+              {% endif %}
+            </button>
+            {% endif %}
             {% endif %}
           </div>
 
-          <div class="d-flex flex-wrap align-items-center gap-x-3 gap-y-1 small text-muted-ink">
+          <div class="d-flex flex-wrap align-items-center small text-muted-ink">
             <span>30 দিন মেয়াদ (নবায়নযোগ্য · কুরিয়ার চার্জ প্রযোজ্য)</span>
             {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-              <span class="mx-1">·</span>
-              <span>
-                নতুন কপি <strong class="text-brand">{{ book.sale_price|format_bdt }}</strong>
-                {% if book.effective_discount_percent > 0 %}
-                  <span class="text-decoration-line-through ms-1">{{ book.mrp|format_bdt }}</span>
-                  <span class="sphotik-badge badge-sage ms-1" style="font-size: 0.7rem;">{{ book.effective_discount_percent|to_bn }}% ছাড়</span>
-                {% endif %}
-              </span>
-              <span class="mx-1">·</span>
-              <span>ধারের সাথে নতুন কপিতে ডেলিভারি চার্জ ৳0</span>
+            <span class="mx-1">·</span>
+            <span>ধারের সাথে নতুন কপিতে ডেলিভারি চার্জ ৳0</span>
             {% endif %}
           </div>
 
           {% if not request.user.is_authenticated %}
-            <div class="small text-muted-ink mt-2">
-              {% if BOOK_PURCHASE_ENABLED %}বই ধার নিতে বা নতুন কপি কিনতে{% else %}বই ধার নিতে{% endif %} স্ফটিক-এর সদস্য হতে হবে। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
-            </div>
+          <div class="small text-muted-ink mt-2">
+            {% if BOOK_PURCHASE_ENABLED %}বই ধার নিতে বা নতুন কপি কিনতে{% else %}বই ধার নিতে{% endif %} স্ফটিক-এর সদস্য
+            হতে হবে। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
+          </div>
           {% elif not request.user.is_active_member %}
-            <div class="small mt-2" style="color: var(--amber-text);">
-              {% if request.user.membership_status == 'pending' %}
-                আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। <a href="/profile/" class="fw-medium text-brand">অবস্থা দেখুন</a>
-              {% else %}
-                বই ধার নিতে আগে সদস্যপদের আবেদন সম্পন্ন করুন। <a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>
-              {% endif %}
-            </div>
+          <div class="small mt-2" style="color: var(--amber-text);">
+            {% if request.user.membership_status == 'pending' %}
+            আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে। <a href="/profile/" class="fw-medium text-brand">অবস্থা
+              দেখুন</a>
+            {% else %}
+            বই ধার নিতে আগে সদস্যপদের আবেদন সম্পন্ন করুন। <a href="/membership/" class="fw-medium text-brand">সদস্য
+              হোন</a>
+            {% endif %}
+          </div>
           {% endif %}
         </div>
 
@@ -126,29 +137,42 @@
                 <th>প্রকাশনী</th>
                 <td>
                   {% if book.publisher %}
-                    <a href="{% url 'library:publisher_detail' book.publisher.slug %}" class="text-brand fw-medium text-decoration-underline">{{ book.publisher.name_bn }}</a>
+                  <a href="{% url 'library:publisher_detail' book.publisher.slug %}"
+                    class="text-brand fw-medium text-decoration-underline">{{ book.publisher.name_bn }}</a>
                   {% else %}
-                    {{ book.publisher_bn|default:'—' }}
+                  {{ book.publisher_bn|default:'—' }}
                   {% endif %}
                 </td>
               </tr>
-              <tr><th>পৃষ্ঠা সংখ্যা</th><td>{{ book.pages|to_bn }} পৃষ্ঠা</td></tr>
-              <tr><th>প্রকাশকাল</th><td>{{ book.year|to_bn }}</td></tr>
-              <tr><th>ভাষা</th><td>{{ book.language_bn }}</td></tr>
-              <tr><th>প্রকৃত মূল্য</th><td>{{ book.mrp|format_bdt }}</td></tr>
+              <tr>
+                <th>পৃষ্ঠা সংখ্যা</th>
+                <td>{{ book.pages|to_bn }} পৃষ্ঠা</td>
+              </tr>
+              <tr>
+                <th>প্রকাশকাল</th>
+                <td>{{ book.year|to_bn }}</td>
+              </tr>
+              <tr>
+                <th>ভাষা</th>
+                <td>{{ book.language_bn }}</td>
+              </tr>
+              <tr>
+                <th>প্রকৃত মূল্য</th>
+                <td>{{ book.mrp|format_bdt }}</td>
+              </tr>
               <tr>
                 <th>প্রাপ্যতা</th>
                 <td>
                   {% if book.is_available %}
-                    <span class="text-brand">
-                      <span class="status-dot status-dot-available me-1"></span>
-                      এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
-                    </span>
+                  <span class="text-brand">
+                    <span class="status-dot status-dot-available me-1"></span>
+                    এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
+                  </span>
                   {% else %}
-                    <span style="color: var(--amber-text);">
-                      <span class="status-dot status-dot-loaned me-1"></span>
-                      সব কপি ধারে আছে
-                    </span>
+                  <span style="color: var(--amber-text);">
+                    <span class="status-dot status-dot-loaned me-1"></span>
+                    সব কপি ধারে আছে
+                  </span>
                   {% endif %}
                 </td>
               </tr>
@@ -159,7 +183,8 @@
         <!-- বইটি সম্পর্কে -->
         <div class="pt-3 border-top">
           <h2 class="h5 mb-2">বইটি সম্পর্কে</h2>
-          <p class="text-muted-ink mb-0">{{ book.summary_bn|default:'এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।' }}</p>
+          <p class="text-muted-ink mb-0">{{ book.summary_bn|default:'এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।' }}
+          </p>
         </div>
       </div>
     </div>
@@ -167,22 +192,22 @@
 
   <!-- একই বিষয়ের আরও বই -->
   {% if related_books %}
-    <section class="pt-4 border-top" aria-labelledby="relatedHeading">
-      <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4">
-        <div>
-          <p class="eyebrow-label mb-1">পাঠকের পছন্দ</p>
-          <h2 id="relatedHeading" class="h4 mb-0">একই বিষয়ের আরও বই</h2>
-        </div>
-        <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}" class="small fw-medium text-brand">
-          এই বিষয়ের সব বই <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
-        </a>
+  <section class="pt-4 border-top" aria-labelledby="relatedHeading">
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4">
+      <div>
+        <p class="eyebrow-label mb-1">পাঠকের পছন্দ</p>
+        <h2 id="relatedHeading" class="h4 mb-0">একই বিষয়ের আরও বই</h2>
       </div>
-      <div class="row row-cols-2 row-cols-md-4 g-3">
-        {% for rbook in related_books %}
-          {% include 'partials/book_card.html' with book=rbook %}
-        {% endfor %}
-      </div>
-    </section>
+      <a href="{% url 'library:catalog' %}?category={{ book.category.slug }}" class="small fw-medium text-brand">
+        এই বিষয়ের সব বই <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+      </a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+      {% for rbook in related_books %}
+      {% include 'partials/book_card.html' with book=rbook %}
+      {% endfor %}
+    </div>
+  </section>
   {% endif %}
 
 </div>
