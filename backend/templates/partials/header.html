@@ -73,11 +73,24 @@
       </button>
     </div>
   </div>
+</header>
 
-  <!-- Row 2: Clean Centered Navigation Bar (Desktop) -->
-  <nav class="sphotik-nav-bar d-none d-lg-block" aria-label="প্রধান নেভিগেশন">
-    <div class="container sphotik-container">
-      <ul class="nav justify-content-center align-items-center gap-1">
+<!-- Row 2: Sticky Desktop Navigation Bar (sticks slim on scroll with Search + Menu + Cart) -->
+<nav class="sphotik-nav-bar d-none d-lg-block" id="sphotikDesktopStickyNav" aria-label="প্রধান নেভিগেশন">
+  <div class="container sphotik-container">
+    <div class="sphotik-desktop-nav-inner">
+      <!-- Left: Compact Search (visible only when scrolled/stuck) -->
+      <div class="sphotik-desktop-sticky-only sphotik-sticky-search-col">
+        <div class="sphotik-search-wrap sphotik-search-compact" data-search-box="desktop-sticky">
+          <i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>
+          <input type="search" class="sphotik-search-input" placeholder="বই বা লেখক খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>
+          <button type="button" class="sphotik-search-btn" data-search-submit>খুঁজুন</button>
+          <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
+        </div>
+      </div>
+
+      <!-- Center: Main Navigation Menu -->
+      <ul class="nav justify-content-center align-items-center gap-1 flex-nowrap">
         <li class="nav-item dropdown">
           <a class="nav-link sphotik-nav-link dropdown-toggle {% if '/catalog/' in request.path or '/books/' in request.path %}active{% endif %}" href="/catalog/" role="button" data-bs-toggle="dropdown" aria-expanded="false">লাইব্রেরি</a>
           <ul class="dropdown-menu">
@@ -100,9 +113,17 @@
           {% endif %}
         </li>
       </ul>
+
+      <!-- Right: Cart Icon (visible only when scrolled/stuck) -->
+      <div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col">
+        <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন" title="কার্ট">
+          <i class="bi bi-bag" aria-hidden="true"></i>
+          <span class="sphotik-cart-badge {% if not nav_cart_count %}d-none{% endif %}" data-cart-badge>{{ nav_cart_count|to_bn }}</span>
+        </button>
+      </div>
     </div>
-  </nav>
-</header>
+  </div>
+</nav>
 
 <!-- Sticky Mobile Search Bar (sticks on scroll with Hamburger + Search + Cart) -->
 <div class="sphotik-mobile-search d-lg-none" id="sphotikMobileStickySearch">
@@ -126,12 +147,12 @@
 </div>
 <script>
   (function () {
-    var bar = document.getElementById('sphotikMobileStickySearch');
-    var header = document.querySelector('.sphotik-header');
+    var mobileBar = document.getElementById('sphotikMobileStickySearch');
+    var desktopNav = document.getElementById('sphotikDesktopStickyNav');
     function onScroll() {
       var y = window.scrollY;
-      if (bar) bar.classList.toggle('is-stuck', y > 64);
-      if (header) header.classList.toggle('is-scrolled', y > 24);
+      if (mobileBar) mobileBar.classList.toggle('is-stuck', y > 64);
+      if (desktopNav) desktopNav.classList.toggle('is-stuck', y > 92);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();

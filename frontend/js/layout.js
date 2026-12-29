@@ -246,11 +246,21 @@
             '</div>' +
           '</div>' +
         '</div>' +
+      '</header>' +
 
-        '<!-- Row 2: Clean Centered Navigation Bar (Desktop) -->' +
-        '<nav class="sphotik-nav-bar d-none d-lg-block" aria-label="প্রধান নেভিগেশন">' +
-          '<div class="container sphotik-container">' +
-            '<ul class="nav justify-content-center align-items-center gap-1">' +
+      '<!-- Row 2: Sticky Desktop Navigation Bar (sticks slim on scroll with Search + Menu + Cart) -->' +
+      '<nav class="sphotik-nav-bar d-none d-lg-block" id="sphotikDesktopStickyNav" aria-label="প্রধান নেভিগেশন">' +
+        '<div class="container sphotik-container">' +
+          '<div class="sphotik-desktop-nav-inner">' +
+            '<div class="sphotik-desktop-sticky-only sphotik-sticky-search-col">' +
+              '<div class="sphotik-search-wrap sphotik-search-compact" data-search-box="desktop-sticky">' +
+                '<i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>' +
+                '<input type="search" class="sphotik-search-input" placeholder="বই বা লেখক খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>' +
+                '<button type="button" class="sphotik-search-btn" data-search-submit>খুঁজুন</button>' +
+                '<div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>' +
+              '</div>' +
+            '</div>' +
+            '<ul class="nav justify-content-center align-items-center gap-1 flex-nowrap">' +
               '<li class="nav-item dropdown">' +
                 '<a class="nav-link sphotik-nav-link dropdown-toggle ' + (isCatalogActive ? 'active' : '') + '" href="catalog.html" role="button" data-bs-toggle="dropdown" aria-expanded="false">লাইব্রেরি</a>' +
                 '<ul class="dropdown-menu">' +
@@ -265,9 +275,15 @@
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'request.html' ? 'active' : '') + '" href="request.html">বইয়ের অনুরোধ</a></li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (isAuthActive ? 'active' : '') + '" href="' + authHref + '">' + authLabel + '</a></li>' +
             '</ul>' +
+            '<div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col">' +
+              '<button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন" title="কার্ট">' +
+                '<i class="bi bi-bag" aria-hidden="true"></i>' +
+                cartBadgeHtml +
+              '</button>' +
+            '</div>' +
           '</div>' +
-        '</nav>' +
-      '</header>' +
+        '</div>' +
+      '</nav>' +
 
       '<!-- Sticky Mobile Search Bar (sticks on scroll with Hamburger + Search + Cart) -->' +
       '<div class="sphotik-mobile-search d-lg-none" id="sphotikMobileStickySearch">' +
@@ -768,19 +784,19 @@
       headerMount.innerHTML = buildHeaderHtml();
       bindSearchBoxes(headerMount);
       var stickyBar = document.getElementById('sphotikMobileStickySearch');
-      var headerEl = document.querySelector('.sphotik-header');
+      var desktopNav = document.getElementById('sphotikDesktopStickyNav');
       if (!global.__sphotikStickyScrollBound) {
         global.__sphotikStickyScrollBound = true;
         window.addEventListener('scroll', function () {
           var y = window.scrollY;
           var el = document.getElementById('sphotikMobileStickySearch');
-          var hdr = document.querySelector('.sphotik-header');
+          var dnav = document.getElementById('sphotikDesktopStickyNav');
           if (el) el.classList.toggle('is-stuck', y > 64);
-          if (hdr) hdr.classList.toggle('is-scrolled', y > 24);
+          if (dnav) dnav.classList.toggle('is-stuck', y > 92);
         }, { passive: true });
       }
       if (stickyBar) stickyBar.classList.toggle('is-stuck', window.scrollY > 64);
-      if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 24);
+      if (desktopNav) desktopNav.classList.toggle('is-stuck', window.scrollY > 92);
     }
 
     ensureCartOffcanvas();

@@ -168,27 +168,84 @@ a:hover {
 .sphotik-masthead {
   padding-top: 1.25rem;
   padding-bottom: 1.1rem;
-  transition: padding 0.2s ease;
 }
 
+/* Slim Single-Row Sticky Desktop Bar (Search + Menu + Cart on scroll) */
 @media (min-width: 992px) {
-  .sphotik-header {
+  .sphotik-nav-bar {
     position: sticky;
     top: 0;
     z-index: 1025;
+    background-color: var(--bg-paper);
+    border-bottom: 1px solid var(--border);
     transition: background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .sphotik-header.is-scrolled {
-    background-color: rgba(247, 246, 242, 0.92);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+  .sphotik-nav-bar.is-stuck {
+    background-color: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     box-shadow: 0 4px 18px -8px rgba(17, 24, 21, 0.14);
   }
 
-  .sphotik-header.is-scrolled .sphotik-masthead {
-    padding-top: 0.65rem;
-    padding-bottom: 0.55rem;
+  .sphotik-desktop-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    min-height: 44px;
+  }
+
+  .sphotik-nav-bar.is-stuck .sphotik-desktop-nav-inner {
+    justify-content: space-between;
+    padding: 0.1rem 0;
+  }
+
+  .sphotik-nav-bar.is-stuck .sphotik-nav-link {
+    font-size: 0.875rem;
+    padding: 0.3rem 0.55rem;
+    white-space: nowrap;
+  }
+
+  .sphotik-desktop-sticky-only {
+    display: none;
+  }
+
+  .sphotik-nav-bar.is-stuck .sphotik-desktop-sticky-only {
+    display: flex;
+    align-items: center;
+  }
+
+  .sphotik-sticky-search-col {
+    flex: 0 1 250px;
+    min-width: 185px;
+  }
+
+  .sphotik-search-compact .sphotik-search-input {
+    height: 38px;
+    font-size: 0.84rem;
+    padding: 0.4rem 4.8rem 0.4rem 2.25rem;
+  }
+
+  .sphotik-search-compact .sphotik-search-btn {
+    font-size: 0.78rem;
+    padding: 0 0.85rem;
+  }
+
+  .sphotik-sticky-cart-col {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .sphotik-sticky-search-col {
+    flex: 0 1 285px;
+    min-width: 220px;
+  }
+
+  .sphotik-nav-bar.is-stuck .sphotik-nav-link {
+    font-size: 0.91rem;
+    padding: 0.35rem 0.72rem;
   }
 }
 
@@ -251,9 +308,8 @@ a:hover {
 }
 
 .sphotik-nav-bar {
-  border-top: 1px solid var(--border);
-  padding-top: 0.55rem;
-  padding-bottom: 0.55rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 .sphotik-nav-link {
@@ -1947,7 +2003,7 @@ a:hover {
 
 .checkout-sticky-summary {
   position: sticky;
-  top: 142px;
+  top: 78px;
 }
 
 .checkout-choice-card {
@@ -2029,7 +2085,7 @@ a:hover {
    -------------------------------------------------------------------------- */
 .rules-toc-sticky {
   position: sticky;
-  top: 142px;
+  top: 78px;
 }
 
 .rules-toc-nav .nav-link {
