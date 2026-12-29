@@ -1369,6 +1369,49 @@ a:hover {
   font-size: 0.78rem;
 }
 
+@media (max-width: 767.98px) {
+  .book-detail-cover-stage {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1rem 0.95rem;
+    text-align: center;
+  }
+
+  .book-cover-frame.book-cover-lg {
+    max-width: 188px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 12px 26px -10px rgba(17, 24, 21, 0.24);
+  }
+
+  .book-cover-lg .book-cover-art {
+    padding: 1.05rem 0.85rem 0.85rem 1.1rem;
+    border-left-width: 5px;
+    text-align: left;
+  }
+
+  .book-cover-lg .book-cover-title {
+    font-size: 1.05rem;
+  }
+
+  .book-cover-lg .book-cover-author {
+    font-size: 0.8rem;
+  }
+
+  .book-cover-lg .book-cover-category {
+    font-size: 0.68rem;
+  }
+
+  .book-detail-cover-stage .book-save-btn {
+    width: auto !important;
+    min-width: 150px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    font-size: 0.84rem;
+  }
+}
+
 .book-meta-table {
   width: 100%;
   border-collapse: collapse;

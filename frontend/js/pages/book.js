@@ -87,10 +87,12 @@
       '<div class="row g-4 g-lg-5 align-items-start">' +
         '<!-- Left: Large Book Cover & Quiet Save Button -->' +
         '<div class="col-md-5 col-lg-4">' +
-          '<div class="book-cover-frame book-cover-lg mb-3">' +
-            layout.renderBookCover(book, { size: 'md' }) +
+          '<div class="book-detail-cover-stage">' +
+            '<div class="book-cover-frame book-cover-lg mb-3">' +
+              layout.renderBookCover(book, { size: 'md' }) +
+            '</div>' +
+            '<button type="button" id="saveBookBtn" class="btn btn-ghost w-100 book-save-btn"></button>' +
           '</div>' +
-          '<button type="button" id="saveBookBtn" class="btn btn-ghost w-100"></button>' +
         '</div>' +
 
         '<!-- Right: Book Info, Metadata, Borrow + Buy-New Action Boxes & Synopsis -->' +

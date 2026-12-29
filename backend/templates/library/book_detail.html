@@ -21,24 +21,26 @@
     <div class="row g-4 g-lg-5 align-items-start">
       <!-- বাম দিক: বড় প্রচ্ছদ ও সংরক্ষণ বাটন -->
       <div class="col-md-5 col-lg-4">
-        <div class="book-cover-frame book-cover-lg mb-3">
-          {% include 'partials/book_cover.html' with book=book size='md' %}
+        <div class="book-detail-cover-stage">
+          <div class="book-cover-frame book-cover-lg mb-3">
+            {% include 'partials/book_cover.html' with book=book size='md' %}
+          </div>
+          <button
+            type="button"
+            id="saveBookBtn"
+            class="btn btn-ghost w-100 book-save-btn"
+            data-toggle-url="{% url 'library:api_toggle_saved' book.id %}"
+            data-saved="{% if is_saved %}1{% else %}0{% endif %}"
+          >
+            {% if is_saved %}
+              <i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i>
+              <span>সংরক্ষিত আছে</span>
+            {% else %}
+              <i class="bi bi-bookmark" aria-hidden="true"></i>
+              <span>সংরক্ষণ করুন</span>
+            {% endif %}
+          </button>
         </div>
-        <button
-          type="button"
-          id="saveBookBtn"
-          class="btn btn-ghost w-100"
-          data-toggle-url="{% url 'library:api_toggle_saved' book.id %}"
-          data-saved="{% if is_saved %}1{% else %}0{% endif %}"
-        >
-          {% if is_saved %}
-            <i class="bi bi-bookmark-fill text-brand" aria-hidden="true"></i>
-            <span>সংরক্ষিত আছে</span>
-          {% else %}
-            <i class="bi bi-bookmark" aria-hidden="true"></i>
-            <span>সংরক্ষণ করুন</span>
-          {% endif %}
-        </button>
       </div>
 
       <!-- ডান দিক: বিবরণ, মেটাডাটা, ধার ও ক্রয় অ্যাকশন বক্স -->
