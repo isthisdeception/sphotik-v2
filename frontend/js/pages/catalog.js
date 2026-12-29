@@ -402,7 +402,7 @@
       const avail = book.available_copies > 0;
       const inCart = borrowIds.has(book.id);
       const actionBtn = !avail
-        ? '<button type="button" class="btn btn-ghost btn-sm w-100" disabled>এই মুহূর্তে ধারে আছে</button>'
+        ? '<button type="button" class="btn btn-ghost btn-sm w-100" disabled>সব কপি ধারে আছে</button>'
         : (inCart
             ? '<button type="button" class="btn btn-sphotik btn-sm w-100" data-card-borrow-id="' + book.id + '" data-in-borrow-cart="1"><i class="bi bi-check2" aria-hidden="true"></i> ব্যাগে যোগ হয়েছে</button>'
             : '<button type="button" class="btn btn-sphotik-outline btn-sm w-100" data-card-borrow-id="' + book.id + '" data-in-borrow-cart="0"><i class="bi bi-bag-plus" aria-hidden="true"></i> ধার নিন</button>');
@@ -411,26 +411,24 @@
         '<div class="col">' +
           '<article class="book-card">' +
             '<div class="book-card-link">' +
-              '<a href="book.html?id=' + encodeURIComponent(book.id) + '" class="text-decoration-none text-reset">' +
-                '<div class="book-cover-frame mb-3">' +
-                  layout.renderBookCover(book, { size: 'md' }) +
-                '</div>' +
-                '<h3 class="book-card-title">' + layout.escapeHtml(book.title_bn) + '</h3>' +
-              '</a>' +
+              '<div class="book-cover-frame mb-3">' +
+                layout.renderBookCover(book, { size: 'md' }) +
+              '</div>' +
+              '<h3 class="book-card-title">' +
+                '<a href="book.html?id=' + encodeURIComponent(book.id) + '" class="text-decoration-none text-reset stretched-link">' + layout.escapeHtml(book.title_bn) + '</a>' +
+              '</h3>' +
               '<div class="book-card-author">' +
                 '<a href="catalog.html?author=' + encodeURIComponent(book.author_bn) + '" class="text-muted-ink text-decoration-none">' + layout.escapeHtml(book.author_bn) + '</a>' +
               '</div>' +
               '<div class="mt-auto pt-2 border-top">' +
-                '<a href="book.html?id=' + encodeURIComponent(book.id) + '" class="text-decoration-none text-reset d-block">' +
-                  '<div class="d-flex justify-content-between align-items-center gap-2">' +
-                    '<span class="fw-semibold small text-ink">' + store.formatBDT(book.mrp) + '</span>' +
-                    '<span class="small ' + (avail ? 'text-brand' : '') + '" style="' + (avail ? '' : 'color: var(--amber-text);') + '">' +
-                      '<span class="status-dot ' + (avail ? 'status-dot-available' : 'status-dot-loaned') + ' me-1"></span>' +
-                      (avail ? 'এখনই পাওয়া যাবে' : 'ধারে আছে') +
-                    '</span>' +
-                  '</div>' +
-                '</a>' +
-                '<div class="mt-2">' + actionBtn + '</div>' +
+                '<div class="d-flex justify-content-between align-items-center gap-2">' +
+                  '<span class="fw-semibold small text-ink">' + store.formatBDT(book.mrp) + '</span>' +
+                  '<span class="small ' + (avail ? 'text-brand' : '') + '" style="' + (avail ? '' : 'color: var(--amber-text);') + '">' +
+                    '<span class="status-dot ' + (avail ? 'status-dot-available' : 'status-dot-loaned') + ' me-1"></span>' +
+                    (avail ? 'এখনই পাওয়া যাবে' : 'ধারে আছে') +
+                  '</span>' +
+                '</div>' +
+                '<div class="mt-2 book-card-action">' + actionBtn + '</div>' +
               '</div>' +
             '</div>' +
           '</article>' +

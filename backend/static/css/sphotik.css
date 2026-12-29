@@ -1023,6 +1023,7 @@ a:hover {
 
 /* Book Card */
 .book-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -1030,11 +1031,28 @@ a:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0.85rem;
-  transition: border-color 0.15s ease;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .book-card:hover {
-  border-color: var(--border-strong);
+  transform: translateY(-4px);
+  border-color: rgba(21, 65, 49, 0.38);
+  box-shadow: 0 12px 26px -10px rgba(21, 65, 49, 0.16), 0 4px 10px -4px rgba(17, 24, 21, 0.06);
+}
+
+.book-card .book-cover-frame {
+  overflow: hidden;
+}
+
+.book-card .book-cover-frame > img,
+.book-card .book-cover-frame > .book-cover-art {
+  transition: transform 0.28s ease;
+}
+
+.book-card:hover .book-cover-frame > img,
+.book-card:hover .book-cover-frame > .book-cover-art {
+  transform: scale(1.03);
 }
 
 .book-card-title {
@@ -1044,12 +1062,33 @@ a:hover {
   line-height: 1.42;
   color: var(--ink);
   margin-bottom: 0.2rem;
+  transition: color 0.18s ease;
+}
+
+.book-card:hover .book-card-title {
+  color: var(--brand);
 }
 
 .book-card-author {
   font-size: 0.84rem;
   color: var(--muted);
   margin-bottom: 0.55rem;
+}
+
+.book-card-author a {
+  position: relative;
+  z-index: 2;
+  transition: color 0.15s ease;
+}
+
+.book-card-author a:hover {
+  color: var(--brand) !important;
+  text-decoration: underline !important;
+}
+
+.book-card-action {
+  position: relative;
+  z-index: 2;
 }
 
 /* --------------------------------------------------------------------------
