@@ -46,11 +46,6 @@
               <i class="bi bi-person" aria-hidden="true"></i>
             </a>
           {% endif %}
-
-          <a href="{{ SPHOTIK_WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-            <i class="bi bi-whatsapp" aria-hidden="true"></i>
-            <span>WhatsApp করুন</span>
-          </a>
         </div>
       </div>
     </div>
@@ -104,7 +99,7 @@
         <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
         <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেশন</a></li>
         <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">সদস্য হওয়ার নিয়মাবলি</a></li>
-        <li class="nav-item">
+        <li class="nav-item sphotik-desktop-unstuck-only">
           {% if request.user.is_authenticated %}
             <a class="nav-link sphotik-nav-link {% if '/profile/' in request.path %}active{% endif %}" href="/profile/">আমার প্রোফাইল</a>
           {% else %}
@@ -113,12 +108,25 @@
         </li>
       </ul>
 
-      <!-- Right: Cart Icon (visible only when scrolled/stuck) -->
-      <div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col">
+      <!-- Right: Balanced Sticky Actions (visible only when scrolled/stuck) -->
+      <div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col gap-2">
         <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন" title="কার্ট">
           <i class="bi bi-bag" aria-hidden="true"></i>
           <span class="sphotik-cart-badge {% if not nav_cart_count %}d-none{% endif %}" data-cart-badge>{{ nav_cart_count|to_bn }}</span>
         </button>
+        {% if request.user.is_authenticated %}
+          <a href="/profile/" class="btn btn-icon p-0 overflow-hidden" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
+            {% if request.user.profile_image %}
+              <img src="{{ request.user.profile_image.url }}" alt="প্রোফাইল ছবি" class="w-100 h-100" style="object-fit: cover;">
+            {% else %}
+              <i class="bi bi-person-check" aria-hidden="true"></i>
+            {% endif %}
+          </a>
+        {% else %}
+          <a href="/login/" class="btn btn-icon" aria-label="লগইন" title="লগইন">
+            <i class="bi bi-person" aria-hidden="true"></i>
+          </a>
+        {% endif %}
       </div>
     </div>
   </div>

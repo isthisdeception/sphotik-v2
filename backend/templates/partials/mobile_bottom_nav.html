@@ -1,10 +1,10 @@
 {% load sphotik_tags %}
-<!-- Floating Mobile WhatsApp Action (above bottom nav) -->
+<!-- Floating WhatsApp Action (bottom-right on desktop & above bottom nav on mobile) -->
 <a
   href="{{ SPHOTIK_WHATSAPP_URL }}"
   target="_blank"
   rel="noopener noreferrer"
-  class="sphotik-mobile-wa-fab d-lg-none"
+  class="sphotik-mobile-wa-fab"
   aria-label="WhatsApp-এ যোগাযোগ করুন"
   title="WhatsApp করুন"
 >
@@ -59,7 +59,7 @@
       <span class="sphotik-bottom-nav-icon">
         <i class="bi {% if '/profile/' in request.path %}bi-person-fill{% else %}bi-person{% endif %}" aria-hidden="true"></i>
       </span>
-      <span class="sphotik-bottom-nav-label">অ্যাকাউন্ট</span>
+      <span class="sphotik-bottom-nav-label">প্রোফাইল</span>
     </a>
   {% else %}
     <a href="/login/" class="sphotik-bottom-nav-item {% if '/login/' in request.path or '/signup/' in request.path %}is-active{% endif %}">

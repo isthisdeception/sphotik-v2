@@ -218,10 +218,6 @@
                 '<a href="' + authHref + '" class="btn btn-icon" aria-label="' + authLabel + '" title="' + authLabel + '">' +
                   '<i class="bi ' + (user.logged_in ? 'bi-person-check' : 'bi-person') + '" aria-hidden="true"></i>' +
                 '</a>' +
-                '<a href="' + whatsappUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">' +
-                  '<i class="bi bi-whatsapp" aria-hidden="true"></i>' +
-                  '<span>WhatsApp করুন</span>' +
-                '</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -272,13 +268,16 @@
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'membership.html' ? 'active' : '') + '" href="membership.html">সদস্য হোন</a></li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'donate.html' ? 'active' : '') + '" href="donate.html">বই ডোনেশন</a></li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'rules.html' ? 'active' : '') + '" href="rules.html">সদস্য হওয়ার নিয়মাবলি</a></li>' +
-              '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (isAuthActive ? 'active' : '') + '" href="' + authHref + '">' + authLabel + '</a></li>' +
+              '<li class="nav-item sphotik-desktop-unstuck-only"><a class="nav-link sphotik-nav-link ' + (isAuthActive ? 'active' : '') + '" href="' + authHref + '">' + authLabel + '</a></li>' +
             '</ul>' +
-            '<div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col">' +
+            '<div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col gap-2">' +
               '<button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas" aria-controls="sphotikCartOffcanvas" aria-label="কার্ট দেখুন" title="কার্ট">' +
                 '<i class="bi bi-bag" aria-hidden="true"></i>' +
                 cartBadgeHtml +
               '</button>' +
+              '<a href="' + authHref + '" class="btn btn-icon" aria-label="' + authLabel + '" title="' + authLabel + '">' +
+                '<i class="bi ' + (user.logged_in ? 'bi-person-check' : 'bi-person') + '" aria-hidden="true"></i>' +
+              '</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -728,7 +727,7 @@
     }
 
     wrap.innerHTML =
-      '<a href="' + whatsappUrl + '" target="_blank" rel="noopener noreferrer" class="sphotik-mobile-wa-fab d-lg-none" aria-label="WhatsApp-এ যোগাযোগ করুন" title="WhatsApp করুন">' +
+      '<a href="' + whatsappUrl + '" target="_blank" rel="noopener noreferrer" class="sphotik-mobile-wa-fab" aria-label="WhatsApp-এ যোগাযোগ করুন" title="WhatsApp করুন">' +
         '<i class="bi bi-whatsapp" aria-hidden="true"></i>' +
       '</a>' +
       '<nav class="sphotik-bottom-nav d-lg-none" aria-label="মোবাইল নেভিগেশন">' +
@@ -753,7 +752,7 @@
         '</button>' +
         '<a href="' + authHref + '" class="sphotik-bottom-nav-item ' + (isAccount ? 'is-active' : '') + '">' +
           '<span class="sphotik-bottom-nav-icon"><i class="bi ' + (isAccount ? 'bi-person-fill' : 'bi-person') + '" aria-hidden="true"></i></span>' +
-          '<span class="sphotik-bottom-nav-label">অ্যাকাউন্ট</span>' +
+          '<span class="sphotik-bottom-nav-label">' + (user.logged_in ? 'প্রোফাইল' : 'অ্যাকাউন্ট') + '</span>' +
         '</a>' +
       '</nav>';
 
