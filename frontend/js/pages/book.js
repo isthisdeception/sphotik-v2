@@ -80,8 +80,11 @@
 
     const avail = book.available_copies > 0;
     const availText = avail
-      ? '<span class="text-brand"><span class="status-dot status-dot-available me-1"></span>এখনই পাওয়া যাবে (' + store.toBnDigits(book.available_copies) + 'টি কপি)</span>'
-      : '<span style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>সব কপি ধারে আছে</span>';
+      ? '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span class="text-brand"><span class="status-dot status-dot-available me-1"></span>' + store.toBnDigits(book.available_copies) + ' টি কপি আছে</span><span class="text-muted-ink small">· শুধু ধার নিয়ে পড়ার জন্য</span></span>'
+      : '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>সব ধারে আছে</span><span class="text-muted-ink small">· ফেরত এলেই ধার নেওয়া যাবে</span></span>';
+    const newCopyText = book.can_buy_new
+      ? '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span class="text-brand"><span class="status-dot status-dot-available me-1"></span>অর্ডার করা যাবে</span><span class="text-muted-ink small">· একদম ফ্রেশ কপি পাঠানো হবে</span></span>'
+      : '<span class="text-muted-ink">বর্তমানে নেই</span>';
 
     detailEl.innerHTML =
       '<div class="row g-4 g-lg-5 align-items-start">' +
@@ -125,7 +128,8 @@
       '<tr><th>প্রকাশকাল</th><td>' + store.toBnDigits(book.year) + '</td></tr>' +
       '<tr><th>ভাষা</th><td>' + layout.escapeHtml(book.language_bn) + '</td></tr>' +
       '<tr><th>প্রকৃত মূল্য</th><td>' + store.formatBDT(book.mrp) + '</td></tr>' +
-      '<tr><th>প্রাপ্যতা</th><td>' + availText + '</td></tr>' +
+      '<tr><th>লাইব্রেরি কপি</th><td>' + availText + '</td></tr>' +
+      '<tr id="newCopyMetaRow"><th>নতুন কপি</th><td>' + newCopyText + '</td></tr>' +
       '</tbody>' +
       '</table>' +
       '</div>' +
@@ -187,8 +191,6 @@
     const container = document.getElementById('bookActionBoxes');
     if (!container) return;
 
-    const isGuest = store.isGuest();
-    const isPending = store.isPending();
     const isActive = store.isActiveMember();
     const avail = book.available_copies > 0;
     const inBorrowCart = store.getState().borrowCart.some(function (i) {
@@ -196,6 +198,8 @@
     });
 
     const canShowBuy = Boolean(book.can_buy_new && bookPurchaseEnabled);
+    const newCopyRow = document.getElementById('newCopyMetaRow');
+    if (newCopyRow) newCopyRow.classList.toggle('d-none', !bookPurchaseEnabled);
 
     /* ---- Minimal Dual-Action Strip (Option 1) ---- */
     let borrowBtnHtml = '';
@@ -248,24 +252,9 @@
       }
     }
 
-    let memberNoteHtml = '';
-    if (isGuest) {
-      memberNoteHtml =
-        '<div class="small text-muted-ink mt-2">' +
-        'বই ধার নিয়ে পড়তে স্ফটিক-এর সদস্য হতে হবে (<a href="membership.html" class="fw-medium text-brand">সদস্য হোন</a>)' +
-        (canShowBuy ? ' — তবে ফ্রি অ্যাকাউন্ট খুলেই নতুন কপি কিনতে পারবেন' : '') + '।' +
-        '</div>';
-    } else if (isPending) {
-      memberNoteHtml =
-        '<div class="small mt-2" style="color: var(--amber-text);">' +
-        'আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে (<a href="profile.html" class="fw-medium text-brand">অবস্থা দেখুন</a>)' +
-        (canShowBuy ? ' — তবে নতুন কপি এখনই অর্ডার করতে পারবেন' : '') + '।' +
-        '</div>';
-    }
-
-    const buyMetaHtml = canShowBuy
-      ? '<span class="mx-1">·</span><span>ধারের সাথে নতুন কপিতে ডেলিভারি চার্জ ৳0</span>'
-      : '';
+    const metaLineHtml = canShowBuy
+      ? 'লাইব্রেরি সদস্যরা বই ধার নেওয়ার পাশাপাশি নতুন কপি কিনলে একসাথেই পাঠানো হবে, অতিরিক্ত ডেলিভারি চার্জ ৳0।'
+      : '30 দিন মেয়াদ · নবায়নযোগ্য';
 
     container.className = 'book-minimal-actions mb-4';
     container.innerHTML =
@@ -273,11 +262,9 @@
       borrowBtnHtml +
       buyBtnHtml +
       '</div>' +
-      '<div class="d-flex flex-wrap align-items-center small text-muted-ink">' +
-      '<span>30 দিন মেয়াদ (নবায়নযোগ্য · কুরিয়ার চার্জ প্রযোজ্য)</span>' +
-      buyMetaHtml +
-      '</div>' +
-      memberNoteHtml;
+      '<div class="small text-muted-ink">' +
+      metaLineHtml +
+      '</div>';
 
     const borrowBtn = document.getElementById('addToBorrowBtn');
     if (borrowBtn) {

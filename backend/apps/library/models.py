@@ -189,7 +189,7 @@ class Book(models.Model):
         verbose_name='Category',
     )
     pages = models.PositiveIntegerField('Pages', default=0)
-    year = models.PositiveIntegerField('Publication year', default=2000)
+    year = models.PositiveIntegerField('Publication year', null=True, blank=True)
     language_bn = models.CharField('Language', max_length=60, default='বাংলা')
 
     mrp = models.PositiveIntegerField('MRP (BDT)')
@@ -219,7 +219,11 @@ class Book(models.Model):
         null=True,
     )
     summary_bn = models.TextField('Summary (Bangla)', blank=True)
-    is_featured = models.BooleanField('Featured', default=False)
+    is_featured = models.BooleanField(
+        'Featured',
+        default=False,
+        help_text='Show this book in the Homepage "নির্বাচিত সংগ্রহ" section (up to 8 books).',
+    )
     created_at = models.DateTimeField('Created at', auto_now_add=True)
 
     class Meta:
@@ -288,6 +292,10 @@ class Book(models.Model):
     @property
     def is_available(self) -> bool:
         return self.available_copies > 0
+
+    @property
+    def loaned_copies(self) -> int:
+        return max(0, int(self.total_copies or 0) - int(self.available_copies or 0))
 
     def get_cover_url(self) -> str:
         if self.cover_image:

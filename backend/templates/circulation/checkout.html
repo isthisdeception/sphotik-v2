@@ -311,10 +311,12 @@
 
             <div class="pt-3 border-top mb-3 d-flex flex-column gap-2 small">
               {% if has_borrow %}
-                <div class="d-flex justify-content-between">
-                  <span class="text-muted-ink">লাইব্রেরি ফি</span>
-                  <span class="fw-medium">{{ service_fee|format_bdt }}</span>
-                </div>
+                {% if service_fee > 0 %}
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted-ink">লাইব্রেরি মেইনটেন্যান্স ফি</span>
+                    <span class="fw-medium">{{ service_fee|format_bdt }}</span>
+                  </div>
+                {% endif %}
                 <div class="d-flex justify-content-between">
                   <span class="text-muted-ink">
                     কুরিয়ার চার্জ

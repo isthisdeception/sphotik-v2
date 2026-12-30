@@ -239,3 +239,109 @@ class SphotikCoreStep1Tests(TestCase):
         cfg.refresh_from_db()
         self.assertTrue(cfg.book_purchase_enabled)
         self.assertContains(self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug})), 'নতুন কপি কিনুন')
+
+    def test_dynamic_library_fee_updates_book_detail_cart_rules_and_checkout(self):
+        import json
+
+        from apps.accounts.models import DeliveryAddress, User
+        from apps.circulation.models import LoanOrder
+        from apps.core.models import get_delivery_fee_config
+        from apps.library.models import Book, Category
+
+        member = User.objects.create_user(
+            email='fee_member@sphotik.com',
+            password='password123',
+            full_name_bn='ফি টেস্ট সদস্য',
+            membership_status=User.MembershipStatus.ACTIVE,
+            borrow_limit_bdt=2000,
+        )
+        addr = DeliveryAddress.objects.create(
+            user=member,
+            label_bn='বাসা',
+            division_bn='ঢাকা',
+            district_bn='ঢাকা',
+            area_bn='ধানমন্ডি',
+            address_line_bn='রোড 5',
+            phone='01711000001',
+            is_default=True,
+        )
+        cat = Category.objects.create(name_bn='উপন্যাস', name_en='Novel')
+        book = Book.objects.create(
+            title_bn='শেষের কবিতা',
+            author_bn='রবীন্দ্রনাথ ঠাকুর',
+            category=cat,
+            mrp=300,
+            available_copies=2,
+            total_copies=2,
+        )
+
+        cfg = get_delivery_fee_config()
+        self.client.force_login(member)
+
+        # Test changing library fee dynamically across 0, 2, and 15 BDT
+        for fee in (0, 2, 15):
+            cfg.service_fee_bdt = fee
+            cfg.save()
+
+            expected_bn = f'৳{fee}'
+
+            # 1. Public API
+            api_data = self.client.get(reverse('api_courier_fees')).json()['courier_fees']
+            self.assertEqual(api_data['service_fee_bdt'], fee)
+            self.assertEqual(api_data['library_fee_bdt'], fee)
+            self.assertEqual(api_data['service_fee_bn'], expected_bn)
+
+            # 2. Book detail CTA ALWAYS shows ৳0 (never exposes maintenance fee)
+            detail_resp = self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug}))
+            self.assertContains(detail_resp, 'ধার নিয়ে পড়ুন · ৳0')
+            self.assertNotContains(detail_resp, 'লাইব্রেরি মেইনটেন্যান্স ফি')
+
+            # 3. Rules page does NOT expose maintenance fee
+            rules_resp = self.client.get(reverse('rules'))
+            self.assertNotContains(rules_resp, 'লাইব্রেরি মেইনটেন্যান্স ফি')
+
+        # 4. Add borrow book to cart; when fee is 0, checkout hides maintenance fee line
+        add_resp = self.client.post(
+            reverse('circulation:api_cart_borrow_add'),
+            data=json.dumps({'book_id': book.id}),
+            content_type='application/json',
+        )
+        self.assertEqual(add_resp.status_code, 200)
+
+        cfg.service_fee_bdt = 0
+        cfg.save()
+        co_zero = self.client.get(reverse('circulation:checkout'))
+        self.assertEqual(co_zero.status_code, 200)
+        self.assertEqual(co_zero.context['service_fee'], 0)
+        self.assertNotContains(co_zero, 'লাইব্রেরি মেইনটেন্যান্স ফি')
+
+        # 5. Set library maintenance fee to 2 BDT -> shown only at checkout billing & receipt and added to total
+        cfg.service_fee_bdt = 2
+        cfg.save()
+
+        cart_data = self.client.get(reverse('circulation:api_cart_get')).json()['cart']
+        self.assertEqual(cart_data['service_fee_bdt'], 2)
+        self.assertEqual(cart_data['service_fee_bn'], '৳2')
+
+        co_get = self.client.get(reverse('circulation:checkout'))
+        self.assertEqual(co_get.status_code, 200)
+        self.assertEqual(co_get.context['service_fee'], 2)
+        self.assertContains(co_get, 'লাইব্রেরি মেইনটেন্যান্স ফি')
+        self.assertContains(co_get, '৳2')
+
+        co_post = self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(co_post.status_code, 302)
+
+        order = LoanOrder.objects.get(user=member)
+        self.assertEqual(order.service_fee_bdt, 2)
+        self.assertEqual(order.total_payable_bdt, 2 + cfg.courier_dhaka_inside_bdt)
+
+        receipt = self.client.get(reverse('circulation:checkout_success', kwargs={'order_code': order.order_code}))
+        self.assertEqual(receipt.status_code, 200)
+        self.assertContains(receipt, 'লাইব্রেরি মেইনটেন্যান্স ফি')
+        self.assertContains(receipt, '৳2')

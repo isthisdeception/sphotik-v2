@@ -89,27 +89,13 @@
             {% endif %}
           </div>
 
-          <div class="d-flex flex-wrap align-items-center small text-muted-ink">
-            <span>30 দিন মেয়াদ (নবায়নযোগ্য · কুরিয়ার চার্জ প্রযোজ্য)</span>
+          <div class="small text-muted-ink">
             {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
-            <span class="mx-1">·</span>
-            <span>ধারের সাথে নতুন কপিতে ডেলিভারি চার্জ ৳0</span>
-            {% endif %}
-          </div>
-
-          {% if not request.user.is_authenticated %}
-          <div class="small text-muted-ink mt-2">
-            বই ধার নিয়ে পড়তে স্ফটিক-এর সদস্য হতে হবে (<a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>){% if BOOK_PURCHASE_ENABLED and book.can_buy_new %} — তবে ফ্রি অ্যাকাউন্ট খুলেই নতুন কপি কিনতে পারবেন{% endif %}।
-          </div>
-          {% elif not request.user.is_active_member %}
-          <div class="small mt-2" style="color: var(--amber-text);">
-            {% if request.user.membership_status == 'pending' %}
-            আপনার সদস্যপদ অ্যাডমিন যাচাইকরণ অপেক্ষমাণ রয়েছে (<a href="/profile/" class="fw-medium text-brand">অবস্থা দেখুন</a>){% if BOOK_PURCHASE_ENABLED and book.can_buy_new %} — তবে নতুন কপি এখনই অর্ডার করতে পারবেন{% endif %}।
+            লাইব্রেরি সদস্যরা বই ধার নেওয়ার পাশাপাশি নতুন কপি কিনলে একসাথেই পাঠানো হবে, অতিরিক্ত ডেলিভারি চার্জ ৳0।
             {% else %}
-            বই ধার নিয়ে পড়তে আগে সদস্যপদের আবেদন সম্পন্ন করুন (<a href="/membership/" class="fw-medium text-brand">সদস্য হোন</a>){% if BOOK_PURCHASE_ENABLED and book.can_buy_new %} — তবে নতুন কপি এখনই অর্ডার করতে পারবেন{% endif %}।
+            30 দিন মেয়াদ · নবায়নযোগ্য
             {% endif %}
           </div>
-          {% endif %}
         </div>
 
         <!-- মেটাডাটা টেবিল (বইয়ের বিস্তারিত তথ্য) -->
@@ -131,10 +117,12 @@
                 <th>পৃষ্ঠা সংখ্যা</th>
                 <td>{{ book.pages|to_bn }} পৃষ্ঠা</td>
               </tr>
+              {% if book.year %}
               <tr>
                 <th>প্রকাশকাল</th>
                 <td>{{ book.year|to_bn }}</td>
               </tr>
+              {% endif %}
               <tr>
                 <th>ভাষা</th>
                 <td>{{ book.language_bn }}</td>
@@ -144,21 +132,43 @@
                 <td>{{ book.mrp|format_bdt }}</td>
               </tr>
               <tr>
-                <th>প্রাপ্যতা</th>
+                <th>লাইব্রেরি কপি</th>
                 <td>
-                  {% if book.is_available %}
-                  <span class="text-brand">
-                    <span class="status-dot status-dot-available me-1"></span>
-                    এখনই পাওয়া যাবে ({{ book.available_copies|to_bn }}টি কপি)
+                  <span class="d-inline-flex flex-wrap align-items-center gap-1">
+                    {% if book.is_available %}
+                    <span class="text-brand">
+                      <span class="status-dot status-dot-available me-1"></span>
+                      {{ book.available_copies|to_bn }} টি কপি আছে
+                    </span>
+                    <span class="text-muted-ink small">· শুধু ধার নিয়ে পড়ার জন্য</span>
+                    {% else %}
+                    <span style="color: var(--amber-text);">
+                      <span class="status-dot status-dot-loaned me-1"></span>
+                      সব ধারে আছে
+                    </span>
+                    <span class="text-muted-ink small">· ফেরত এলেই ধার নেওয়া যাবে</span>
+                    {% endif %}
+                  </span>
+                </td>
+              </tr>
+              {% if BOOK_PURCHASE_ENABLED %}
+              <tr>
+                <th>নতুন কপি</th>
+                <td>
+                  {% if book.can_buy_new %}
+                  <span class="d-inline-flex flex-wrap align-items-center gap-1">
+                    <span class="text-brand">
+                      <span class="status-dot status-dot-available me-1"></span>
+                      অর্ডার করা যাবে
+                    </span>
+                    <span class="text-muted-ink small">· একদম ফ্রেশ কপি পাঠানো হবে</span>
                   </span>
                   {% else %}
-                  <span style="color: var(--amber-text);">
-                    <span class="status-dot status-dot-loaned me-1"></span>
-                    সব কপি ধারে আছে
-                  </span>
+                  <span class="text-muted-ink">বর্তমানে নেই</span>
                   {% endif %}
                 </td>
               </tr>
+              {% endif %}
             </tbody>
           </table>
         </div>

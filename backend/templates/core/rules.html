@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load sphotik_tags %}
 
 {% block title %}নিয়মাবলি — SPHOTIK{% endblock %}
 {% block body_attrs %}data-bs-spy="scroll" data-bs-target="#rulesTocNav" data-bs-offset="120" tabindex="0"{% endblock %}
@@ -72,8 +73,8 @@
           <h2 class="h4 mb-3">কুরিয়ার চার্জ ও পেমেন্ট মাধ্যম</h2>
           <p class="text-muted-ink">পাঠাগারটি অলাভজনক পাঠ-আন্দোলনের চেতনায় পরিচালিত হয়, তাই কোনো মাসিক চাঁদা বা জটিল ভাড়া নেই।</p>
           <ul class="text-muted-ink mb-0">
-            <li><strong class="text-ink">ঢাকার ভেতরে কুরিয়ার (যাওয়া-আসা):</strong> মোট <strong class="text-ink">৳150</strong> — বই পাঠানো এবং পড়া শেষে ফেরত আনা উভয়ই এতে অন্তর্ভুক্ত।</li>
-            <li><strong class="text-ink">ঢাকার বাইরে কুরিয়ার (যাওয়া-আসা):</strong> মোট <strong class="text-ink">৳230</strong> — দেশের যেকোনো জেলায় বই পৌঁছানো ও ফেরত আনা উভয়ই অন্তর্ভুক্ত।</li>
+            <li><strong class="text-ink">ঢাকার ভেতরে কুরিয়ার (যাওয়া-আসা):</strong> মোট <strong class="text-ink">{{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }}</strong> — বই পাঠানো এবং পড়া শেষে ফেরত আনা উভয়ই এতে অন্তর্ভুক্ত।</li>
+            <li><strong class="text-ink">ঢাকার বাইরে কুরিয়ার (যাওয়া-আসা):</strong> মোট <strong class="text-ink">{{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }}</strong> — দেশের যেকোনো জেলায় বই পৌঁছানো ও ফেরত আনা উভয়ই অন্তর্ভুক্ত।</li>
             <li><strong class="text-ink">পেমেন্ট মাধ্যম:</strong> ক্যাশ অন ডেলিভারি অথবা অগ্রিম মোবাইল ব্যাংকিং (বিকাশ, নগদ, রকেট)-এর মাধ্যমে পরিশোধ করা যাবে।</li>
           </ul>
         </section>

@@ -25,6 +25,14 @@ class BookAdminForm(forms.ModelForm):
             validate_image_file_size(img)
         return img
 
+    def clean(self):
+        cleaned = super().clean()
+        total = cleaned.get('total_copies')
+        avail = cleaned.get('available_copies')
+        if total is not None and avail is not None and avail > total:
+            self.add_error('available_copies', 'Available copies cannot exceed Total copies.')
+        return cleaned
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -110,15 +118,17 @@ class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         'mrp',
         'discount_display',
         'sale_price',
+        'total_copies',
         'available_copies',
+        'loaned_copies_display',
         'can_buy_new',
         'is_featured',
     )
-    list_editable = ('available_copies', 'can_buy_new', 'is_featured')
+    list_editable = ('total_copies', 'available_copies', 'can_buy_new', 'is_featured')
     list_filter = ('category', 'author', 'publisher', 'can_buy_new', 'is_featured', 'cover_palette')
     search_fields = ('title_bn', 'author__name_bn', 'author_bn', 'publisher__name_bn', 'publisher_bn', 'slug')
     autocomplete_fields = ('author', 'publisher')
-    readonly_fields = ('slug', 'created_at', 'effective_discount_preview')
+    readonly_fields = ('slug', 'created_at', 'effective_discount_preview', 'loaned_copies_display')
     fieldsets = (
         ('Book Details', {
             'fields': (
@@ -134,9 +144,10 @@ class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         ('Edition & Stock', {
             'fields': (
                 ('pages', 'year', 'language_bn'),
-                ('total_copies', 'available_copies'),
+                ('total_copies', 'available_copies', 'loaned_copies_display'),
                 ('is_featured', 'can_buy_new'),
             ),
+            'description': '"Loaned out (ধারে আছে)" is auto-calculated as Total copies − Available copies.',
         }),
         ('Pricing & Discount (দাম ও ছাড়)', {
             'fields': (
@@ -157,6 +168,19 @@ class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             processed = process_book_photo(obj.cover_image)
             obj.cover_image.save(processed.name, processed, save=False)
         super().save_model(request, obj, form, change)
+
+    @admin.display(description='Loaned out (ধারে আছে)')
+    def loaned_copies_display(self, obj):
+        if not obj or obj.pk is None:
+            return '0'
+        loaned = obj.loaned_copies
+        if loaned > 0:
+            return format_html(
+                '<span style="display:inline-block;padding:2px 8px;border-radius:999px;'
+                'font-size:12px;font-weight:700;color:#B45309;background:#FEF3C7;">{}</span>',
+                loaned,
+            )
+        return format_html('<span style="color:#64748b;font-weight:600;">{}</span>', 0)
 
     @admin.display(description='Discount')
     def discount_display(self, obj):

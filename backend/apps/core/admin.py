@@ -3,13 +3,14 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseRedirect
 from django.utils.html import format_html
 
-from apps.core.models import DeliveryFeeConfig, PaymentMethod
+from apps.core.models import DeliveryFeeConfig, PaymentMethod, get_delivery_fee_config
 
 
 @admin.register(DeliveryFeeConfig)
 class DeliveryFeeConfigAdmin(admin.ModelAdmin):
     list_display = (
         'config_label',
+        'service_fee_bdt',
         'book_purchase_toggle',
         'dhaka_inside_send_fee_bdt',
         'dhaka_inside_return_fee_bdt',
@@ -17,19 +18,22 @@ class DeliveryFeeConfigAdmin(admin.ModelAdmin):
         'dhaka_outside_send_fee_bdt',
         'dhaka_outside_return_fee_bdt',
         'outside_total_display',
-        'service_fee_bdt',
         'updated_at',
     )
     list_display_links = ('config_label',)
     list_editable = (
+        'service_fee_bdt',
         'dhaka_inside_send_fee_bdt',
         'dhaka_inside_return_fee_bdt',
         'dhaka_outside_send_fee_bdt',
         'dhaka_outside_return_fee_bdt',
-        'service_fee_bdt',
     )
     readonly_fields = ('courier_dhaka_inside_bdt', 'courier_dhaka_outside_bdt', 'updated_at')
     fieldsets = (
+        ('Library Maintenance Fee (লাইব্রেরি মেইনটেন্যান্স ফি)', {
+            'fields': ('service_fee_bdt',),
+            'description': 'Change the library maintenance fee anytime (e.g. ৳0, ৳1, ৳2, ৳5). Added only at checkout billing & order receipt; book pages always show ৳0.',
+        }),
         ('Service Modules (সার্ভিস কন্ট্রোল)', {
             'fields': ('book_purchase_enabled',),
             'description': 'Uncheck (or use the 1-click button on the list page) to completely hide & disable book purchasing across the website.',
@@ -45,15 +49,15 @@ class DeliveryFeeConfigAdmin(admin.ModelAdmin):
             'fields': (
                 ('dhaka_outside_send_fee_bdt', 'dhaka_outside_return_fee_bdt', 'courier_dhaka_outside_bdt'),
                 'dhaka_outside_note_bn',
+                'updated_at',
             ),
             'description': 'Set Send & Return fees separately; Total (Send + Return) updates automatically on Save.',
-        }),
-        ('Library Service Fee', {
-            'fields': ('service_fee_bdt', 'updated_at'),
         }),
     )
 
     def changelist_view(self, request, extra_context=None):
+        if not DeliveryFeeConfig.objects.exists():
+            get_delivery_fee_config()
         if request.method == 'POST' and '_toggle_book_purchase' in request.POST:
             if not self.has_change_permission(request):
                 raise PermissionDenied

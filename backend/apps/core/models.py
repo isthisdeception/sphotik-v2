@@ -7,7 +7,7 @@ providers, account numbers, types, and instructions are never hardcoded.
 from django.db import models
 
 from apps.core.slugs import generate_unique_slug
-from apps.core.templatetags.sphotik_tags import to_bn
+from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
 
 
 class PaymentMethod(models.Model):
@@ -139,9 +139,9 @@ class DeliveryFeeConfig(models.Model):
         default='বাংলাদেশের যেকোনো জেলা ও উপজেলা · 2–4 কার্যদিবসে ডেলিভারি',
     )
     service_fee_bdt = models.PositiveIntegerField(
-        'Library service fee (BDT)',
+        'Library maintenance fee (BDT)',
         default=1,
-        help_text='Per-order library service fee for borrowed books (৳).',
+        help_text='Dynamic per-order library maintenance fee added only at checkout billing (৳). Set 0, 1, 2, or any amount anytime.',
     )
     book_purchase_enabled = models.BooleanField(
         'Book Purchase Service (বই কেনার সার্ভিস)',
@@ -161,6 +161,7 @@ class DeliveryFeeConfig(models.Model):
 
     def __str__(self):
         return (
+            f'Library Fee: ৳{self.service_fee_bdt} · '
             f'Dhaka Inside: ৳{self.courier_dhaka_inside_bdt} '
             f'(Send ৳{self.dhaka_inside_send_fee_bdt} + Return ৳{self.dhaka_inside_return_fee_bdt}) · '
             f'Outside: ৳{self.courier_dhaka_outside_bdt} '
@@ -170,6 +171,7 @@ class DeliveryFeeConfig(models.Model):
     def to_dict(self) -> dict:
         in_total = int(self.dhaka_inside_send_fee_bdt or 0) + int(self.dhaka_inside_return_fee_bdt or 0)
         out_total = int(self.dhaka_outside_send_fee_bdt or 0) + int(self.dhaka_outside_return_fee_bdt or 0)
+        fee = int(self.service_fee_bdt or 0)
         return {
             'dhaka_inside_send_fee_bdt': self.dhaka_inside_send_fee_bdt,
             'dhaka_inside_return_fee_bdt': self.dhaka_inside_return_fee_bdt,
@@ -179,7 +181,9 @@ class DeliveryFeeConfig(models.Model):
             'courier_dhaka_outside_bdt': out_total,
             'dhaka_inside_note_bn': self.dhaka_inside_note_bn,
             'dhaka_outside_note_bn': self.dhaka_outside_note_bn,
-            'service_fee_bdt': self.service_fee_bdt,
+            'service_fee_bdt': fee,
+            'library_fee_bdt': fee,
+            'service_fee_bn': format_bdt(fee),
             'book_purchase_enabled': bool(self.book_purchase_enabled),
         }
 
@@ -226,6 +230,6 @@ def get_effective_rules() -> dict:
     rules['COURIER_DHAKA_OUTSIDE_SEND_BDT'] = cfg.dhaka_outside_send_fee_bdt
     rules['COURIER_DHAKA_OUTSIDE_RETURN_BDT'] = cfg.dhaka_outside_return_fee_bdt
     rules['COURIER_DHAKA_OUTSIDE_BDT'] = cfg.courier_dhaka_outside_bdt
-    rules['SERVICE_FEE_BDT'] = cfg.service_fee_bdt
+    rules['SERVICE_FEE_BDT'] = int(cfg.service_fee_bdt or 0)
     rules['BOOK_PURCHASE_ENABLED'] = bool(cfg.book_purchase_enabled)
     return rules

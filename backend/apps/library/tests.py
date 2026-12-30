@@ -226,3 +226,21 @@ class LibraryStep3Tests(TestCase):
         r_avail = self.client.get(reverse('library:catalog'), {'available': '1'})
         self.assertEqual(len(r_avail.context['books']), 16)
         self.assertContains(r_avail, 'available=1&amp;page=2')
+
+    def test_optional_publication_year_and_loaned_copies_calculation(self):
+        cat = Category.objects.first()
+        book = Book.objects.create(
+            title_bn='অপ্রকাশিত সাল টেস্ট',
+            author_bn='টেস্ট লেখক',
+            category=cat,
+            mrp=300,
+            year=None,
+            total_copies=3,
+            available_copies=2,
+        )
+        self.assertIsNone(book.year)
+        self.assertEqual(book.loaned_copies, 1)
+
+        resp = self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug}))
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, '<th>প্রকাশকাল</th>')
