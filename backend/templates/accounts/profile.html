@@ -137,8 +137,11 @@
       <section class="mb-4">
         <div class="sphotik-card p-3 p-md-4">
             <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-              <h2 class="h4 mb-0">বর্তমানে ধার নেওয়া বই</h2>
-              {% if active_loan.due_date %}
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <h2 class="h4 mb-0">বর্তমানে ধার নেওয়া বই</h2>
+                <span class="sphotik-badge badge-neutral" style="font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600;">{{ active_loan.order_code }}</span>
+              </div>
+              {% if active_loan.due_date and active_loan.step_index >= 3 %}
                 <div class="text-sm-end">
                   <span class="sphotik-badge badge-amber">
                     <i class="bi bi-calendar-event" aria-hidden="true"></i>
@@ -173,22 +176,21 @@
 
             {% if active_loan.return_courier_id %}
               <div class="sphotik-return-id-box mb-3">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                  <div>
-                    <div class="sphotik-return-id-label">ফেরত পার্সেলের কুরিয়ার আইডি</div>
-                    <div class="sphotik-return-id-code">{{ active_loan.return_courier_id }}</div>
-                  </div>
-                  <button type="button" class="btn btn-sphotik-outline btn-sm btn-pill px-3" data-copy-text="{{ active_loan.return_courier_id }}">
-                    <i class="bi bi-copy me-1" aria-hidden="true"></i>কপি করুন
+                <div class="sphotik-return-id-row">
+                  <span class="sphotik-return-id-code">Parcel #{{ active_loan.return_courier_id|cut:'#' }}</span>
+                  <button
+                    type="button"
+                    class="sphotik-copy-icon-btn"
+                    data-copy-text="{{ active_loan.return_courier_id|cut:'#' }}"
+                    title="কপি করুন"
+                    aria-label="পার্সেল নম্বর কপি করুন"
+                  >
+                    <i class="bi bi-copy" aria-hidden="true"></i>
                   </button>
                 </div>
-                <div class="sphotik-return-id-note mt-2">
-                  <i class="bi bi-pencil-square me-1 text-brand" aria-hidden="true"></i>
-                  বই ফেরত দেওয়ার পার্সেলের গায়ে এই কুরিয়ার আইডিটি স্পষ্ট করে লিখে দিন।
+                <div class="sphotik-return-id-note">
+                  বই ফেরত দেওয়ার পার্সেলের গায়ে এই নম্বরটি স্পষ্ট করে লিখে দিন।
                 </div>
-                {% if active_loan.return_courier_info and active_loan.return_courier_id not in active_loan.return_courier_info %}
-                  <div class="small text-muted-ink mt-1">{{ active_loan.return_courier_info }}</div>
-                {% endif %}
               </div>
             {% elif active_loan.status == 'return_courier_assigned' %}
               <div class="sphotik-notice small mb-3">
@@ -1128,13 +1130,22 @@
       });
     }
 
-    // Copy return courier ID button
+    // Copy return parcel ID icon button (brief checkmark feedback + toast)
     document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var text = btn.getAttribute('data-copy-text') || '';
         if (!text) return;
         function done() {
-          if (window.showToast) window.showToast('কুরিয়ার আইডি কপি করা হয়েছে।', 'success');
+          var icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = 'bi bi-check2';
+            btn.classList.add('is-copied');
+            setTimeout(function () {
+              icon.className = 'bi bi-copy';
+              btn.classList.remove('is-copied');
+            }, 1600);
+          }
+          if (window.showToast) window.showToast('পার্সেল নম্বর কপি করা হয়েছে।', 'success');
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done).catch(function () {});

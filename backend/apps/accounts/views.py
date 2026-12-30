@@ -372,7 +372,14 @@ def profile_view(request):
         (5, 'লাইব্রেরিতে ফেরত'),
     ]
 
-    active_loan_step = active_loan.step_index if active_loan else 0
+    active_loan_step = 0
+    if active_loan:
+        if active_loan.step_index <= 4:
+            active_loan_step = active_loan.step_index
+        elif active_loan.step_index == 5:
+            active_loan_step = 4
+        else:
+            active_loan_step = 5
 
     return render(request, 'accounts/profile.html', {
         'active_tab': active_tab,

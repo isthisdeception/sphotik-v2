@@ -79,8 +79,8 @@ MODEL_STATUS_LABELS = {
     'LoanOrder': {
         'received': '1 · Order Confirmed (অর্ডার গৃহীত হয়েছে)',
         'dispatched': '2 · Dispatched (বই পাঠানো হয়েছে)',
-        'delivered': '3 · Delivered / Reading (আপনার হাতে আছে)',
-        'return_requested': '4 · Return Requested (ফেরত অনুরোধ গৃহীত)',
+        'delivered': '3 · Delivered (আপনার হাতে আছে)',
+        'return_requested': '4 · Return Request (ফেরত অনুরোধ গৃহীত)',
         'return_courier_assigned': '5 · Return Courier Set (ফেরত কুরিয়ার নির্ধারিত)',
         'completed': '6 · Returned to Library (লাইব্রেরিতে ফেরত সম্পন্ন)',
     },

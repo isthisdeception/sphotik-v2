@@ -1,0 +1,483 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    /* Full-width Orders table without clunky right sidebar */
+    #changelist.filtered {
+      display: block !important;
+    }
+    #changelist .changelist-form-container {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    #changelist-filter {
+      display: none !important;
+    }
+
+    /* Modern Web-Style Top Advanced Filter Panel */
+    .sphotik-adv-wrap {
+      margin: 0 0 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Row 1: 1-Click Quick Status Pills */
+    .sphotik-quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sphotik-qpill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none !important;
+      background: var(--body-bg, #fff);
+      color: var(--body-fg, #1e293b) !important;
+      border: 1px solid var(--border-color, #cbd5e1);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .sphotik-qpill:hover {
+      border-color: #154131;
+      background: var(--darkened-bg, #f8fafc);
+    }
+
+    .sphotik-qpill.is-active {
+      background: #154131 !important;
+      color: #ffffff !important;
+      border-color: #154131 !important;
+    }
+
+    .sphotik-qpill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--darkened-bg, #f1f5f9);
+      color: var(--body-quiet-color, #475569);
+    }
+
+    .sphotik-qpill.is-active .sphotik-qpill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .sphotik-qpill.is-danger:not(.is-active) {
+      border-color: #fca5a5;
+      color: #b91c1c !important;
+      background: rgba(220, 38, 38, 0.06);
+    }
+    .sphotik-qpill.is-danger:not(.is-active) .sphotik-qpill-count {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .sphotik-qpill.is-warn:not(.is-active) {
+      border-color: #fcd34d;
+      color: #92400e !important;
+      background: rgba(217, 119, 6, 0.08);
+    }
+    .sphotik-qpill.is-warn:not(.is-active) .sphotik-qpill-count {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .sphotik-qpill.is-purple:not(.is-active) {
+      border-color: #c4b5fd;
+      color: #6d28d9 !important;
+      background: rgba(109, 40, 217, 0.07);
+    }
+    .sphotik-qpill.is-purple:not(.is-active) .sphotik-qpill-count {
+      background: #6d28d9;
+      color: #ffffff;
+    }
+
+    /* Row 2: Structured Filter Card */
+    .sphotik-adv-card {
+      background: var(--darkened-bg, #f8fafc);
+      border: 1px solid var(--hairline-color, #e2e8f0);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .sphotik-adv-grid {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.5fr) repeat(4, minmax(145px, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .sphotik-adv-more {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color, #cbd5e1);
+      align-items: end;
+    }
+
+    .sphotik-adv-more.is-hidden {
+      display: none;
+    }
+
+    .sphotik-adv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sphotik-adv-field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--body-quiet-color, #64748b);
+      margin: 0;
+    }
+
+    .sphotik-adv-field input[type="search"],
+    .sphotik-adv-field input[type="date"],
+    .sphotik-adv-field select {
+      width: 100%;
+      height: 34px;
+      padding: 4px 10px !important;
+      border-radius: 6px;
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: var(--body-bg, #ffffff);
+      color: var(--body-fg, #0f172a);
+      font-size: 13px;
+      box-sizing: border-box;
+      margin: 0 !important;
+    }
+
+    .sphotik-adv-field input:focus,
+    .sphotik-adv-field select:focus {
+      outline: none;
+      border-color: #154131;
+      box-shadow: 0 0 0 2px rgba(21, 65, 49, 0.14);
+    }
+
+    .sphotik-adv-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .sphotik-adv-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none !important;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .sphotik-adv-btn-primary {
+      background: #154131;
+      color: #ffffff !important;
+      border: 1px solid #154131;
+    }
+
+    .sphotik-adv-btn-primary:hover {
+      background: #0f3024;
+      border-color: #0f3024;
+    }
+
+    .sphotik-adv-btn-ghost {
+      background: var(--body-bg, #ffffff);
+      color: var(--body-fg, #334155) !important;
+      border: 1px solid var(--border-color, #cbd5e1);
+    }
+
+    .sphotik-adv-btn-ghost:hover {
+      border-color: #154131;
+    }
+
+    .sphotik-adv-btn-reset {
+      background: transparent;
+      color: #b91c1c !important;
+      border: 1px solid rgba(185, 28, 28, 0.28);
+    }
+
+    .sphotik-adv-btn-reset:hover {
+      background: rgba(185, 28, 28, 0.06);
+    }
+
+    .sphotik-adv-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #154131;
+      color: #fff;
+    }
+
+    @media (max-width: 1180px) {
+      .sphotik-adv-grid {
+        grid-template-columns: repeat(3, minmax(150px, 1fr));
+      }
+      .sphotik-adv-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .sphotik-adv-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sphotik-adv-field.is-search {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block date_hierarchy %}{% endblock %}
+{% block filters %}{% endblock %}
+
+{% block search %}
+  {% if adv_filter %}
+    <div class="sphotik-adv-wrap">
+      <!-- Row 1: 1-Click Workflow Quick Filter Pills -->
+      <div class="sphotik-quick-pills" role="navigation" aria-label="Quick order filters">
+        <a href="?" class="sphotik-qpill {% if not adv_filter.has_active %}is-active{% endif %}">
+          <span>All Orders</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.all }}</span>
+        </a>
+        <a href="?stage=received" class="sphotik-qpill {% if adv_filter.vals.stage == 'received' %}is-active{% endif %}">
+          <span>1. Confirmed</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.received }}</span>
+        </a>
+        <a href="?stage=dispatched" class="sphotik-qpill {% if adv_filter.vals.stage == 'dispatched' %}is-active{% endif %}">
+          <span>2. Dispatched</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.dispatched }}</span>
+        </a>
+        <a href="?stage=delivered" class="sphotik-qpill {% if adv_filter.vals.stage == 'delivered' %}is-active{% endif %}">
+          <span>3. Delivered</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.delivered }}</span>
+        </a>
+        <a href="?due_status=overdue" class="sphotik-qpill {% if adv_filter.counts.overdue %}is-danger{% endif %} {% if adv_filter.vals.due_status == 'overdue' %}is-active{% endif %}">
+          <span>Overdue</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.overdue }}</span>
+        </a>
+        <a href="?due_status=needs_call" class="sphotik-qpill {% if adv_filter.counts.needs_call %}is-warn{% endif %} {% if adv_filter.vals.due_status == 'needs_call' %}is-active{% endif %}">
+          <span>Needs Call (&le;3d)</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.needs_call }}</span>
+        </a>
+        <a href="?renewal=pending" class="sphotik-qpill {% if adv_filter.counts.pending_renewal %}is-warn{% endif %} {% if adv_filter.vals.renewal == 'pending' %}is-active{% endif %}">
+          <span>Renewal Requests</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.pending_renewal }}</span>
+        </a>
+        <a href="?attention=needs_return_courier" class="sphotik-qpill {% if adv_filter.counts.needs_courier_id %}is-purple{% endif %} {% if adv_filter.vals.attention == 'needs_return_courier' %}is-active{% endif %}">
+          <span>4. Return Req</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.needs_courier_id }}</span>
+        </a>
+        <a href="?attention=returning" class="sphotik-qpill {% if adv_filter.vals.attention == 'returning' %}is-active{% endif %}">
+          <span>5. Courier Set</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.returning }}</span>
+        </a>
+        <a href="?stage=completed" class="sphotik-qpill {% if adv_filter.vals.stage == 'completed' %}is-active{% endif %}">
+          <span>6. Returned</span>
+          <span class="sphotik-qpill-count">{{ adv_filter.counts.completed }}</span>
+        </a>
+      </div>
+
+      <!-- Row 2: Multi-Filter Form Bar -->
+      <form method="get" action="" id="sphotikAdvFilterForm" class="sphotik-adv-card">
+        {% if adv_filter.vals.o %}<input type="hidden" name="o" value="{{ adv_filter.vals.o }}">{% endif %}
+
+        <div class="sphotik-adv-grid">
+          <div class="sphotik-adv-field is-search">
+            <label for="advQ">Search</label>
+            <input id="advQ" name="q" type="search" value="{{ adv_filter.vals.q }}" placeholder="Order ID, name, phone, book, courier ID...">
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advStage">Journey Stage</label>
+            <select id="advStage" name="stage">
+              <option value="">All stages</option>
+              {% for val, label in adv_filter.stage_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.stage == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advDue">Due Date &amp; Call</label>
+            <select id="advDue" name="due_status">
+              <option value="">Any due date</option>
+              {% for val, label in adv_filter.due_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.due_status == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advRenewal">Extra Time / Renewal</label>
+            <select id="advRenewal" name="renewal">
+              <option value="">Any renewal</option>
+              {% for val, label in adv_filter.renewal_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.renewal == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advReturn">Return &amp; Courier</label>
+            <select id="advReturn" name="attention">
+              <option value="">All orders</option>
+              {% for val, label in adv_filter.return_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.attention == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-actions">
+            <button type="submit" class="sphotik-adv-btn sphotik-adv-btn-primary">Filter</button>
+            <button type="button" id="sphotikMoreFiltersToggle" class="sphotik-adv-btn sphotik-adv-btn-ghost">
+              <span>More</span>
+              {% if adv_filter.more_active_count %}
+                <span class="sphotik-adv-badge">{{ adv_filter.more_active_count }}</span>
+              {% endif %}
+            </button>
+            {% if adv_filter.has_active %}
+              <a href="?" class="sphotik-adv-btn sphotik-adv-btn-reset">Reset</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Collapsible More Filters Row (Date Ranges, Order Type, Role, Payment, Zone) -->
+        <div id="sphotikAdvMoreRow" class="sphotik-adv-more {% if not adv_filter.more_active_count %}is-hidden{% endif %}">
+          <div class="sphotik-adv-field">
+            <label for="advOrderType">Order Type</label>
+            <select id="advOrderType" name="order_type">
+              <option value="">All types</option>
+              {% for val, label in adv_filter.order_type_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.order_type == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advBuyerRole">Account Role</label>
+            <select id="advBuyerRole" name="buyer_role">
+              <option value="">All roles</option>
+              {% for val, label in adv_filter.buyer_role_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.buyer_role == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advTimeRange">Order Time</label>
+            <select id="advTimeRange" name="time_range">
+              <option value="">Any time</option>
+              {% for val, label in adv_filter.time_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.time_range == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advOrdFrom">Ordered From</label>
+            <input id="advOrdFrom" name="ordered_from" type="date" value="{{ adv_filter.vals.ordered_from }}">
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advOrdTo">Ordered To</label>
+            <input id="advOrdTo" name="ordered_to" type="date" value="{{ adv_filter.vals.ordered_to }}">
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advDueFrom">Due Date From</label>
+            <input id="advDueFrom" name="due_from" type="date" value="{{ adv_filter.vals.due_from }}">
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advDueTo">Due Date To</label>
+            <input id="advDueTo" name="due_to" type="date" value="{{ adv_filter.vals.due_to }}">
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advPayment">Payment</label>
+            <select id="advPayment" name="payment_method">
+              <option value="">All payments</option>
+              {% for val, label in adv_filter.payment_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.payment_method == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="sphotik-adv-field">
+            <label for="advZone">Courier Zone</label>
+            <select id="advZone" name="courier_zone">
+              <option value="">All zones</option>
+              {% for val, label in adv_filter.zone_choices %}
+                <option value="{{ val }}" {% if adv_filter.vals.courier_zone == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      (function () {
+        var toggleBtn = document.getElementById('sphotikMoreFiltersToggle');
+        var moreRow = document.getElementById('sphotikAdvMoreRow');
+        if (toggleBtn && moreRow) {
+          toggleBtn.addEventListener('click', function () {
+            moreRow.classList.toggle('is-hidden');
+          });
+        }
+
+        // Strip empty fields before submit so the URL stays super clean
+        var form = document.getElementById('sphotikAdvFilterForm');
+        if (form) {
+          form.addEventListener('submit', function () {
+            var inputs = form.querySelectorAll('input, select');
+            inputs.forEach(function (el) {
+              if (!el.name) return;
+              if (!String(el.value || '').trim()) {
+                el.disabled = true;
+              }
+            });
+          });
+        }
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

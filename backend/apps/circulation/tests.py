@@ -270,7 +270,7 @@ class CirculationCartStep7Tests(TestCase):
         )
         assign_return_courier(order, return_courier_id='PT-909', return_courier_info='Pathao Pickup #PT-909')
         order.refresh_from_db()
-        self.assertEqual(order.step_index, 4)
+        self.assertEqual(order.step_index, 5)
         self.assertEqual(order.return_courier_id, 'PT-909')
         self.assertEqual(order.status, LoanOrder.Status.RETURN_COURIER_ASSIGNED)
         self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.SCHEDULED)
@@ -286,10 +286,12 @@ class CirculationCartStep7Tests(TestCase):
         self.client.force_login(admin_user)
         changelist_url = reverse('admin:circulation_loanorder_changelist')
 
+        today_iso = timezone.localdate().isoformat()
         for query in (
             '',
             '?stage=return_courier_assigned',
             '?time_range=today',
+            f'?ordered_from={today_iso}&ordered_to={today_iso}&payment_method=cod&courier_zone=dhaka_inside',
             '?attention=returning',
             '?attention=active',
             '?renewal=approved',
@@ -300,7 +302,16 @@ class CirculationCartStep7Tests(TestCase):
         ):
             resp = self.client.get(changelist_url + query)
             self.assertEqual(resp.status_code, 200)
-            if query in ('', '?stage=return_courier_assigned', '?time_range=today', '?attention=returning', '?attention=active', '?renewal=approved', '?order_type=loan_and_purchase'):
+            if query in (
+                '',
+                '?stage=return_courier_assigned',
+                '?time_range=today',
+                f'?ordered_from={today_iso}&ordered_to={today_iso}&payment_method=cod&courier_zone=dhaka_inside',
+                '?attention=returning',
+                '?attention=active',
+                '?renewal=approved',
+                '?order_type=loan_and_purchase',
+            ):
                 self.assertContains(resp, order.order_code)
 
         change_url = reverse('admin:circulation_loanorder_change', args=[order.pk])
@@ -314,9 +325,25 @@ class CirculationCartStep7Tests(TestCase):
         complete_order_and_restore_stock(order)
         order.refresh_from_db()
         guru.refresh_from_db()
-        self.assertEqual(order.step_index, 5)
+        self.assertEqual(order.step_index, 6)
         self.assertEqual(guru.available_copies, orig_avail)
         self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.PICKED_UP)
+
+        # Verify changelist does not nest forms & Delete selected action works cleanly
+        cl_html = self.client.get(changelist_url).content.decode('utf-8')
+        self.assertLess(cl_html.index('id="sphotikAdvFilterForm"'), cl_html.index('id="changelist-form"'))
+        del_confirm = self.client.post(changelist_url, {
+            'action': 'delete_selected',
+            '_selected_action': [str(order.pk)],
+        })
+        self.assertEqual(del_confirm.status_code, 200)
+        del_done = self.client.post(changelist_url, {
+            'action': 'delete_selected',
+            '_selected_action': [str(order.pk)],
+            'post': 'yes',
+        })
+        self.assertEqual(del_done.status_code, 302)
+        self.assertFalse(LoanOrder.objects.filter(pk=order.pk).exists())
 
     def test_auto_reading_after_5_days_and_admin_manual_due_extension(self):
         from apps.circulation.services import (
@@ -370,6 +397,20 @@ class CirculationCartStep7Tests(TestCase):
         extend_order_due_date(order, 10)
         order.refresh_from_db()
         self.assertEqual(order.due_date, base_due + timedelta(days=10))
+
+        # Deleting an unreturned order via Django Admin restores its borrowed book copy automatically
+        guru.refresh_from_db()
+        stock_while_out = guru.available_copies
+        admin_user = User.objects.get(username='admin')
+        self.client.force_login(admin_user)
+        changelist_url = reverse('admin:circulation_loanorder_changelist')
+        self.client.post(changelist_url, {
+            'action': 'delete_selected',
+            '_selected_action': [str(order.pk)],
+            'post': 'yes',
+        })
+        guru.refresh_from_db()
+        self.assertEqual(guru.available_copies, stock_while_out + 1)
 
     def test_cannot_borrow_new_books_until_active_loan_returned(self):
         from apps.circulation.services import (

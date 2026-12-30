@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
@@ -20,9 +20,11 @@ from apps.circulation.services import (
     approve_renewal_request,
     assign_return_courier,
     complete_order_and_restore_stock,
+    deduct_stock_for_reopened_order,
     extend_order_due_date,
     mark_order_delivered,
     mark_order_dispatched,
+    restore_stock_for_unreturned_order,
     sync_auto_reading_orders,
 )
 from apps.core.admin_mixins import (
@@ -31,12 +33,12 @@ from apps.core.admin_mixins import (
 )
 
 STAGE_META = {
-    LoanOrder.Status.RECEIVED: ('1/5 · Order Confirmed', '#475569', '#F1F5F9'),
-    LoanOrder.Status.DISPATCHED: ('2/5 · Dispatched', '#1D4ED8', '#DBEAFE'),
-    LoanOrder.Status.DELIVERED: ('3/5 · Reading Active', '#15803D', '#DCFCE7'),
-    LoanOrder.Status.RETURN_REQUESTED: ('4/5 · Return Requested', '#B45309', '#FEF3C7'),
-    LoanOrder.Status.RETURN_COURIER_ASSIGNED: ('4/5 · Return Courier Set', '#6D28D9', '#EDE9FE'),
-    LoanOrder.Status.COMPLETED: ('5/5 · Returned to Library', '#0F766E', '#CCFBF1'),
+    LoanOrder.Status.RECEIVED: ('1/6 · Order Confirmed', '#475569', '#F1F5F9'),
+    LoanOrder.Status.DISPATCHED: ('2/6 · Dispatched', '#1D4ED8', '#DBEAFE'),
+    LoanOrder.Status.DELIVERED: ('3/6 · Delivered', '#15803D', '#DCFCE7'),
+    LoanOrder.Status.RETURN_REQUESTED: ('4/6 · Return Request', '#B45309', '#FEF3C7'),
+    LoanOrder.Status.RETURN_COURIER_ASSIGNED: ('5/6 · Return Courier Set', '#6D28D9', '#EDE9FE'),
+    LoanOrder.Status.COMPLETED: ('6/6 · Returned to Library', '#0F766E', '#CCFBF1'),
 }
 
 PURCHASE_ONLY_STAGE_META = {
@@ -54,11 +56,11 @@ class JourneyStageFilter(admin.SimpleListFilter):
     def lookups(self, request, model_admin):
         return [
             (LoanOrder.Status.RECEIVED, '1 · Order Confirmed'),
-            (LoanOrder.Status.DISPATCHED, '2 · Dispatched (Auto-reading after 5d)'),
-            (LoanOrder.Status.DELIVERED, '3 · Reading Active (30d)'),
-            (LoanOrder.Status.RETURN_REQUESTED, '4 · Return Requested (Needs Courier ID)'),
-            (LoanOrder.Status.RETURN_COURIER_ASSIGNED, '4 · Return Courier ID Set'),
-            (LoanOrder.Status.COMPLETED, '5 · Returned to Library'),
+            (LoanOrder.Status.DISPATCHED, '2 · Dispatched (Auto-delivered after 5d)'),
+            (LoanOrder.Status.DELIVERED, '3 · Delivered (30d count)'),
+            (LoanOrder.Status.RETURN_REQUESTED, '4 · Return Request'),
+            (LoanOrder.Status.RETURN_COURIER_ASSIGNED, '5 · Return Courier Set'),
+            (LoanOrder.Status.COMPLETED, '6 · Returned to Library'),
         ]
 
     def queryset(self, request, queryset):
@@ -104,6 +106,53 @@ class OrderTimeFilter(admin.SimpleListFilter):
                 ordered_at__month=last_month_end.month,
             )
         return queryset
+
+
+class DateBoundFilter(admin.SimpleListFilter):
+    """Hidden SimpleListFilter accepting YYYY-MM-DD date range bounds from the top Advanced Filter Bar."""
+    title = ''
+    parameter_name = ''
+    lookup_expr = ''
+
+    def has_output(self):
+        return False
+
+    def lookups(self, request, model_admin):
+        return []
+
+    def queryset(self, request, queryset):
+        raw = (self.value() or '').strip()
+        if not raw:
+            return queryset
+        try:
+            dt = date.fromisoformat(raw)
+        except ValueError:
+            return queryset
+        return queryset.filter(**{self.lookup_expr: dt})
+
+
+class OrderedFromFilter(DateBoundFilter):
+    title = 'Ordered from'
+    parameter_name = 'ordered_from'
+    lookup_expr = 'ordered_at__date__gte'
+
+
+class OrderedToFilter(DateBoundFilter):
+    title = 'Ordered to'
+    parameter_name = 'ordered_to'
+    lookup_expr = 'ordered_at__date__lte'
+
+
+class DueFromFilter(DateBoundFilter):
+    title = 'Due from'
+    parameter_name = 'due_from'
+    lookup_expr = 'due_date__gte'
+
+
+class DueToFilter(DateBoundFilter):
+    title = 'Due to'
+    parameter_name = 'due_to'
+    lookup_expr = 'due_date__lte'
 
 
 class DueDateFilter(admin.SimpleListFilter):
@@ -310,6 +359,7 @@ CourierZoneFilter = make_bilingual_filter('courier_zone', 'Courier zone', 'LoanO
 
 @admin.register(LoanOrder)
 class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
+    change_list_template = 'admin/circulation/loanorder/change_list.html'
     show_facets = admin.ShowFacets.ALWAYS
     list_display = (
         'order_code',
@@ -333,6 +383,10 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         BuyerRoleFilter,
         PaymentMethodFilter,
         CourierZoneFilter,
+        OrderedFromFilter,
+        OrderedToFilter,
+        DueFromFilter,
+        DueToFilter,
     )
     date_hierarchy = 'ordered_at'
     search_fields = (
@@ -362,41 +416,37 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     )
     fieldsets = (
         ('Order & Journey Overview', {
-            'fields': ('order_code', ('user', 'buyer_role_badge'), 'status', 'due_date', 'journey_timeline_preview'),
-            'description': (
-                '5-Step Flow: 1. Order Confirmed → 2. Dispatched (auto-activates Reading 5 days later with a 30-day window) → '
-                '3. Reading Active (edit Due date directly or use +7d/+15d if member needs extra time) → '
-                '4. Return Requested / Return Courier ID Set → 5. Returned to Library.'
-            ),
-        }),
-        ('1 · Outbound Delivery (Library → Member)', {
-            'fields': ('courier_zone', 'courier_tracking_info', 'dispatched_at', 'delivered_at'),
-        }),
-        ('2 · Return Courier ID & Library Receipt (Member → Library)', {
             'fields': (
-                'return_courier_id',
-                'return_courier_info',
-                'return_requested_at',
-                'return_courier_assigned_at',
-                'completed_at',
-            ),
-            'description': (
-                'Enter the Return Courier ID below and click Save — the member will immediately see this ID on their '
-                'profile and write it on the return parcel. When books arrive back at the library, mark "Returned to Library" '
-                'to restore book stock automatically.'
+                ('order_code', 'user', 'buyer_role_badge'),
+                ('status', 'due_date'),
+                'journey_timeline_preview',
             ),
         }),
-        ('Delivery Address & Payment Summary', {
+        ('Delivery Address & Courier', {
             'fields': (
                 ('delivery_name_bn', 'delivery_phone', 'delivery_whatsapp'),
                 ('delivery_division_bn', 'delivery_district_bn', 'delivery_area_bn'),
                 'delivery_address_line_bn',
+                ('courier_tracking_info', 'return_courier_id', 'courier_zone'),
+            ),
+            'description': (
+                'Sending courier ID is for your outbound record. Entering a Return courier ID and clicking Save '
+                'immediately shows it on the member profile to write on the return parcel.'
+            ),
+        }),
+        ('Payment & Fees', {
+            'fields': (
                 ('payment_method', 'mfs_provider', 'mfs_sender_phone', 'mfs_trx_id'),
                 ('service_fee_bdt', 'courier_fee_bdt', 'buy_subtotal_bdt', 'total_payable_bdt'),
             ),
         }),
-        ('Admin Notes & Timestamps', {
-            'fields': ('admin_note', 'ordered_at'),
+        ('Notes & Detailed Timestamps', {
+            'classes': ('collapse',),
+            'fields': (
+                'admin_note',
+                ('ordered_at', 'dispatched_at', 'delivered_at'),
+                ('return_requested_at', 'return_courier_assigned_at', 'completed_at'),
+            ),
         }),
     )
     inlines = [
@@ -405,15 +455,7 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         ReturnPickupRequestInline,
         LoanRenewalRequestInline,
     ]
-    actions = (
-        'action_mark_dispatched',
-        'action_mark_delivered',
-        'action_extend_7_days',
-        'action_extend_15_days',
-        'action_assign_return_courier',
-        'action_mark_completed_restore_stock',
-        'action_approve_pending_renewals',
-    )
+    actions = ()
 
     def get_queryset(self, request):
         sync_auto_reading_orders()
@@ -434,6 +476,9 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
+        if 'courier_tracking_info' in form.base_fields:
+            form.base_fields['courier_tracking_info'].label = 'Sending courier ID'
+            form.base_fields['courier_tracking_info'].help_text = 'Library → Member parcel / courier ID.'
         # For existing purchase-only orders (no borrowed books), show only 3 clean delivery stages
         if obj is not None and not obj.borrowed_books.exists() and 'status' in form.base_fields:
             form.base_fields['status'].label = 'Order status'
@@ -458,14 +503,14 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
                         mark_order_dispatched(order)
                         self.message_user(
                             request,
-                            f'{order.order_code}: Dispatched (Step 2/5). Reading will auto-activate in {AUTO_READING_DELAY_DAYS} days.',
+                            f'{order.order_code}: Dispatched (Step 2/6). Delivered will auto-trigger in {AUTO_READING_DELAY_DAYS} days.',
                             level=messages.SUCCESS,
                         )
                     elif target == 'delivered':
                         mark_order_delivered(order)
                         self.message_user(
                             request,
-                            f'{order.order_code}: Reading Active (Step 3/5) — 30-day window started.',
+                            f'{order.order_code}: Marked Delivered (Step 3/6) — 30-day window started.',
                             level=messages.SUCCESS,
                         )
                     elif target == 'extend_7':
@@ -490,21 +535,21 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
                             order.save(update_fields=['status', 'return_requested_at'])
                             self.message_user(
                                 request,
-                                f'{order.order_code}: Moved to Return Requested (Step 4/5). Open order to set Return Courier ID.',
+                                f'{order.order_code}: Moved to Return Request (Step 4/6). Open order to set Return Courier ID.',
                                 level=messages.SUCCESS,
                             )
                     elif target == 'return_courier_assigned':
                         assign_return_courier(order)
                         self.message_user(
                             request,
-                            f'{order.order_code}: Return courier marked set (Step 4/5).',
+                            f'{order.order_code}: Return Courier Set (Step 5/6).',
                             level=messages.SUCCESS,
                         )
                     elif target == 'completed':
                         complete_order_and_restore_stock(order)
                         self.message_user(
                             request,
-                            f'{order.order_code}: Books returned to library & stock restored (Step 5/5).',
+                            f'{order.order_code}: Returned to Library & stock restored (Step 6/6).',
                             level=messages.SUCCESS,
                         )
                     elif target == 'approve_renewals':
@@ -515,7 +560,118 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
                             level=messages.SUCCESS,
                         )
             return HttpResponseRedirect(request.get_full_path())
+
+        sync_auto_reading_orders()
+        extra_context = extra_context or {}
+        extra_context['adv_filter'] = self._build_advanced_filter_context(request)
         return super().changelist_view(request, extra_context=extra_context)
+
+    def _build_advanced_filter_context(self, request):
+        today = timezone.localdate()
+        all_qs = LoanOrder.objects.all()
+        active_loans = all_qs.filter(borrowed_books__isnull=False).exclude(
+            status=LoanOrder.Status.COMPLETED
+        ).distinct()
+        pending_ren_sub = LoanRenewalRequest.objects.filter(
+            order_id=OuterRef('pk'),
+            status=LoanRenewalRequest.Status.PENDING,
+        )
+
+        counts = {
+            'all': all_qs.count(),
+            'received': all_qs.filter(status=LoanOrder.Status.RECEIVED).count(),
+            'dispatched': all_qs.filter(status=LoanOrder.Status.DISPATCHED).count(),
+            'delivered': all_qs.filter(status=LoanOrder.Status.DELIVERED).count(),
+            'overdue': active_loans.filter(due_date__lt=today).count(),
+            'needs_call': active_loans.filter(
+                status=LoanOrder.Status.DELIVERED,
+                due_date__lte=today + timedelta(days=3),
+            ).exclude(Exists(pending_ren_sub)).count(),
+            'pending_renewal': all_qs.filter(Exists(pending_ren_sub)).count(),
+            'needs_courier_id': all_qs.filter(
+                status=LoanOrder.Status.RETURN_REQUESTED,
+                return_courier_id='',
+            ).count(),
+            'returning': all_qs.filter(
+                Q(status=LoanOrder.Status.RETURN_COURIER_ASSIGNED)
+                | (~Q(return_courier_id='') & ~Q(status=LoanOrder.Status.COMPLETED))
+            ).count(),
+            'completed': all_qs.filter(status=LoanOrder.Status.COMPLETED).count(),
+        }
+
+        param_keys = (
+            'q', 'stage', 'due_status', 'renewal', 'attention',
+            'order_type', 'buyer_role', 'time_range',
+            'ordered_from', 'ordered_to', 'due_from', 'due_to',
+            'payment_method', 'courier_zone', 'o',
+        )
+        vals = {k: (request.GET.get(k) or '').strip() for k in param_keys}
+        more_keys = (
+            'order_type', 'buyer_role', 'time_range',
+            'ordered_from', 'ordered_to', 'due_from', 'due_to',
+            'payment_method', 'courier_zone',
+        )
+        more_active_count = sum(1 for k in more_keys if vals[k])
+        has_active = any(vals[k] for k in param_keys if k != 'o')
+
+        return {
+            'counts': counts,
+            'vals': vals,
+            'has_active': has_active,
+            'more_active_count': more_active_count,
+            'stage_choices': [
+                (LoanOrder.Status.RECEIVED, '1 · Order Confirmed'),
+                (LoanOrder.Status.DISPATCHED, '2 · Dispatched'),
+                (LoanOrder.Status.DELIVERED, '3 · Delivered'),
+                (LoanOrder.Status.RETURN_REQUESTED, '4 · Return Request'),
+                (LoanOrder.Status.RETURN_COURIER_ASSIGNED, '5 · Return Courier Set'),
+                (LoanOrder.Status.COMPLETED, '6 · Returned to Library'),
+            ],
+            'due_choices': [
+                ('overdue', 'Overdue (মেয়াদ উত্তীর্ণ)'),
+                ('due_today', 'Due Today (আজ শেষ দিন)'),
+                ('due_3d', 'Due Within 3 Days'),
+                ('due_7d', 'Due Within 7 Days'),
+                ('needs_call', 'Needs Call (Due ≤ 3d · No Return/Renewal)'),
+                ('not_started', 'Reading Not Started Yet'),
+            ],
+            'renewal_choices': [
+                ('pending', 'Pending Renewal (সময় বাড়াতে চায়)'),
+                ('approved', 'Approved Renewal'),
+                ('none', 'No Renewal Request'),
+            ],
+            'return_choices': [
+                ('needs_return_courier', 'Needs Return Courier ID'),
+                ('returning', 'Return Courier ID Set'),
+                ('active', 'All Active Loans'),
+                ('completed', 'Returned to Library'),
+            ],
+            'order_type_choices': [
+                ('loan_only', 'Loan Only'),
+                ('purchase_only', 'New Book Purchase Only'),
+                ('loan_and_purchase', 'Loan + New Book Purchase'),
+            ],
+            'buyer_role_choices': [
+                ('member', 'Active Library Member'),
+                ('normal_user', 'Normal User'),
+            ],
+            'time_choices': [
+                ('today', 'Today'),
+                ('yesterday', 'Yesterday'),
+                ('last_7_days', 'Last 7 days'),
+                ('last_30_days', 'Last 30 days'),
+                ('this_month', 'This month'),
+                ('last_month', 'Last month'),
+            ],
+            'payment_choices': [
+                (LoanOrder.PaymentMethod.COD, 'Cash on Delivery (COD)'),
+                (LoanOrder.PaymentMethod.MFS, 'Mobile Banking (MFS)'),
+            ],
+            'zone_choices': [
+                (LoanOrder.CourierZone.DHAKA_INSIDE, 'Inside Dhaka'),
+                (LoanOrder.CourierZone.DHAKA_OUTSIDE, 'Outside Dhaka'),
+            ],
+        }
 
     def save_model(self, request, obj, form, change):
         old_status = None
@@ -562,12 +718,31 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
                 obj.refresh_from_db()
                 return
 
+        # If reopening a COMPLETED order back to an active stage, re-deduct borrowed copies to keep stock exact
+        reopening_from_completed = (
+            old_status == LoanOrder.Status.COMPLETED and obj.status != LoanOrder.Status.COMPLETED
+        )
+        if reopening_from_completed:
+            obj.completed_at = None
+            super().save_model(request, obj, form, change)
+            deduct_stock_for_reopened_order(obj)
+            return
+
         super().save_model(request, obj, form, change)
 
         if obj.status == LoanOrder.Status.RETURN_COURIER_ASSIGNED:
             ReturnPickupRequest.objects.filter(order=obj).update(
                 status=ReturnPickupRequest.Status.SCHEDULED
             )
+
+    def delete_model(self, request, obj):
+        restore_stock_for_unreturned_order(obj)
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        for order in queryset.exclude(status=LoanOrder.Status.COMPLETED):
+            restore_stock_for_unreturned_order(order)
+        super().delete_queryset(request, queryset)
 
     def save_formset(self, request, form, formset, change):
         if formset.model is LoanRenewalRequest:
@@ -688,7 +863,7 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             auto_date = timezone.localtime(obj.dispatched_at + timedelta(days=AUTO_READING_DELAY_DAYS)).date()
             days_until = max(0, (auto_date - timezone.localdate()).days)
             return format_html(
-                '<span style="color:#1D4ED8;font-size:11px;font-weight:600;">Reading starts in {}d</span><br>'
+                '<span style="color:#1D4ED8;font-size:11px;font-weight:600;">Delivered in {}d</span><br>'
                 '<span style="color:#64748b;font-size:11px;">{}</span>',
                 days_until, auto_date,
             )
@@ -747,7 +922,7 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         elif obj.status == LoanOrder.Status.DISPATCHED:
             buttons.append(
                 format_html(
-                    '<button type="submit" name="_advance_order" value="{}:delivered" style="{}">Activate Reading →</button>',
+                    '<button type="submit" name="_advance_order" value="{}:delivered" style="{}">Mark Delivered →</button>',
                     obj.pk, btn_style,
                 )
             )
@@ -758,15 +933,15 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
                     'style="{}margin-right:4px;" title="Extend due date by 7 days">+7d</button>'
                     '<button type="submit" name="_advance_order" value="{}:extend_15" '
                     'style="{}margin-right:4px;" title="Extend due date by 15 days">+15d</button>'
-                    '<button type="submit" name="_advance_order" value="{}:return_requested" style="{}">Return →</button>',
+                    '<button type="submit" name="_advance_order" value="{}:return_requested" style="{}">Return Req →</button>',
                     obj.pk, btn_style, obj.pk, btn_style, obj.pk, btn_style,
                 )
             )
         elif obj.status == LoanOrder.Status.RETURN_REQUESTED:
             buttons.append(
                 format_html(
-                    '<button type="submit" name="_advance_order" value="{}:completed" '
-                    'style="{}background:#0F766E;color:#fff;border-color:#0F766E;">Returned ✓</button>',
+                    '<button type="submit" name="_advance_order" value="{}:return_courier_assigned" '
+                    'style="{}background:#6D28D9;color:#fff;border-color:#6D28D9;">Courier Set →</button>',
                     obj.pk, btn_style,
                 )
             )
@@ -792,49 +967,68 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             )
         return format_html_join('', '{}', ((b,) for b in buttons))
 
-    @admin.display(description='Journey Timeline (5 Steps)')
+    @admin.display(description='Journey Timeline (6 Steps)')
     def journey_timeline_preview(self, obj):
         if not obj or not obj.pk:
             return 'Timeline starts when order is created.'
-        reading_sub = timezone.localtime(obj.delivered_at).strftime('%d %b, %I:%M %p') if obj.delivered_at else '—'
+        sending_raw = (obj.courier_tracking_info or '').strip()
+        is_placeholder_sending = (
+            not sending_raw
+            or sending_raw == 'কুরিয়ার বুকিং প্রক্রিয়াধীন'
+            or sending_raw.startswith('কুরিয়ারে পাঠানো হয়েছে')
+        )
+        dispatched_ts = (
+            timezone.localtime(obj.dispatched_at).strftime('%d %b, %I:%M %p')
+            if obj.dispatched_at else '—'
+        )
+        sending_id_line = '' if is_placeholder_sending else f'ID: {sending_raw}'
+
+        delivered_ts = timezone.localtime(obj.delivered_at).strftime('%d %b, %I:%M %p') if obj.delivered_at else '—'
         if not obj.delivered_at and obj.status == LoanOrder.Status.DISPATCHED and obj.dispatched_at:
             auto_dt = timezone.localtime(obj.dispatched_at + timedelta(days=AUTO_READING_DELAY_DAYS))
-            reading_sub = f'Auto: {auto_dt.strftime("%d %b")}'
+            delivered_ts = f'Auto: {auto_dt.strftime("%d %b")}'
 
-        ret_ts = obj.return_courier_assigned_at or obj.return_requested_at
-        ret_sub = timezone.localtime(ret_ts).strftime('%d %b, %I:%M %p') if ret_ts else '—'
-        if obj.return_courier_id:
-            ret_sub = f'ID: {obj.return_courier_id}'
+        courier_ts = (
+            timezone.localtime(obj.return_courier_assigned_at).strftime('%d %b, %I:%M %p')
+            if obj.return_courier_assigned_at else '—'
+        )
+        return_id_line = f'ID: {obj.return_courier_id}' if obj.return_courier_id else ''
 
         steps = [
-            (1, 'Order Confirmed', timezone.localtime(obj.ordered_at).strftime('%d %b, %I:%M %p') if obj.ordered_at else '—'),
-            (2, 'Dispatched', timezone.localtime(obj.dispatched_at).strftime('%d %b, %I:%M %p') if obj.dispatched_at else '—'),
-            (3, 'Reading Active', reading_sub),
-            (4, 'Return & Courier', ret_sub),
-            (5, 'Returned', timezone.localtime(obj.completed_at).strftime('%d %b, %I:%M %p') if obj.completed_at else '—'),
+            (1, 'Order Confirmed', timezone.localtime(obj.ordered_at).strftime('%d %b, %I:%M %p') if obj.ordered_at else '—', ''),
+            (2, 'Dispatched', dispatched_ts, sending_id_line),
+            (3, 'Delivered', delivered_ts, ''),
+            (4, 'Return Request', timezone.localtime(obj.return_requested_at).strftime('%d %b, %I:%M %p') if obj.return_requested_at else '—', ''),
+            (5, 'Return Courier Set', courier_ts, return_id_line),
+            (6, 'Returned to Library', timezone.localtime(obj.completed_at).strftime('%d %b, %I:%M %p') if obj.completed_at else '—', ''),
         ]
         current = obj.step_index
-        rows = []
-        for idx, label, sub_str in steps:
-            if idx < current or (idx == 5 and current == 5):
+        cells = []
+        for idx, label, ts_str, extra_line in steps:
+            if idx < current or (idx == 6 and current == 6):
                 bg, fg, border = '#DCFCE7', '#166534', '#86EFAC'
             elif idx == current:
                 bg, fg, border = '#DBEAFE', '#1E40AF', '#60A5FA'
             else:
                 bg, fg, border = '#F8FAFC', '#94A3B8', '#E2E8F0'
-            rows.append((bg, fg, border, idx, label, sub_str))
-        cells_html = format_html_join(
-            '',
-            '<div style="flex:1;min-width:110px;padding:8px 10px;border-radius:6px;'
-            'background:{};color:{};border:1px solid {};font-size:12px;">'
-            '<div style="font-weight:700;">{}. {}</div>'
-            '<div style="font-size:11px;opacity:.85;margin-top:2px;">{}</div>'
-            '</div>',
-            rows,
-        )
+            extra_html = (
+                format_html('<div style="font-size:11px;font-weight:700;margin-top:2px;">{}</div>', extra_line)
+                if extra_line else ''
+            )
+            cells.append(
+                format_html(
+                    '<div style="flex:1;min-width:105px;padding:8px 10px;border-radius:6px;'
+                    'background:{};color:{};border:1px solid {};font-size:12px;">'
+                    '<div style="font-weight:700;">{}. {}</div>'
+                    '<div style="font-size:11px;opacity:.85;margin-top:2px;">{}</div>'
+                    '{}'
+                    '</div>',
+                    bg, fg, border, idx, label, ts_str, extra_html,
+                )
+            )
         return format_html(
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;">{}</div>',
-            cells_html,
+            format_html_join('', '{}', ((c,) for c in cells)),
         )
 
     @admin.action(description='Step 2 · Mark Dispatched (auto-activates Reading in 5 days)')

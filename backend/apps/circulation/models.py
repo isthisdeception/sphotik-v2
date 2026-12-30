@@ -122,8 +122,8 @@ class LoanOrder(models.Model):
         Status.DISPATCHED: 2,
         Status.DELIVERED: 3,
         Status.RETURN_REQUESTED: 4,
-        Status.RETURN_COURIER_ASSIGNED: 4,
-        Status.COMPLETED: 5,
+        Status.RETURN_COURIER_ASSIGNED: 5,
+        Status.COMPLETED: 6,
     }
 
     order_code = models.CharField('Order code', max_length=32, unique=True, blank=True)
@@ -180,10 +180,10 @@ class LoanOrder(models.Model):
         default=Status.RECEIVED,
     )
     courier_tracking_info = models.CharField(
-        'Outbound courier & tracking',
+        'Sending courier ID',
         max_length=180,
         blank=True,
-        default='কুরিয়ার বুকিং প্রক্রিয়াধীন',
+        default='',
     )
     return_courier_id = models.CharField(
         'Return courier ID',
@@ -210,7 +210,7 @@ class LoanOrder(models.Model):
 
     class Meta:
         verbose_name = 'Order'
-        verbose_name_plural = 'Orders (সকল অর্ডার — ধার ও ক্রয়)'
+        verbose_name_plural = 'Orders'
         ordering = ['-ordered_at']
 
     def __str__(self):

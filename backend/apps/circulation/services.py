@@ -309,9 +309,9 @@ def mark_order_dispatched(order: LoanOrder, tracking_info: str = '') -> LoanOrde
     if not locked.dispatched_at:
         locked.dispatched_at = timezone.now()
     if tracking_info:
-        locked.courier_tracking_info = tracking_info
+        locked.courier_tracking_info = tracking_info.strip()
     elif locked.courier_tracking_info == 'কুরিয়ার বুকিং প্রক্রিয়াধীন':
-        locked.courier_tracking_info = f'কুরিয়ারে পাঠানো হয়েছে · {locked.order_code}'
+        locked.courier_tracking_info = ''
     locked.save(update_fields=['status', 'dispatched_at', 'courier_tracking_info'])
     return locked
 
@@ -381,6 +381,52 @@ def assign_return_courier(
         status=ReturnPickupRequest.Status.SCHEDULED
     )
     return locked
+
+
+@transaction.atomic
+def restore_stock_for_unreturned_order(order: LoanOrder) -> None:
+    """Restore borrowed library copies if an unreturned order is deleted/cancelled."""
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    if locked.status == LoanOrder.Status.COMPLETED:
+        return
+    book_ids = sorted(
+        entry.book_id
+        for entry in locked.borrowed_books.all()
+        if entry.book_id
+    )
+    if not book_ids:
+        return
+    books_map = {
+        b.id: b
+        for b in Book.objects.select_for_update().filter(id__in=book_ids).order_by('id')
+    }
+    for book_id in book_ids:
+        book = books_map.get(book_id)
+        if book:
+            book.available_copies = min(book.total_copies, book.available_copies + 1)
+            book.save(update_fields=['available_copies'])
+
+
+@transaction.atomic
+def deduct_stock_for_reopened_order(order: LoanOrder) -> None:
+    """Re-deduct borrowed library copies if a COMPLETED order is moved back to an active stage."""
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    book_ids = sorted(
+        entry.book_id
+        for entry in locked.borrowed_books.all()
+        if entry.book_id
+    )
+    if not book_ids:
+        return
+    books_map = {
+        b.id: b
+        for b in Book.objects.select_for_update().filter(id__in=book_ids).order_by('id')
+    }
+    for book_id in book_ids:
+        book = books_map.get(book_id)
+        if book:
+            book.available_copies = max(0, book.available_copies - 1)
+            book.save(update_fields=['available_copies'])
 
 
 @transaction.atomic
