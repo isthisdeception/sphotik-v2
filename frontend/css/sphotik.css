@@ -2817,6 +2817,66 @@ a:hover {
     height: 48px;
     font-size: 1.35rem;
   }
+
+  /* Minimal Desktop Right-Edge Floating Cart Tab */
+  .sphotik-desktop-cart-dock {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1020;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 68px;
+    padding: 0;
+    border: 1px solid rgba(21, 65, 49, 0.2);
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+    overflow: hidden;
+    background-color: var(--surface);
+    box-shadow: -3px 6px 20px rgba(15, 48, 36, 0.13);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .sphotik-desktop-cart-dock:hover,
+  .sphotik-desktop-cart-dock:focus-visible {
+    transform: translate(-3px, -50%);
+    box-shadow: -5px 8px 24px rgba(15, 48, 36, 0.18);
+  }
+
+  .sphotik-cart-dock-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 10px 7px;
+    background-color: var(--brand);
+    color: #FFFFFF;
+    line-height: 1.2;
+  }
+
+  .sphotik-cart-dock-top i {
+    font-size: 1.05rem;
+  }
+
+  .sphotik-cart-dock-count {
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .sphotik-cart-dock-bottom {
+    display: block;
+    padding: 6px 8px;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
 }
 
 /* Mobile Sticky Book Detail Action Bar (replaces 5-tab nav on /books/<slug>/) */

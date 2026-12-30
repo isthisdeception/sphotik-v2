@@ -57,6 +57,16 @@
         badge.classList.add('d-none');
       }
     });
+
+    var countBn = cart.total_count_bn || '0';
+    var hasBuy = (cart.buy_items || []).length > 0;
+    var dockTotal = hasBuy ? (cart.buy_subtotal_bn || '৳0') : '৳0';
+    document.querySelectorAll('[data-cart-dock-count]').forEach(function (el) {
+      el.textContent = countBn + ' টি';
+    });
+    document.querySelectorAll('[data-cart-dock-total]').forEach(function (el) {
+      el.textContent = dockTotal;
+    });
   }
 
   function syncCartButtons(cart) {

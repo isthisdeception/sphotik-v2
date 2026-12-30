@@ -1,3 +1,23 @@
+{% load sphotik_tags %}
+<!-- Minimal Desktop Right-Edge Floating Cart Tab (>= 992px, hidden on /checkout/) -->
+{% if '/checkout/' not in request.path %}
+  <button
+    type="button"
+    class="sphotik-desktop-cart-dock d-none d-lg-flex"
+    data-bs-toggle="offcanvas"
+    data-bs-target="#sphotikCartOffcanvas"
+    aria-controls="sphotikCartOffcanvas"
+    aria-label="কার্ট দেখুন"
+    title="আপনার বইয়ের ব্যাগ"
+  >
+    <span class="sphotik-cart-dock-top">
+      <i class="bi bi-bag" aria-hidden="true"></i>
+      <span class="sphotik-cart-dock-count" data-cart-dock-count>{{ nav_cart_count|default:0|to_bn }} টি</span>
+    </span>
+    <span class="sphotik-cart-dock-bottom" data-cart-dock-total>৳0</span>
+  </button>
+{% endif %}
+
 <!-- Cart Offcanvas Shell (hydrated by Step 7 /api/cart/ controller) -->
 <div class="offcanvas offcanvas-end" tabindex="-1" id="sphotikCartOffcanvas" aria-labelledby="sphotikCartOffcanvasLabel">
   <div class="offcanvas-header">
