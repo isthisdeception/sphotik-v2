@@ -161,12 +161,13 @@
     if (addresses.length === 0) {
       listEl.innerHTML = '<div class="small text-muted-ink">কোনো সংরক্ষিত ঠিকানা নেই। নিচে ডেলিভারি ঠিকানা লিখুন।</div>';
     } else {
+      const canDelete = addresses.length > 1;
       listEl.innerHTML = addresses.map(function (addr) {
         const selected = !checkoutState.useNewAddress && checkoutState.selectedAddressId === addr.id;
         return (
           '<label class="checkout-choice-card ' + (selected ? 'is-selected' : '') + '" data-addr-card="' + layout.escapeHtml(addr.id) + '">' +
             '<input class="form-check-input mt-1" type="radio" name="savedAddress" value="' + layout.escapeHtml(addr.id) + '" ' + (selected ? 'checked' : '') + '>' +
-            '<span class="flex-grow-1">' +
+            '<span class="flex-grow-1 min-w-0">' +
               '<span class="d-flex align-items-center gap-2">' +
                 '<strong class="small text-ink">' + layout.escapeHtml(addr.label_bn || addr.district_bn) + '</strong>' +
                 (addr.is_default ? '<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">প্রধান</span>' : '') +
@@ -174,8 +175,11 @@
               '<span class="small text-muted-ink d-block">' +
                 layout.escapeHtml(addr.address_line_bn) + ', ' + layout.escapeHtml(addr.area_bn) + ', ' + layout.escapeHtml(addr.district_bn) +
               '</span>' +
-              '<span class="small text-muted-ink d-block">ফোন: ' + layout.escapeHtml(addr.phone) + '</span>' +
+              '<span class="small text-muted-ink d-block">' + layout.escapeHtml(addr.phone) + '</span>' +
             '</span>' +
+            (canDelete
+              ? '<button type="button" class="cart-remove-btn" data-delete-addr-id="' + layout.escapeHtml(addr.id) + '" aria-label="ঠিকানা মুছুন" title="ঠিকানা মুছুন"><i class="bi bi-trash3" aria-hidden="true"></i></button>'
+              : '') +
           '</label>'
         );
       }).join('');
@@ -193,6 +197,22 @@
           renderOrderSummary(window.SphotikData, store, layout);
         });
       });
+
+      listEl.querySelectorAll('[data-delete-addr-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const delId = btn.getAttribute('data-delete-addr-id');
+          store.removeAddress(delId);
+          if (checkoutState.selectedAddressId === delId) {
+            checkoutState.selectedAddressId = null;
+          }
+          renderAddresses(store, layout);
+          syncCourierZoneUI();
+          renderOrderSummary(window.SphotikData, store, layout);
+          layout.showToast('ঠিকানাটি মুছে ফেলা হয়েছে।', 'info');
+        });
+      });
     }
 
     if (inlineEl) {
@@ -201,8 +221,8 @@
     if (toggleBtn) {
       toggleBtn.classList.toggle('d-none', addresses.length === 0);
       toggleBtn.innerHTML = checkoutState.useNewAddress
-        ? '<i class="bi bi-check2" aria-hidden="true"></i> সংরক্ষিত ঠিকানা ব্যবহার করুন'
-        : '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা যোগ করুন';
+        ? '<i class="bi bi-check2" aria-hidden="true"></i> সংরক্ষিত ঠিকানা'
+        : '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা';
     }
   }
 
@@ -426,17 +446,19 @@
     breakdownEl.innerHTML =
       '<div class="d-flex flex-column gap-2 small">' +
         (borrowBooks.length > 0
-          ? (serviceFee > 0 ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">লাইব্রেরি মেইনটেন্যান্স ফি</span><span class="fw-medium">' + store.formatBDT(serviceFee) + '</span></div>' : '') +
-            '<div class="d-flex justify-content-between"><span class="text-muted-ink">কুরিয়ার চার্জ (যাওয়া-আসা)</span><span class="fw-medium">' + store.formatBDT(courierFee) + '</span></div>'
+          ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">ধারের বই</span><span class="text-brand fw-medium">৳0</span></div>'
           : '') +
         (buyItems.length > 0
-          ? '<div class="d-flex justify-content-between">' +
-              '<span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি · ৳0)</em></span>' +
-              '<span class="fw-medium">' + store.formatBDT(buySubtotal) + '</span>' +
-            '</div>'
+          ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">নতুন বইয়ের মূল্য</span><span class="fw-medium">' + store.formatBDT(buySubtotal) + '</span></div>'
+          : '') +
+        (borrowBooks.length > 0 && serviceFee > 0
+          ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">Library Maintenance Fee</span><span class="fw-medium">' + store.formatBDT(serviceFee) + '</span></div>'
+          : '') +
+        (courierFee > 0
+          ? '<div class="d-flex justify-content-between"><span class="text-muted-ink">কুরিয়ার চার্জ</span><span class="fw-medium">' + store.formatBDT(courierFee) + '</span></div>'
           : '') +
         '<div class="d-flex justify-content-between align-items-baseline pt-2 mt-1 border-top">' +
-          '<span class="fw-semibold fs-6 text-ink">সর্বমোট প্রদেয়</span>' +
+          '<span class="fw-semibold fs-6 text-ink">Total</span>' +
           '<span class="h4 mb-0 text-brand">' + store.formatBDT(total) + '</span>' +
         '</div>' +
       '</div>';
@@ -449,6 +471,56 @@
     const toggleBtn = document.getElementById('toggleNewAddressBtn');
     const distSel = document.getElementById('newAddrDistrict');
     const form = document.getElementById('checkoutForm');
+
+    const saveAddrNowBtn = document.getElementById('saveAddressNowBtn');
+    const newAddrErrEl = document.getElementById('newAddrError');
+    if (saveAddrNowBtn) {
+      saveAddrNowBtn.addEventListener('click', function () {
+        const phoneEl = document.getElementById('newAddrPhone');
+        const areaEl = document.getElementById('newAddrArea');
+        const lineEl = document.getElementById('newAddrLine');
+        const phone = (phoneEl && phoneEl.value || '').trim();
+        const district = (distSel && distSel.value || 'ঢাকা').trim();
+        const area = (areaEl && areaEl.value || '').trim();
+        const line = (lineEl && lineEl.value || '').trim();
+
+        if (newAddrErrEl) {
+          newAddrErrEl.textContent = '';
+          newAddrErrEl.classList.add('d-none');
+        }
+        if (!phone || !area || !line) {
+          if (newAddrErrEl) {
+            newAddrErrEl.textContent = 'অনুগ্রহ করে ফোন নম্বর, থানা/এলাকা এবং বিস্তারিত ঠিকানা লিখুন।';
+            newAddrErrEl.classList.remove('d-none');
+          }
+          return;
+        }
+        const res = store.addAddress({
+          label_bn: area + ' (' + district + ')',
+          division_bn: 'ঢাকা',
+          district_bn: district,
+          area_bn: area,
+          address_line_bn: line,
+          phone: phone
+        });
+        if (!res.ok) {
+          if (newAddrErrEl) {
+            newAddrErrEl.textContent = res.reason_bn || 'ঠিকানা যোগ করা যায়নি।';
+            newAddrErrEl.classList.remove('d-none');
+          }
+          return;
+        }
+        checkoutState.useNewAddress = false;
+        checkoutState.selectedAddressId = res.address.id;
+        checkoutState.courierZone = district === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside';
+        if (areaEl) areaEl.value = '';
+        if (lineEl) lineEl.value = '';
+        renderAddresses(store, layout);
+        syncCourierZoneUI();
+        renderOrderSummary(data, store, layout);
+        layout.showToast('নতুন ঠিকানা যোগ করা হয়েছে।', 'success');
+      });
+    }
 
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
@@ -531,10 +603,9 @@
 
         let paymentLabel = 'ক্যাশ অন ডেলিভারি';
         if (checkoutState.paymentMethod === 'mfs') {
-          const sender = (document.getElementById('checkoutMfsSender').value || '').trim();
           const trx = (document.getElementById('checkoutMfsTrx').value || '').trim();
-          if (!sender || !trx) {
-            showError(errEl, 'অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য প্রেরকের নম্বর ও Transaction ID লিখুন।');
+          if (!trx) {
+            showError(errEl, 'অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য Transaction ID লিখুন।');
             return;
           }
           const list = checkoutState.paymentMethods || [];

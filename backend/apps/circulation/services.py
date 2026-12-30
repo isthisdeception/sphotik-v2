@@ -131,8 +131,8 @@ def place_order(user, payload: dict) -> LoanOrder:
         mfs_provider = get_payment_method_label(provider_id) if provider_id else 'মোবাইল ব্যাংকিং'
         mfs_sender = (payload.get('mfs_sender_phone') or '').strip()
         mfs_trx = (payload.get('mfs_trx_id') or '').strip().upper()
-        if not mfs_sender or not mfs_trx:
-            raise ValidationError('অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য প্রেরকের নম্বর ও Transaction ID লিখুন।')
+        if not mfs_trx:
+            raise ValidationError('অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য Transaction ID লিখুন।')
 
     # 3. Lock all borrowed & purchased Book rows (ordered by pk to avoid deadlocks) & re-validate stock/caps
     all_book_ids = sorted(

@@ -8,7 +8,9 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -461,19 +463,24 @@ def profile_update_info_view(request):
 @login_required
 @require_POST
 def profile_address_add_view(request):
-    label = (request.POST.get('label_bn') or 'বাসা').strip()
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     division = (request.POST.get('division_bn') or 'ঢাকা').strip()
     district = (request.POST.get('district_bn') or 'ঢাকা').strip()
     area = (request.POST.get('area_bn') or '').strip()
     line = (request.POST.get('address_line_bn') or '').strip()
     phone = (request.POST.get('phone') or request.user.phone or '').strip()
+    raw_label = (request.POST.get('label_bn') or '').strip()
+    label = raw_label or (f'{area} ({district})' if area else 'বাসা')
 
     if not area or not line or not phone:
-        messages.warning(request, 'অনুগ্রহ করে ঠিকানার সব আবশ্যক ঘর পূরণ করুন।')
-        return redirect('/profile/?tab=account')
+        msg = 'অনুগ্রহ করে ফোন নম্বর, থানা/এলাকা এবং বিস্তারিত ঠিকানা লিখুন।'
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message_bn': msg}, status=400)
+        messages.warning(request, msg)
+        return redirect(_get_safe_next_url(request, default='/profile/?tab=account'))
 
     try:
-        DeliveryAddress.objects.create(
+        addr = DeliveryAddress.objects.create(
             user=request.user,
             label_bn=label,
             division_bn=division if division in BANGLADESH_DIVISIONS else 'ঢাকা',
@@ -482,10 +489,29 @@ def profile_address_add_view(request):
             address_line_bn=line,
             phone=phone,
         )
+        if is_ajax:
+            return JsonResponse({
+                'ok': True,
+                'message_bn': 'নতুন ঠিকানা যোগ করা হয়েছে।',
+                'count': DeliveryAddress.objects.filter(user=request.user).count(),
+                'address': {
+                    'id': addr.id,
+                    'label_bn': addr.label_bn,
+                    'district_bn': addr.district_bn,
+                    'area_bn': addr.area_bn,
+                    'address_line_bn': addr.address_line_bn,
+                    'phone': addr.phone,
+                    'is_default': addr.is_default,
+                    'delete_url': reverse('accounts:address_delete', kwargs={'addr_id': addr.id}),
+                },
+            })
         messages.success(request, 'নতুন ঠিকানা সংরক্ষণ করা হয়েছে।')
     except ValidationError as exc:
-        messages.warning(request, exc.messages[0])
-    return redirect('/profile/?tab=account')
+        err_msg = exc.messages[0]
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message_bn': err_msg}, status=400)
+        messages.warning(request, err_msg)
+    return redirect(_get_safe_next_url(request, default='/profile/?tab=account'))
 
 
 @login_required
@@ -501,13 +527,29 @@ def profile_address_default_view(request, addr_id):
 @login_required
 @require_POST
 def profile_address_delete_view(request, addr_id):
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     addr = get_object_or_404(DeliveryAddress, pk=addr_id, user=request.user)
     was_default = addr.is_default
     addr.delete()
+    new_default_id = None
+    remaining_qs = DeliveryAddress.objects.filter(user=request.user)
     if was_default:
-        first_remaining = DeliveryAddress.objects.filter(user=request.user).first()
+        first_remaining = remaining_qs.first()
         if first_remaining:
             first_remaining.is_default = True
             first_remaining.save()
+            new_default_id = first_remaining.id
+    else:
+        cur_default = remaining_qs.filter(is_default=True).first()
+        new_default_id = cur_default.id if cur_default else None
+
+    if is_ajax:
+        return JsonResponse({
+            'ok': True,
+            'message_bn': 'ঠিকানাটি মুছে ফেলা হয়েছে।',
+            'deleted_id': addr_id,
+            'remaining_count': remaining_qs.count(),
+            'new_default_id': new_default_id,
+        })
     messages.info(request, 'ঠিকানাটি মুছে ফেলা হয়েছে।')
-    return redirect('/profile/?tab=account')
+    return redirect(_get_safe_next_url(request, default='/profile/?tab=account'))

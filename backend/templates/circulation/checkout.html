@@ -8,7 +8,7 @@
   <div class="checkout-page-wrap">
 
   <div class="mb-4">
-    <h1 class="h2 mb-0">চেকআউট</h1>
+    <h1 class="h2 mb-0">Checkout</h1>
   </div>
 
   {% if gate == 'guest' %}
@@ -73,37 +73,44 @@
           <!-- ডেলিভারি ঠিকানা -->
           <section class="checkout-surface">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h2 class="h6 fw-semibold mb-0">ডেলিভারি ঠিকানা</h2>
-              {% if addresses %}
-                <button type="button" id="toggleNewAddressBtn" class="btn btn-ghost btn-sm">
-                  <i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা
-                </button>
-              {% endif %}
+              <h2 class="h6 fw-semibold mb-0">Delivery Address</h2>
+              <button type="button" id="toggleNewAddressBtn" class="btn btn-ghost btn-sm {% if not addresses %}d-none{% endif %}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা
+              </button>
             </div>
 
-            {% if addresses %}
-              <div id="savedAddressesList" class="d-flex flex-column gap-2">
-                {% for addr in addresses %}
-                  <label class="checkout-choice-card {% if default_addr and addr.id == default_addr.id %}is-selected{% endif %}" data-addr-card data-addr-district="{{ addr.district_bn }}">
-                    <input
-                      class="form-check-input mt-1"
-                      type="radio"
-                      name="saved_address_id"
-                      value="{{ addr.id }}"
-                      {% if default_addr and addr.id == default_addr.id %}checked{% endif %}
-                    >
-                    <span class="flex-grow-1">
-                      <span class="d-flex align-items-center gap-2">
-                        <strong class="small text-ink">{{ addr.label_bn }}</strong>
-                        {% if addr.is_default %}<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">প্রধান</span>{% endif %}
-                      </span>
-                      <span class="small text-muted-ink d-block">{{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}</span>
-                      <span class="small text-muted-ink d-block">{{ addr.phone|to_bn }}</span>
+            <div id="savedAddressesList" class="d-flex flex-column gap-2 {% if not addresses %}d-none{% endif %}">
+              {% for addr in addresses %}
+                <label class="checkout-choice-card {% if default_addr and addr.id == default_addr.id %}is-selected{% endif %}" data-addr-card data-addr-id="{{ addr.id }}" data-addr-district="{{ addr.district_bn }}">
+                  <input
+                    class="form-check-input mt-1"
+                    type="radio"
+                    name="saved_address_id"
+                    value="{{ addr.id }}"
+                    {% if default_addr and addr.id == default_addr.id %}checked{% endif %}
+                  >
+                  <span class="flex-grow-1 min-w-0">
+                    <span class="d-flex align-items-center gap-2">
+                      <strong class="small text-ink">{{ addr.label_bn }}</strong>
+                      {% if addr.is_default %}<span class="sphotik-badge badge-sage" data-default-badge style="font-size: 0.68rem;">প্রধান</span>{% endif %}
                     </span>
-                  </label>
-                {% endfor %}
-              </div>
-            {% endif %}
+                    <span class="small text-muted-ink d-block">{{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}</span>
+                    <span class="small text-muted-ink d-block">{{ addr.phone|to_bn }}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="cart-remove-btn {% if addresses|length <= 1 %}d-none{% endif %}"
+                    data-delete-addr-btn
+                    data-delete-addr-url="{% url 'accounts:address_delete' addr.id %}"
+                    data-delete-addr-id="{{ addr.id }}"
+                    aria-label="ঠিকানা মুছুন"
+                    title="ঠিকানা মুছুন"
+                  >
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                  </button>
+                </label>
+              {% endfor %}
+            </div>
 
             <!-- নতুন ঠিকানার ইনলাইন ফর্ম -->
             <div id="newAddressInlineForm" class="{% if addresses %}mt-3 pt-3 border-top d-none{% endif %}">
@@ -132,20 +139,29 @@
                   <label for="newAddrLine" class="form-label">বিস্তারিত ঠিকানা <span class="text-danger">*</span></label>
                   <input id="newAddrLine" name="address_line_bn" type="text" class="form-control" value="{{ form_values.address_line_bn|default:'' }}" placeholder="বাড়ি, রোড, ফ্ল্যাট নম্বর ও পরিচিত স্থান">
                 </div>
-                <div class="col-12">
-                  <div class="form-check">
+                <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="form-check mb-0">
                     <input class="form-check-input" type="checkbox" name="save_new_address" id="saveNewAddrCheck" checked>
-                    <label class="form-check-label small" for="saveNewAddrCheck">ভবিষ্যতের অর্ডারের জন্য এই ঠিকানাটি সংরক্ষণ করুন</label>
+                    <label class="form-check-label small" for="saveNewAddrCheck">ভবিষ্যতের জন্য সংরক্ষণ করুন</label>
                   </div>
+                  <button
+                    type="button"
+                    id="saveAddressNowBtn"
+                    class="btn btn-sphotik-outline btn-sm btn-pill px-3"
+                    data-add-addr-url="{% url 'accounts:address_add' %}"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> ঠিকানা যোগ করুন
+                  </button>
                 </div>
               </div>
+              <div id="newAddrError" class="small mt-2 d-none" style="color: var(--danger-text);"></div>
             </div>
           </section>
 
           <!-- ডেলিভারি এলাকা -->
           <section class="checkout-surface">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h6 fw-semibold mb-0">ডেলিভারি এলাকা</h2>
+              <h2 class="h6 fw-semibold mb-0">Delivery Area</h2>
               {% if has_borrow %}
                 <span class="small text-muted-ink">কুরিয়ার যাওয়া-আসা</span>
               {% endif %}
@@ -190,7 +206,7 @@
 
           <!-- পেমেন্ট মাধ্যম -->
           <section class="checkout-surface">
-            <h2 class="h6 fw-semibold mb-3">পেমেন্ট মাধ্যম</h2>
+            <h2 class="h6 fw-semibold mb-3">Payment Method</h2>
             <div class="d-flex flex-column gap-2">
               <label class="checkout-choice-card is-selected" id="payCardCod">
                 <input class="form-check-input mt-1" type="radio" name="payment_method" value="cod" checked>
@@ -238,15 +254,9 @@
               {% else %}
                 <div class="sphotik-notice-amber small mb-3">এই মুহূর্তে কোনো মোবাইল ব্যাংকিং মাধ্যম সক্রিয় নেই।</div>
               {% endif %}
-              <div class="row g-3">
-                <div class="col-sm-6">
-                  <label for="checkoutMfsSender" class="form-label">প্রেরকের মোবাইল নম্বর</label>
-                  <input id="checkoutMfsSender" name="mfs_sender_phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}" placeholder="017XX-XXXXXX">
-                </div>
-                <div class="col-sm-6">
-                  <label for="checkoutMfsTrx" class="form-label">Transaction ID</label>
-                  <input id="checkoutMfsTrx" name="mfs_trx_id" type="text" class="form-control" placeholder="যেমন: BKS9P42M1K">
-                </div>
+              <div>
+                <label for="checkoutMfsTrx" class="form-label">Transaction ID</label>
+                <input id="checkoutMfsTrx" name="mfs_trx_id" type="text" class="form-control" placeholder="যেমন: BKS9P42M1K">
               </div>
             </div>
           </section>
@@ -255,8 +265,8 @@
 
         <!-- ডান কলাম: স্টিকি অর্ডার সারাংশ -->
         <div class="col-lg-5">
-          <aside class="checkout-surface checkout-sticky-summary" aria-label="অর্ডার সারাংশ">
-            <h2 class="h6 fw-semibold mb-3 pb-2 border-bottom">অর্ডার সারাংশ</h2>
+          <aside class="checkout-surface checkout-sticky-summary" aria-label="Order Summary">
+            <h2 class="h6 fw-semibold mb-3 pb-2 border-bottom">Order Summary</h2>
 
             {% if borrow_items %}
               <div class="mb-3">
@@ -301,29 +311,23 @@
                   <span class="text-muted-ink">ধারের বই</span>
                   <span class="text-brand fw-medium">৳0</span>
                 </div>
-                {% if service_fee > 0 %}
-                  <div class="d-flex justify-content-between">
-                    <span class="text-muted-ink">মেইনটেন্যান্স ফি</span>
-                    <span class="fw-medium">{{ service_fee|format_bdt }}</span>
-                  </div>
-                {% endif %}
-                <div class="d-flex justify-content-between">
-                  <span class="text-muted-ink">কুরিয়ার চার্জ</span>
-                  <span id="summaryCourierFee" class="fw-medium">{{ courier_fee|format_bdt }}</span>
-                </div>
               {% endif %}
               {% if buy_items %}
                 <div class="d-flex justify-content-between">
                   <span class="text-muted-ink">নতুন বইয়ের মূল্য</span>
                   <span class="fw-medium">{{ buy_subtotal|format_bdt }}</span>
                 </div>
-                {% if not has_borrow %}
-                  <div class="d-flex justify-content-between">
-                    <span class="text-muted-ink">ডেলিভারি চার্জ</span>
-                    <span id="summaryCourierFee" class="fw-medium">{{ courier_fee|format_bdt }}</span>
-                  </div>
-                {% endif %}
               {% endif %}
+              {% if has_borrow and service_fee > 0 %}
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted-ink">Library Maintenance Fee</span>
+                  <span class="fw-medium">{{ service_fee|format_bdt }}</span>
+                </div>
+              {% endif %}
+              <div class="d-flex justify-content-between">
+                <span class="text-muted-ink">কুরিয়ার চার্জ</span>
+                <span id="summaryCourierFee" class="fw-medium">{{ courier_fee|format_bdt }}</span>
+              </div>
               <div class="d-flex justify-content-between align-items-baseline pt-2 mt-1 border-top">
                 <span class="fw-semibold fs-6 text-ink">Total</span>
                 <span id="summaryTotalPayable" class="h4 mb-0 text-brand">{{ initial_total|format_bdt }}</span>
@@ -393,25 +397,111 @@
       r.addEventListener('change', function () { setZone(r.value); });
     });
 
-    // Saved addresses & inline toggle
+    // Saved addresses, inline add & delete (when > 1 address)
     var useNewInput = document.getElementById('useNewAddressInput');
     var toggleBtn = document.getElementById('toggleNewAddressBtn');
     var inlineForm = document.getElementById('newAddressInlineForm');
+    var savedListEl = document.getElementById('savedAddressesList');
     var distSel = document.getElementById('newAddrDistrict');
-    var addrCards = document.querySelectorAll('[data-addr-card]');
+    var saveAddrNowBtn = document.getElementById('saveAddressNowBtn');
+    var newAddrErrEl = document.getElementById('newAddrError');
+    var csrfInput = document.querySelector('#checkoutForm input[name="csrfmiddlewaretoken"]');
 
-    addrCards.forEach(function (card) {
-      var radio = card.querySelector('input[type="radio"]');
-      if (!radio) return;
-      radio.addEventListener('change', function () {
-        if (useNewInput) useNewInput.value = '0';
-        if (inlineForm) inlineForm.classList.add('d-none');
-        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা';
-        addrCards.forEach(function (c) { c.classList.toggle('is-selected', c === card); });
-        var dist = card.getAttribute('data-addr-district');
-        setZone(dist === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside');
+    function escHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getAddrCards() {
+      return savedListEl ? Array.from(savedListEl.querySelectorAll('[data-addr-card]')) : [];
+    }
+
+    function syncDeleteButtons() {
+      var cards = getAddrCards();
+      var showDelete = cards.length > 1;
+      cards.forEach(function (card) {
+        var btn = card.querySelector('[data-delete-addr-btn]');
+        if (btn) btn.classList.toggle('d-none', !showDelete);
       });
-    });
+    }
+
+    function selectAddrCard(card) {
+      if (!card) return;
+      var radio = card.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+      if (useNewInput) useNewInput.value = '0';
+      if (inlineForm) inlineForm.classList.add('d-none');
+      if (toggleBtn) {
+        toggleBtn.classList.remove('d-none');
+        toggleBtn.innerHTML = '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা';
+      }
+      getAddrCards().forEach(function (c) { c.classList.toggle('is-selected', c === card); });
+      var dist = card.getAttribute('data-addr-district');
+      setZone(dist === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside');
+    }
+
+    function bindAddrCard(card) {
+      var radio = card.querySelector('input[type="radio"]');
+      if (radio) {
+        radio.addEventListener('change', function () {
+          selectAddrCard(card);
+        });
+      }
+      var delBtn = card.querySelector('[data-delete-addr-btn]');
+      if (delBtn) {
+        delBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (getAddrCards().length <= 1) return;
+          var url = delBtn.getAttribute('data-delete-addr-url');
+          delBtn.disabled = true;
+          var body = new FormData();
+          if (csrfInput) body.append('csrfmiddlewaretoken', csrfInput.value);
+          fetch(url, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: body
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (!data || !data.ok) {
+                delBtn.disabled = false;
+                if (window.showToast) window.showToast((data && data.message_bn) || 'ঠিকানাটি মুছা যায়নি।', 'warning');
+                return;
+              }
+              var wasSelected = card.classList.contains('is-selected');
+              card.remove();
+              var remaining = getAddrCards();
+              if (data.new_default_id) {
+                remaining.forEach(function (c) {
+                  var titleWrap = c.querySelector('strong') && c.querySelector('strong').parentElement;
+                  var existingBadge = c.querySelector('[data-default-badge]');
+                  if (String(c.getAttribute('data-addr-id')) === String(data.new_default_id)) {
+                    if (!existingBadge && titleWrap) {
+                      titleWrap.insertAdjacentHTML('beforeend', '<span class="sphotik-badge badge-sage" data-default-badge style="font-size: 0.68rem;">প্রধান</span>');
+                    }
+                  } else if (existingBadge) {
+                    existingBadge.remove();
+                  }
+                });
+              }
+              syncDeleteButtons();
+              if (wasSelected && remaining.length > 0 && (!useNewInput || useNewInput.value === '0')) {
+                selectAddrCard(remaining[0]);
+              }
+              if (window.showToast) window.showToast(data.message_bn || 'ঠিকানাটি মুছে ফেলা হয়েছে।', 'info');
+            })
+            .catch(function () {
+              delBtn.disabled = false;
+              if (window.showToast) window.showToast('ঠিকানাটি মুছা যায়নি। আবার চেষ্টা করুন।', 'warning');
+            });
+        });
+      }
+    }
+
+    getAddrCards().forEach(bindAddrCard);
+    syncDeleteButtons();
 
     if (toggleBtn && inlineForm) {
       toggleBtn.addEventListener('click', function () {
@@ -420,9 +510,101 @@
         toggleBtn.innerHTML = nowOpen
           ? '<i class="bi bi-check2" aria-hidden="true"></i> সংরক্ষিত ঠিকানা'
           : '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা';
-        if (nowOpen && distSel) {
-          setZone(distSel.value === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside');
+        if (nowOpen) {
+          getAddrCards().forEach(function (c) { c.classList.remove('is-selected'); });
+          if (distSel) setZone(distSel.value === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside');
+        } else {
+          var checkedRadio = savedListEl && savedListEl.querySelector('input[type="radio"]:checked');
+          var targetCard = (checkedRadio && checkedRadio.closest('[data-addr-card]')) || getAddrCards()[0];
+          if (targetCard) selectAddrCard(targetCard);
         }
+      });
+    }
+
+    if (saveAddrNowBtn) {
+      saveAddrNowBtn.addEventListener('click', function () {
+        var phoneEl = document.getElementById('newAddrPhone');
+        var areaEl = document.getElementById('newAddrArea');
+        var lineEl = document.getElementById('newAddrLine');
+        var phone = (phoneEl && phoneEl.value || '').trim();
+        var district = (distSel && distSel.value || 'ঢাকা').trim();
+        var area = (areaEl && areaEl.value || '').trim();
+        var line = (lineEl && lineEl.value || '').trim();
+
+        if (newAddrErrEl) {
+          newAddrErrEl.textContent = '';
+          newAddrErrEl.classList.add('d-none');
+        }
+        if (!phone || !area || !line) {
+          if (newAddrErrEl) {
+            newAddrErrEl.textContent = 'অনুগ্রহ করে ফোন নম্বর, থানা/এলাকা এবং বিস্তারিত ঠিকানা লিখুন।';
+            newAddrErrEl.classList.remove('d-none');
+          }
+          return;
+        }
+
+        var url = saveAddrNowBtn.getAttribute('data-add-addr-url');
+        var body = new FormData();
+        if (csrfInput) body.append('csrfmiddlewaretoken', csrfInput.value);
+        body.append('phone', phone);
+        body.append('district_bn', district);
+        body.append('area_bn', area);
+        body.append('address_line_bn', line);
+
+        saveAddrNowBtn.disabled = true;
+        fetch(url, {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          body: body
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            saveAddrNowBtn.disabled = false;
+            if (!data || !data.ok || !data.address) {
+              var err = (data && data.message_bn) || 'ঠিকানা যোগ করা যায়নি।';
+              if (newAddrErrEl) {
+                newAddrErrEl.textContent = err;
+                newAddrErrEl.classList.remove('d-none');
+              }
+              return;
+            }
+            var a = data.address;
+            if (savedListEl) {
+              savedListEl.classList.remove('d-none');
+              var temp = document.createElement('div');
+              temp.innerHTML =
+                '<label class="checkout-choice-card" data-addr-card data-addr-id="' + a.id + '" data-addr-district="' + escHtml(a.district_bn) + '">' +
+                  '<input class="form-check-input mt-1" type="radio" name="saved_address_id" value="' + a.id + '">' +
+                  '<span class="flex-grow-1 min-w-0">' +
+                    '<span class="d-flex align-items-center gap-2">' +
+                      '<strong class="small text-ink">' + escHtml(a.label_bn) + '</strong>' +
+                      (a.is_default ? '<span class="sphotik-badge badge-sage" data-default-badge style="font-size: 0.68rem;">প্রধান</span>' : '') +
+                    '</span>' +
+                    '<span class="small text-muted-ink d-block">' + escHtml(a.address_line_bn) + ', ' + escHtml(a.area_bn) + ', ' + escHtml(a.district_bn) + '</span>' +
+                    '<span class="small text-muted-ink d-block">' + escHtml(a.phone) + '</span>' +
+                  '</span>' +
+                  '<button type="button" class="cart-remove-btn" data-delete-addr-btn data-delete-addr-url="' + escHtml(a.delete_url) + '" data-delete-addr-id="' + a.id + '" aria-label="ঠিকানা মুছুন" title="ঠিকানা মুছুন">' +
+                    '<i class="bi bi-trash3" aria-hidden="true"></i>' +
+                  '</button>' +
+                '</label>';
+              var newCard = temp.firstElementChild;
+              savedListEl.appendChild(newCard);
+              bindAddrCard(newCard);
+              if (inlineForm) inlineForm.classList.add('mt-3', 'pt-3', 'border-top');
+              if (areaEl) areaEl.value = '';
+              if (lineEl) lineEl.value = '';
+              syncDeleteButtons();
+              selectAddrCard(newCard);
+            }
+            if (window.showToast) window.showToast(data.message_bn || 'নতুন ঠিকানা যোগ করা হয়েছে।', 'success');
+          })
+          .catch(function () {
+            saveAddrNowBtn.disabled = false;
+            if (newAddrErrEl) {
+              newAddrErrEl.textContent = 'ঠিকানা যোগ করা যায়নি। আবার চেষ্টা করুন।';
+              newAddrErrEl.classList.remove('d-none');
+            }
+          });
       });
     }
 
