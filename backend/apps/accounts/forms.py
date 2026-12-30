@@ -5,8 +5,6 @@ from django.contrib.auth import authenticate, get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
-from apps.core.images import process_avatar_image
-
 User = get_user_model()
 
 
@@ -98,14 +96,6 @@ class BanglaSignupForm(forms.Form):
             'autocomplete': 'new-password',
         }),
     )
-    profile_image = forms.ImageField(
-        label='প্রোফাইল ছবি (ঐচ্ছিক)',
-        required=False,
-        widget=forms.ClearableFileInput(attrs={
-            'class': 'form-control form-control-sm',
-            'accept': 'image/*,.heic,.heif,.avif,.webp',
-        }),
-    )
 
     def clean_email(self):
         email = (self.cleaned_data.get('email') or '').strip().lower()
@@ -117,19 +107,12 @@ class BanglaSignupForm(forms.Form):
             raise ValidationError('এই ইমেইল দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে।')
         return email
 
-    def clean_profile_image(self):
-        uploaded = self.cleaned_data.get('profile_image')
-        if not uploaded:
-            return None
-        return process_avatar_image(uploaded)
-
     def save(self):
         full_name = self.cleaned_data['full_name_bn'].strip()
         email = self.cleaned_data['email']
         password = self.cleaned_data['password']
-        avatar_file = self.cleaned_data.get('profile_image')
 
-        user = User.objects.create_user(
+        return User.objects.create_user(
             email=email,
             phone=None,
             password=password,
@@ -137,6 +120,3 @@ class BanglaSignupForm(forms.Form):
             email_verified=False,
             auth_provider=User.AuthProvider.MANUAL,
         )
-        if avatar_file:
-            user.profile_image.save(avatar_file.name, avatar_file, save=True)
-        return user

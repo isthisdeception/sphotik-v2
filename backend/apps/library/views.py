@@ -48,13 +48,13 @@ def home_view(request):
         hero_books.extend(extra)
 
     featured_books = list(
-        Book.objects.select_related('category', 'author', 'publisher').filter(is_featured=True).order_by('id')[:8]
+        Book.objects.select_related('category', 'author', 'publisher').filter(is_featured=True).order_by('id')[:10]
     )
-    if len(featured_books) < 8:
+    if len(featured_books) < 10:
         more = list(
             Book.objects.select_related('category', 'author', 'publisher')
             .exclude(id__in=[b.id for b in featured_books])
-            .order_by('id')[: 8 - len(featured_books)]
+            .order_by('id')[: 10 - len(featured_books)]
         )
         featured_books.extend(more)
 

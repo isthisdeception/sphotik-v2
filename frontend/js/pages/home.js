@@ -8,7 +8,7 @@
   'use strict';
 
   const HERO_BOOK_IDS = [1, 2, 9];
-  const FEATURED_BOOK_IDS = [1, 2, 3, 4, 5, 9, 12, 17];
+  const FEATURED_BOOK_IDS = [1, 2, 3, 4, 5, 6, 9, 10, 12, 17];
 
   function initHomePage() {
     const data = window.SphotikData;

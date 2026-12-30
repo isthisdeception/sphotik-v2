@@ -57,20 +57,17 @@ class AccountsStep2Tests(TestCase):
             MEDIA_ROOT=self.temp_media,
             EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
         ):
-            img = make_test_image(width=600, height=600, fmt='JPEG')
             resp = self.client.post(reverse('accounts:signup'), {
                 'full_name_bn': 'রাফিউল ইসলাম',
                 'email': 'newreader@sphotik.com',
                 'password': 'secret123',
-                'profile_image': img,
                 'next': '/',
             })
             self.assertRedirects(resp, reverse('accounts:verify_email_sent'))
             user = User.objects.get(email='newreader@sphotik.com')
             self.assertIsNone(user.phone)
             self.assertFalse(user.email_verified)
-            self.assertTrue(bool(user.profile_image))
-            self.assertTrue(user.profile_image.name.endswith('.webp'))
+            self.assertFalse(bool(user.profile_image))
             self.assertEqual(len(mail.outbox), 1)
 
             # Login blocked before email verification

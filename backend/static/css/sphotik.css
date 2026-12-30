@@ -33,7 +33,7 @@
   --radius-md: 8px;
   --radius-lg: 10px;
   --radius-pill: 999px;
-  --container-max: 1180px;
+  --container-max: 1240px;
 
   /* Bootstrap 5 Variable Alignment */
   --bs-body-bg: var(--bg-paper);
@@ -1460,6 +1460,37 @@ a:hover {
   z-index: 2;
 }
 
+/* Homepage 5-column Featured Book Grid Tuning */
+@media (min-width: 992px) {
+  .home-featured-grid .book-card {
+    padding: 0.7rem;
+  }
+
+  .home-featured-grid .book-cover-frame {
+    margin-bottom: 0.65rem !important;
+  }
+
+  .home-featured-grid .book-card-title {
+    font-size: 0.94rem;
+    line-height: 1.38;
+  }
+
+  .home-featured-grid .book-card-author {
+    font-size: 0.8rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .home-featured-grid .book-card .small {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .home-featured-grid .book-card-action .btn-sm {
+    font-size: 0.78rem;
+    padding: 0.34rem 0.5rem;
+  }
+}
+
 /* --------------------------------------------------------------------------
    5-Step Loan Journey Stepper (Ready for Step 9)
    -------------------------------------------------------------------------- */
@@ -2182,9 +2213,118 @@ a:hover {
    Step 7: Auth & Dual-Path Membership Styles
    -------------------------------------------------------------------------- */
 .sphotik-auth-card {
-  max-width: 440px;
+  max-width: 416px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.sphotik-auth-card h1 {
+  font-size: 1.65rem;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.sphotik-auth-surface {
+  background-color: var(--surface);
+  border: 1px solid rgba(17, 24, 21, 0.085);
+  border-radius: 12px;
+  padding: 1.85rem 1.75rem;
+  box-shadow: 0 10px 30px -16px rgba(17, 24, 21, 0.09), 0 1px 3px rgba(17, 24, 21, 0.03);
+}
+
+@media (max-width: 575.98px) {
+  .sphotik-auth-surface {
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+.btn-google-auth {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  height: 44px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-google-auth:hover,
+.btn-google-auth:focus-visible {
+  background-color: #FAF9F6;
+  border-color: rgba(17, 24, 21, 0.28);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(17, 24, 21, 0.06);
+}
+
+.sphotik-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sphotik-auth-divider::before,
+.sphotik-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.sphotik-auth-surface .form-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.sphotik-auth-surface .form-control {
+  height: 44px;
+  border-radius: 8px;
+  border-color: var(--border-strong);
+  font-size: 0.94rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.sphotik-auth-surface input[type="file"].form-control {
+  height: auto;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.86rem;
+}
+
+.sphotik-auth-surface .btn-sphotik {
+  height: 44px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.sphotik-auth-footer {
+  text-align: center;
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.sphotik-auth-footer a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 0.2rem;
+}
+
+.sphotik-auth-footer a:hover {
+  text-decoration: underline;
 }
 
 .sphotik-auth-tabs {

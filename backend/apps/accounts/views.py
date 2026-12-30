@@ -111,7 +111,7 @@ def signup_view(request):
     signup_form = BanglaSignupForm()
 
     if request.method == 'POST' and not request.user.is_authenticated:
-        signup_form = BanglaSignupForm(data=request.POST, files=request.FILES)
+        signup_form = BanglaSignupForm(data=request.POST)
         if signup_form.is_valid():
             user = signup_form.save()
             _claim_session_membership_applications(request, user)
