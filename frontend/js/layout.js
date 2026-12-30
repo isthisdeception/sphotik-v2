@@ -167,8 +167,8 @@
 
     const categoryDropdownItems = data.CATEGORIES.map(function (cat) {
       return (
-        '<li><a class="dropdown-item" href="catalog.html?category=' +
-        encodeURIComponent(cat.slug) + '">' + escapeHtml(cat.name_bn) + '</a></li>'
+        '<a class="dropdown-item sphotik-mega-item" href="catalog.html?category=' +
+        encodeURIComponent(cat.slug) + '">' + escapeHtml(cat.name_bn) + '</a>'
       );
     }).join('');
 
@@ -259,11 +259,13 @@
             '<ul class="nav justify-content-center align-items-center gap-1 flex-nowrap">' +
               '<li class="nav-item dropdown">' +
                 '<a class="nav-link sphotik-nav-link dropdown-toggle ' + (isCatalogActive ? 'active' : '') + '" href="catalog.html" role="button" data-bs-toggle="dropdown" aria-expanded="false">লাইব্রেরি</a>' +
-                '<ul class="dropdown-menu">' +
-                  '<li><a class="dropdown-item fw-semibold" href="catalog.html">সব বই দেখুন</a></li>' +
-                  '<li><hr class="dropdown-divider my-1"></li>' +
-                  categoryDropdownItems +
-                '</ul>' +
+                '<div class="dropdown-menu sphotik-mega-menu">' +
+                  '<div class="sphotik-mega-header">' +
+                    '<span class="eyebrow-label mb-0">বিষয়সমূহ</span>' +
+                    '<a class="small fw-semibold text-brand text-decoration-none" href="catalog.html">সব বই দেখুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>' +
+                  '</div>' +
+                  '<div class="sphotik-mega-grid">' + categoryDropdownItems + '</div>' +
+                '</div>' +
               '</li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'membership.html' ? 'active' : '') + '" href="membership.html">সদস্য হোন</a></li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'donate.html' ? 'active' : '') + '" href="donate.html">বই ডোনেশন</a></li>' +
@@ -324,7 +326,7 @@
           '</ul>' +
           '<hr class="editorial-rule my-2">' +
           '<div class="eyebrow-label mt-2 mb-2 px-2">বিষয়সমূহ</div>' +
-          '<div class="d-flex flex-wrap gap-1 px-2 mb-4">' +
+          '<div class="sphotik-mobile-cat-cloud d-flex flex-wrap gap-1 px-2 mb-4">' +
             data.CATEGORIES.map(function (cat) {
               return (
                 '<a href="catalog.html?category=' + encodeURIComponent(cat.slug) +

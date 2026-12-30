@@ -8,6 +8,7 @@ from typing import Iterable, List, Optional
 
 from django.db.models import Q
 
+from apps.core.slugs import transliterate_bn_to_ascii
 from apps.library.models import Book
 
 _BN_TO_EN_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
@@ -15,6 +16,7 @@ _PUNCT_RE = re.compile(r'[.,/#!$%^&*;:{}=\-_`~()\'"।?!]+')
 _SPACES_RE = re.compile(r'\s+')
 _NON_LATIN_RE = re.compile(r'[^a-z0-9\s]')
 _DOUBLE_CHAR_RE = re.compile(r'(.)\1+')
+_VOWELS_RE = re.compile(r'[aeiou]')
 
 
 def normalize_text(text: str) -> str:
@@ -30,6 +32,7 @@ def normalize_latin_phonetic(text: str) -> str:
         return ''
     s = text.lower()
     replacements = (
+        ('chh', 'c'),
         ('ph', 'f'),
         ('bh', 'v'),
         ('sh', 's'),
@@ -38,6 +41,7 @@ def normalize_latin_phonetic(text: str) -> str:
         ('gh', 'g'),
         ('th', 't'),
         ('dh', 'd'),
+        ('rh', 'r'),
         ('ee', 'i'),
         ('oo', 'u'),
         ('ou', 'o'),
@@ -49,6 +53,26 @@ def normalize_latin_phonetic(text: str) -> str:
     s = _DOUBLE_CHAR_RE.sub(r'\1', s)
     s = _NON_LATIN_RE.sub(' ', s)
     return _SPACES_RE.sub(' ', s).strip()
+
+
+def _bn_to_banglish(text: str) -> str:
+    """Transliterate Bangla text to phonetic Banglish (handling silent bo-fola ্ব and jo-fola ্য)."""
+    if not text:
+        return ''
+    cleaned = str(text).replace('্ব', '').replace('্য', 'y')
+    return transliterate_bn_to_ascii(cleaned)
+
+
+def consonant_skeleton(text: str) -> str:
+    """Strip vowels from phonetically normalized Latin/Banglish text for vowel-tolerant Bangla matching."""
+    ph = normalize_latin_phonetic(text)
+    if not ph:
+        return ''
+    words = []
+    for w in ph.split(' '):
+        sk = _DOUBLE_CHAR_RE.sub(r'\1', _VOWELS_RE.sub('', w))
+        words.append(sk if len(sk) >= 2 else w)
+    return ' '.join(words)
 
 
 def bounded_edit_distance(a: str, b: str) -> int:
@@ -95,7 +119,39 @@ def score_book_match(book: Book, raw_query: str) -> int:
     publisher_bn = normalize_text(book.publisher_bn)
 
     title_banglish = _as_list(book.title_banglish)
+    if book.title_bn:
+        title_banglish.append(_bn_to_banglish(book.title_bn))
+    if book.slug:
+        title_banglish.append(book.slug.replace('-', ' '))
+
     author_banglish = _as_list(book.author_banglish)
+    if book.author_id and book.author:
+        if book.author.name_en:
+            author_banglish.append(book.author.name_en)
+        if book.author.slug:
+            author_banglish.append(book.author.slug.replace('-', ' '))
+    if book.author_bn:
+        author_banglish.append(_bn_to_banglish(book.author_bn))
+
+    category_banglish = []
+    if book.category_id and book.category:
+        if book.category.name_en:
+            category_banglish.append(book.category.name_en)
+        if book.category.slug:
+            category_banglish.append(book.category.slug.replace('-', ' '))
+        if book.category.name_bn:
+            category_banglish.append(_bn_to_banglish(book.category.name_bn))
+
+    publisher_banglish = []
+    if book.publisher_id and book.publisher:
+        if book.publisher.name_en:
+            publisher_banglish.append(book.publisher.name_en)
+        if book.publisher.slug:
+            publisher_banglish.append(book.publisher.slug.replace('-', ' '))
+    if book.publisher_bn:
+        publisher_banglish.append(_bn_to_banglish(book.publisher_bn))
+
+    q_sk = consonant_skeleton(q)
 
     score = 0
 
@@ -107,7 +163,7 @@ def score_book_match(book: Book, raw_query: str) -> int:
     elif q in title_bn:
         score += 75
 
-    # 2. Direct Bangla author & category matches
+    # 2. Direct Bangla author, category & publisher matches
     if author_bn == q:
         score += 90
     elif author_bn.startswith(q):
@@ -118,12 +174,13 @@ def score_book_match(book: Book, raw_query: str) -> int:
     if category_bn and q in category_bn:
         score += 35
     if publisher_bn and q in publisher_bn:
-        score += 20
+        score += 30
 
-    # 3. Banglish / English title matches (direct + phonetic)
+    # 3. Banglish / English title matches (direct + phonetic + consonant skeleton)
     for variant_raw in title_banglish:
         variant = normalize_text(variant_raw)
         variant_ph = normalize_latin_phonetic(variant)
+        variant_sk = consonant_skeleton(variant)
         if variant == q:
             score = max(score, 115)
         elif variant.startswith(q):
@@ -134,11 +191,14 @@ def score_book_match(book: Book, raw_query: str) -> int:
             score = max(score, 80)
         elif q_ph and q_ph in variant_ph:
             score = max(score, 64)
+        elif q_sk and len(q_sk) >= 3 and q_sk in variant_sk:
+            score = max(score, 58)
 
-    # 4. Banglish / English author matches (direct + phonetic)
+    # 4. Banglish / English author matches (direct + phonetic + consonant skeleton)
     for variant_raw in author_banglish:
         variant = normalize_text(variant_raw)
         variant_ph = normalize_latin_phonetic(variant)
+        variant_sk = consonant_skeleton(variant)
         if variant == q:
             score = max(score, 95)
         elif variant.startswith(q):
@@ -149,20 +209,45 @@ def score_book_match(book: Book, raw_query: str) -> int:
             score = max(score, 68)
         elif q_ph and q_ph in variant_ph:
             score = max(score, 54)
+        elif q_sk and len(q_sk) >= 3 and q_sk in variant_sk:
+            score = max(score, 48)
+
+    # 4b. Banglish / English category & publisher matches
+    for variant_raw in category_banglish:
+        variant = normalize_text(variant_raw)
+        variant_ph = normalize_latin_phonetic(variant)
+        variant_sk = consonant_skeleton(variant)
+        if variant == q or (q_ph and variant_ph == q_ph):
+            score = max(score, 42)
+        elif q in variant or (q_ph and q_ph in variant_ph) or (q_sk and len(q_sk) >= 3 and q_sk in variant_sk):
+            score = max(score, 34)
+
+    for variant_raw in publisher_banglish:
+        variant = normalize_text(variant_raw)
+        variant_ph = normalize_latin_phonetic(variant)
+        variant_sk = consonant_skeleton(variant)
+        if variant == q or (q_ph and variant_ph == q_ph):
+            score = max(score, 40)
+        elif q in variant or (q_ph and q_ph in variant_ph) or (q_sk and len(q_sk) >= 3 and q_sk in variant_sk):
+            score = max(score, 30)
 
     # 5. Multi-word token & typo-tolerant matching across all searchable fields
     if score == 0 and tokens:
-        haystack_parts = [title_bn, author_bn, category_bn]
+        haystack_parts = [title_bn, author_bn, category_bn, publisher_bn]
         haystack_parts.extend(normalize_text(v) for v in title_banglish)
         haystack_parts.extend(normalize_text(v) for v in author_banglish)
+        haystack_parts.extend(normalize_text(v) for v in category_banglish)
+        haystack_parts.extend(normalize_text(v) for v in publisher_banglish)
         haystack_raw = ' '.join(p for p in haystack_parts if p)
         haystack_ph = normalize_latin_phonetic(haystack_raw)
+        haystack_sk = consonant_skeleton(haystack_raw)
         haystack_words = [w for w in haystack_ph.split(' ') if w]
 
         matched = 0.0
         for tok in tokens:
             tok_ph = normalize_latin_phonetic(tok)
-            if tok in haystack_raw or (tok_ph and tok_ph in haystack_ph):
+            tok_sk = consonant_skeleton(tok)
+            if tok in haystack_raw or (tok_ph and tok_ph in haystack_ph) or (tok_sk and len(tok_sk) >= 3 and tok_sk in haystack_sk):
                 matched += 1.0
             elif tok_ph and len(tok_ph) >= 4:
                 if any(len(w) >= 4 and bounded_edit_distance(tok_ph, w) <= 1 for w in haystack_words):

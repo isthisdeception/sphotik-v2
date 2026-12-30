@@ -270,3 +270,21 @@ class LibraryStep3Tests(TestCase):
         self.assertContains(r_long, 'আরও পড়ুন')
         self.assertContains(r_long, 'id="bookSummaryModal"')
         self.assertContains(r_long, 'শব্দ64')
+
+    def test_banglish_search_matches_categories_publishers_and_auto_transliterated_books(self):
+        # Banglish category & publisher queries work out of the box
+        uponyas_hits = search_books('uponyas')
+        self.assertTrue(any(b.category.slug == 'uponyas' for b in uponyas_hits))
+
+        # Newly added Bangla-only book with NO manual title_banglish/author_banglish still matches in Banglish!
+        cat = Category.objects.create(name_bn='ভ্রমণকাহিনি')
+        book = Book.objects.create(
+            title_bn='দেশে বিদেশে',
+            author_bn='সৈয়দ মুজতবা আলী',
+            publisher_bn='বিশ্বসাহিত্য কেন্দ্র',
+            category=cat,
+            mrp=350,
+        )
+        for q in ('deshe bideshe', 'dese bidese', 'mojtoba ali', 'vromonkahini', 'bhromon', 'bishwoshahitto'):
+            hits = search_books(q)
+            self.assertIn(book.id, [b.id for b in hits], f'Expected Banglish query "{q}" to match new book')

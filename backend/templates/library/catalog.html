@@ -43,7 +43,7 @@
           {% endif %}
         </div>
         <div class="col-lg-7">
-          <div class="sphotik-catalog-search">
+          <div class="sphotik-catalog-search" data-search-box="catalog" data-no-placeholder-anim>
             <i class="bi bi-search sphotik-catalog-search-icon" aria-hidden="true"></i>
             <input
               type="search"
@@ -54,12 +54,14 @@
               placeholder="বই বা লেখকের নাম লিখুন — বাংলা বা ইংরেজিতে..."
               aria-label="বই বা লেখকের নাম লিখুন"
               autocomplete="off"
+              data-search-input
             >
             {% if query %}
               <a href="{% url 'library:catalog' %}" class="sphotik-catalog-clear-btn" aria-label="অনুসন্ধান মুছুন">
                 <i class="bi bi-x-lg small" aria-hidden="true"></i>
               </a>
             {% endif %}
+            <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
           </div>
         </div>
       </div>
@@ -78,39 +80,98 @@
             <h2 class="h6 mb-0">বিষয়</h2>
             <a href="{% url 'library:catalog' %}" class="small text-muted-ink text-decoration-none">রিসেট</a>
           </div>
-          {% for cat in categories %}
-            <div class="form-check mb-2">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                name="category"
-                value="{{ cat.slug }}"
-                id="desk-cat-{{ cat.slug }}"
-                {% if cat.slug in selected_categories %}checked{% endif %}
-              >
-              <label class="form-check-label small" for="desk-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+          <input
+            type="search"
+            class="form-control form-control-sm mb-2"
+            placeholder="বিষয় খুঁজুন (বাংলা / Banglish)..."
+            aria-label="বিষয় খুঁজুন"
+            data-filter-search="desk-cat"
+          >
+          <div class="sphotik-filter-scroll" data-filter-list="desk-cat">
+            {% for cat in categories %}
+              <div class="form-check mb-2" data-filter-item data-search-terms="{{ cat.name_bn }} {{ cat.name_en }} {{ cat.slug }}">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="category"
+                  value="{{ cat.slug }}"
+                  id="desk-cat-{{ cat.slug }}"
+                  {% if cat.slug in selected_categories %}checked{% endif %}
+                >
+                <label class="form-check-label small" for="desk-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="sphotik-filter-group">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">লেখক</h2>
+            {% if selected_author_obj %}
+              <button type="button" class="btn btn-link btn-sm p-0 small text-muted-ink text-decoration-none" data-clear-radio="author">সব লেখক</button>
+            {% endif %}
+          </div>
+          <input
+            type="search"
+            class="form-control form-control-sm mb-2"
+            placeholder="লেখক খুঁজুন (বাংলা / Banglish)..."
+            aria-label="লেখক খুঁজুন"
+            data-filter-search="desk-author"
+          >
+          <div class="sphotik-filter-scroll" data-filter-list="desk-author">
+            <div class="form-check mb-2" data-filter-all>
+              <input class="form-check-input" type="radio" name="author" value="" id="desk-author-all" {% if not selected_author_obj %}checked{% endif %}>
+              <label class="form-check-label small" for="desk-author-all">সব লেখক</label>
             </div>
-          {% endfor %}
-        </div>
-
-        <div class="sphotik-filter-group">
-          <h2 class="h6 mb-2">লেখক</h2>
-          <select name="author" class="form-select form-select-sm" aria-label="লেখক নির্বাচন করুন">
-            <option value="">সব লেখক</option>
             {% for a in authors %}
-              <option value="{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}selected{% endif %}>{{ a.name_bn }}</option>
+              <div class="form-check mb-2" data-filter-item data-search-terms="{{ a.name_bn }} {{ a.name_en }} {{ a.slug }}">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="author"
+                  value="{{ a.slug }}"
+                  id="desk-author-{{ a.slug }}"
+                  {% if selected_author_obj and selected_author_obj.slug == a.slug %}checked{% endif %}
+                >
+                <label class="form-check-label small" for="desk-author-{{ a.slug }}">{{ a.name_bn }}</label>
+              </div>
             {% endfor %}
-          </select>
+          </div>
         </div>
 
         <div class="sphotik-filter-group">
-          <h2 class="h6 mb-2">প্রকাশনী</h2>
-          <select name="publisher" class="form-select form-select-sm" aria-label="প্রকাশনী নির্বাচন করুন">
-            <option value="">সব প্রকাশনী</option>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">প্রকাশনী</h2>
+            {% if selected_publisher_obj %}
+              <button type="button" class="btn btn-link btn-sm p-0 small text-muted-ink text-decoration-none" data-clear-radio="publisher">সব প্রকাশনী</button>
+            {% endif %}
+          </div>
+          <input
+            type="search"
+            class="form-control form-control-sm mb-2"
+            placeholder="প্রকাশনী খুঁজুন (বাংলা / Banglish)..."
+            aria-label="প্রকাশনী খুঁজুন"
+            data-filter-search="desk-pub"
+          >
+          <div class="sphotik-filter-scroll" data-filter-list="desk-pub">
+            <div class="form-check mb-2" data-filter-all>
+              <input class="form-check-input" type="radio" name="publisher" value="" id="desk-pub-all" {% if not selected_publisher_obj %}checked{% endif %}>
+              <label class="form-check-label small" for="desk-pub-all">সব প্রকাশনী</label>
+            </div>
             {% for p in publishers %}
-              <option value="{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}selected{% endif %}>{{ p.name_bn }}</option>
+              <div class="form-check mb-2" data-filter-item data-search-terms="{{ p.name_bn }} {{ p.name_en }} {{ p.slug }}">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="publisher"
+                  value="{{ p.slug }}"
+                  id="desk-pub-{{ p.slug }}"
+                  {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}checked{% endif %}
+                >
+                <label class="form-check-label small" for="desk-pub-{{ p.slug }}">{{ p.name_bn }}</label>
+              </div>
             {% endfor %}
-          </select>
+          </div>
         </div>
 
         <div class="sphotik-filter-group">
@@ -269,32 +330,67 @@
 
       <div class="sphotik-filter-group">
         <h3 class="h6 mb-2">বিষয়</h3>
-        {% for cat in categories %}
-          <div class="form-check mb-2">
-            <input class="form-check-input" type="checkbox" name="category" value="{{ cat.slug }}" id="mob-cat-{{ cat.slug }}" {% if cat.slug in selected_categories %}checked{% endif %}>
-            <label class="form-check-label small" for="mob-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
-          </div>
-        {% endfor %}
+        <input
+          type="search"
+          class="form-control form-control-sm mb-2"
+          placeholder="বিষয় খুঁজুন (বাংলা / Banglish)..."
+          aria-label="বিষয় খুঁজুন"
+          data-filter-search="mob-cat"
+        >
+        <div class="sphotik-filter-scroll" data-filter-list="mob-cat">
+          {% for cat in categories %}
+            <div class="form-check mb-2" data-filter-item data-search-terms="{{ cat.name_bn }} {{ cat.name_en }} {{ cat.slug }}">
+              <input class="form-check-input" type="checkbox" name="category" value="{{ cat.slug }}" id="mob-cat-{{ cat.slug }}" {% if cat.slug in selected_categories %}checked{% endif %}>
+              <label class="form-check-label small" for="mob-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+            </div>
+          {% endfor %}
+        </div>
       </div>
 
       <div class="sphotik-filter-group">
         <h3 class="h6 mb-2">লেখক</h3>
-        <select name="author" class="form-select form-select-sm" aria-label="লেখক নির্বাচন করুন">
-          <option value="">সব লেখক</option>
+        <input
+          type="search"
+          class="form-control form-control-sm mb-2"
+          placeholder="লেখক খুঁজুন (বাংলা / Banglish)..."
+          aria-label="লেখক খুঁজুন"
+          data-filter-search="mob-author"
+        >
+        <div class="sphotik-filter-scroll" data-filter-list="mob-author">
+          <div class="form-check mb-2" data-filter-all>
+            <input class="form-check-input" type="radio" name="author" value="" id="mob-author-all" {% if not selected_author_obj %}checked{% endif %}>
+            <label class="form-check-label small" for="mob-author-all">সব লেখক</label>
+          </div>
           {% for a in authors %}
-            <option value="{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}selected{% endif %}>{{ a.name_bn }}</option>
+            <div class="form-check mb-2" data-filter-item data-search-terms="{{ a.name_bn }} {{ a.name_en }} {{ a.slug }}">
+              <input class="form-check-input" type="radio" name="author" value="{{ a.slug }}" id="mob-author-{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}checked{% endif %}>
+              <label class="form-check-label small" for="mob-author-{{ a.slug }}">{{ a.name_bn }}</label>
+            </div>
           {% endfor %}
-        </select>
+        </div>
       </div>
 
       <div class="sphotik-filter-group">
         <h3 class="h6 mb-2">প্রকাশনী</h3>
-        <select name="publisher" class="form-select form-select-sm" aria-label="প্রকাশনী নির্বাচন করুন">
-          <option value="">সব প্রকাশনী</option>
+        <input
+          type="search"
+          class="form-control form-control-sm mb-2"
+          placeholder="প্রকাশনী খুঁজুন (বাংলা / Banglish)..."
+          aria-label="প্রকাশনী খুঁজুন"
+          data-filter-search="mob-pub"
+        >
+        <div class="sphotik-filter-scroll" data-filter-list="mob-pub">
+          <div class="form-check mb-2" data-filter-all>
+            <input class="form-check-input" type="radio" name="publisher" value="" id="mob-pub-all" {% if not selected_publisher_obj %}checked{% endif %}>
+            <label class="form-check-label small" for="mob-pub-all">সব প্রকাশনী</label>
+          </div>
           {% for p in publishers %}
-            <option value="{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}selected{% endif %}>{{ p.name_bn }}</option>
+            <div class="form-check mb-2" data-filter-item data-search-terms="{{ p.name_bn }} {{ p.name_en }} {{ p.slug }}">
+              <input class="form-check-input" type="radio" name="publisher" value="{{ p.slug }}" id="mob-pub-{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}checked{% endif %}>
+              <label class="form-check-label small" for="mob-pub-{{ p.slug }}">{{ p.name_bn }}</label>
+            </div>
           {% endfor %}
-        </select>
+        </div>
       </div>
 
       <div class="sphotik-filter-group">
@@ -328,8 +424,95 @@
 <script>
   (function () {
     document.querySelectorAll('[data-auto-filter-form]').forEach(function (form) {
-      form.querySelectorAll('input[type="checkbox"], select').forEach(function (el) {
+      form.querySelectorAll('input[type="checkbox"], input[type="radio"], select').forEach(function (el) {
         el.addEventListener('change', function () { form.submit(); });
+      });
+    });
+
+    document.querySelectorAll('[data-clear-radio]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.getAttribute('data-clear-radio');
+        var form = btn.closest('form');
+        if (!form) return;
+        var allRadio = form.querySelector('input[type="radio"][name="' + name + '"][value=""]');
+        if (allRadio) {
+          allRadio.checked = true;
+          form.submit();
+        }
+      });
+    });
+
+    // Bangla + Banglish phonetic live filter for Category, Author, and Publisher lists
+    var BN_TRANSLIT = {
+      'অ':'o','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou',
+      'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou',
+      'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n',
+      'ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n',
+      'প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh',
+      'স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y','ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t',
+      'ং':'ng','ঃ':'h','ঁ':'','্':''
+    };
+
+    function translitBn(str) {
+      var src = String(str || '').replace(/্ব/g, '').replace(/্য/g, 'y');
+      var out = '';
+      for (var i = 0; i < src.length; i++) {
+        var ch = src[i];
+        out += Object.prototype.hasOwnProperty.call(BN_TRANSLIT, ch) ? BN_TRANSLIT[ch] : ch;
+      }
+      return out;
+    }
+
+    function normPhonetic(str) {
+      return translitBn(String(str || '').toLowerCase())
+        .replace(/chh/g, 'c').replace(/ph/g, 'f').replace(/bh/g, 'v')
+        .replace(/sh/g, 's').replace(/ch/g, 'c').replace(/kh/g, 'k')
+        .replace(/gh/g, 'g').replace(/th/g, 't').replace(/dh/g, 'd')
+        .replace(/rh/g, 'r').replace(/ee/g, 'i').replace(/oo/g, 'u')
+        .replace(/ou/g, 'o').replace(/y/g, 'i').replace(/w/g, 'o')
+        .replace(/(.)\1+/g, '$1')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    function skeleton(str) {
+      var ph = normPhonetic(str);
+      if (!ph) return '';
+      return ph.split(' ').map(function (w) {
+        var sk = w.replace(/[aeiou]/g, '').replace(/(.)\1+/g, '$1');
+        return sk.length >= 2 ? sk : w;
+      }).join(' ');
+    }
+
+    document.querySelectorAll('[data-filter-search]').forEach(function (inp) {
+      var key = inp.getAttribute('data-filter-search');
+      var list = document.querySelector('[data-filter-list="' + key + '"]');
+      if (!list) return;
+
+      var items = Array.from(list.querySelectorAll('[data-filter-item]')).map(function (el) {
+        var raw = (el.getAttribute('data-search-terms') || el.textContent || '').toLowerCase();
+        return { el: el, raw: raw, ph: normPhonetic(raw), sk: skeleton(raw) };
+      });
+      var allRow = list.querySelector('[data-filter-all]');
+
+      inp.addEventListener('input', function () {
+        var q = (inp.value || '').trim().toLowerCase();
+        var qPh = normPhonetic(q);
+        var qSk = skeleton(q);
+
+        if (allRow) allRow.classList.toggle('d-none', Boolean(q));
+
+        items.forEach(function (item) {
+          if (!q) {
+            item.el.classList.remove('d-none');
+            return;
+          }
+          var matched =
+            item.raw.indexOf(q) !== -1 ||
+            (qPh && item.ph.indexOf(qPh) !== -1) ||
+            (qSk && qSk.length >= 3 && item.sk.indexOf(qSk) !== -1);
+          item.el.classList.toggle('d-none', !matched);
+        });
       });
     });
   })();

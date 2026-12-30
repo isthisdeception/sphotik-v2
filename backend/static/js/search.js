@@ -127,6 +127,10 @@
           dropdown.classList.add('d-none');
           input.blur();
         } else if (e.key === 'Enter') {
+          if (box.getAttribute('data-search-box') === 'catalog') {
+            dropdown.classList.add('d-none');
+            return;
+          }
           var val = (input.value || '').trim();
           if (val) {
             e.preventDefault();
@@ -170,6 +174,7 @@
 
     var inputs = [];
     boxes.forEach(function (box) {
+      if (box.hasAttribute('data-no-placeholder-anim')) return;
       var inp = box.querySelector('[data-search-input]');
       if (inp) inputs.push(inp);
     });

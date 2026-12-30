@@ -88,13 +88,19 @@
       <ul class="nav justify-content-center align-items-center gap-1 flex-nowrap">
         <li class="nav-item dropdown">
           <a class="nav-link sphotik-nav-link dropdown-toggle {% if '/catalog/' in request.path or '/books/' in request.path %}active{% endif %}" href="/catalog/" role="button" data-bs-toggle="dropdown" aria-expanded="false">লাইব্রেরি</a>
-          <ul class="dropdown-menu">
-            <li><a class="dropdown-item fw-semibold" href="/catalog/">সব বই দেখুন</a></li>
-            <li><hr class="dropdown-divider my-1"></li>
-            {% for cat in nav_categories %}
-              <li><a class="dropdown-item" href="/catalog/?category={{ cat.slug }}">{{ cat.name_bn }}</a></li>
-            {% endfor %}
-          </ul>
+          <div class="dropdown-menu sphotik-mega-menu">
+            <div class="sphotik-mega-header">
+              <span class="eyebrow-label mb-0">বিষয়সমূহ</span>
+              <a class="small fw-semibold text-brand text-decoration-none" href="/catalog/">
+                সব বই দেখুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+              </a>
+            </div>
+            <div class="sphotik-mega-grid">
+              {% for cat in nav_categories %}
+                <a class="dropdown-item sphotik-mega-item" href="/catalog/?category={{ cat.slug }}">{{ cat.name_bn }}</a>
+              {% endfor %}
+            </div>
+          </div>
         </li>
         <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
         <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেশন</a></li>
@@ -192,7 +198,7 @@
     </ul>
     <hr class="editorial-rule my-2">
     <div class="eyebrow-label mt-2 mb-2 px-2">বিষয়সমূহ</div>
-    <div class="d-flex flex-wrap gap-1 px-2 mb-4">
+    <div class="sphotik-mobile-cat-cloud d-flex flex-wrap gap-1 px-2 mb-4">
       {% for cat in nav_categories %}
         <a href="/catalog/?category={{ cat.slug }}" class="sphotik-badge badge-neutral text-decoration-none">{{ cat.name_bn }}</a>
       {% endfor %}

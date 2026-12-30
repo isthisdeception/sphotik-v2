@@ -980,6 +980,66 @@ a:hover {
   color: var(--brand-dark);
 }
 
+/* 3-Column Library Categories Mega-Menu (scales cleanly to 30+ categories) */
+.sphotik-mega-menu {
+  width: min(620px, calc(100vw - 2rem));
+  padding: 0.75rem 0.85rem;
+  margin-top: 0.35rem !important;
+  box-shadow: 0 14px 36px rgba(15, 48, 36, 0.11);
+}
+
+.sphotik-mega-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.15rem 0.55rem 0.6rem;
+  margin-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-mega-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.15rem 0.35rem;
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sphotik-mega-item {
+  font-size: 0.875rem;
+  padding: 0.38rem 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sphotik-mobile-cat-cloud {
+  max-height: 195px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sphotik-filter-scroll {
+  max-height: 235px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.sphotik-filter-scroll::-webkit-scrollbar,
+.sphotik-mega-grid::-webkit-scrollbar,
+.sphotik-mobile-cat-cloud::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sphotik-filter-scroll::-webkit-scrollbar-thumb,
+.sphotik-mega-grid::-webkit-scrollbar-thumb,
+.sphotik-mobile-cat-cloud::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
 .modal-content,
 .offcanvas {
   background-color: var(--surface);
@@ -1347,22 +1407,63 @@ a:hover {
   padding: 0.8rem 1rem;
 }
 
+.sphotik-category-strip-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .sphotik-category-strip {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   overflow-x: auto;
-  padding-bottom: 0.25rem;
-  scrollbar-width: thin;
+  padding: 0.15rem 0;
+  width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .sphotik-category-strip::-webkit-scrollbar {
-  height: 4px;
+  display: none;
 }
 
-.sphotik-category-strip::-webkit-scrollbar-thumb {
-  background-color: var(--border-strong);
-  border-radius: var(--radius-pill);
+.sphotik-strip-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 48, 36, 0.1);
+  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sphotik-strip-arrow:hover {
+  background-color: var(--sage-tint);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.sphotik-strip-arrow-prev {
+  left: -14px;
+}
+
+.sphotik-strip-arrow-next {
+  right: -14px;
+}
+
+.sphotik-strip-arrow.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sphotik-category-pill {

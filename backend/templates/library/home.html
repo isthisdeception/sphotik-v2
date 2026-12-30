@@ -74,11 +74,19 @@
 
   <!-- 2. বিষয়ভিত্তিক দ্রুত নেভিগেশন স্ট্রিপ -->
   <section class="mb-5" aria-label="বইয়ের বিষয়সমূহ">
-    <div class="sphotik-category-strip">
-      <a href="{% url 'library:catalog' %}" class="sphotik-category-pill is-primary">সব বই</a>
-      {% for cat in categories %}
-        <a href="{% url 'library:catalog' %}?category={{ cat.slug }}" class="sphotik-category-pill">{{ cat.name_bn }}</a>
-      {% endfor %}
+    <div class="sphotik-category-strip-wrap">
+      <button type="button" class="sphotik-strip-arrow sphotik-strip-arrow-prev d-none d-md-inline-flex" data-cat-strip-prev aria-label="পূর্ববর্তী বিষয়">
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+      </button>
+      <div class="sphotik-category-strip" id="homeCategoryStrip">
+        <a href="{% url 'library:catalog' %}" class="sphotik-category-pill is-primary">সব বই</a>
+        {% for cat in categories %}
+          <a href="{% url 'library:catalog' %}?category={{ cat.slug }}" class="sphotik-category-pill">{{ cat.name_bn }}</a>
+        {% endfor %}
+      </div>
+      <button type="button" class="sphotik-strip-arrow sphotik-strip-arrow-next d-none d-md-inline-flex" data-cat-strip-next aria-label="পরবর্তী বিষয়">
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </button>
     </div>
   </section>
 
@@ -207,6 +215,27 @@
         if (linkEl) linkEl.href = btn.dataset.url;
       });
     });
+
+    // Category strip smooth left/right arrows
+    var strip = document.getElementById('homeCategoryStrip');
+    var prevBtn = document.querySelector('[data-cat-strip-prev]');
+    var nextBtn = document.querySelector('[data-cat-strip-next]');
+    if (strip && prevBtn && nextBtn) {
+      function syncStripArrows() {
+        var maxScroll = strip.scrollWidth - strip.clientWidth;
+        prevBtn.classList.toggle('is-hidden', strip.scrollLeft <= 4);
+        nextBtn.classList.toggle('is-hidden', maxScroll <= 4 || strip.scrollLeft >= maxScroll - 4);
+      }
+      prevBtn.addEventListener('click', function () {
+        strip.scrollBy({ left: -340, behavior: 'smooth' });
+      });
+      nextBtn.addEventListener('click', function () {
+        strip.scrollBy({ left: 340, behavior: 'smooth' });
+      });
+      strip.addEventListener('scroll', syncStripArrows, { passive: true });
+      window.addEventListener('resize', syncStripArrows, { passive: true });
+      syncStripArrows();
+    }
   })();
 </script>
 {% endblock %}
