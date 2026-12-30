@@ -1197,6 +1197,18 @@ a:hover {
   box-shadow: none;
 }
 
+.offcanvas.offcanvas-start {
+  --bs-offcanvas-width: min(78vw, 310px);
+  width: var(--bs-offcanvas-width);
+  max-width: 78vw;
+}
+
+.offcanvas.offcanvas-end {
+  --bs-offcanvas-width: min(84vw, 400px);
+  width: var(--bs-offcanvas-width);
+  max-width: 84vw;
+}
+
 .modal-content {
   border-radius: var(--radius-lg);
 }
@@ -2718,6 +2730,419 @@ a:hover {
   width: 72px;
   height: 72px;
   font-size: 1.75rem;
+}
+
+/* Interactive Circular Avatar Crop / Adjust Stage */
+.sphotik-crop-stage-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sphotik-crop-stage {
+  position: relative;
+  width: min(76vw, 300px);
+  height: min(76vw, 300px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--paper);
+  border: 1px solid var(--border-strong);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sphotik-crop-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.sphotik-crop-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sphotik-crop-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 9999px rgba(17, 24, 21, 0.56);
+  pointer-events: none;
+}
+
+.sphotik-crop-fallback {
+  width: 100%;
+  padding: 2rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background-color: var(--paper);
+  text-align: center;
+}
+
+.sphotik-crop-controls .form-range::-webkit-slider-thumb {
+  background-color: var(--brand);
+}
+
+.sphotik-crop-controls .form-range::-moz-range-thumb {
+  background-color: var(--brand);
+}
+
+/* 2-Card Editorial Profile Layout (Identity Card + Forest-Green Membership Pass) */
+.sphotik-profile-shell {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sphotik-id-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+}
+
+.sphotik-id-main {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.sphotik-id-card .sphotik-avatar-lg {
+  width: 78px;
+  height: 78px;
+  font-size: 1.85rem;
+}
+
+.sphotik-avatar-trigger {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.sphotik-avatar-cam-badge {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  color: var(--brand);
+  border: 1.5px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.sphotik-avatar-trigger:hover .sphotik-avatar-cam-badge {
+  background-color: var(--brand);
+  color: #FFFFFF;
+  border-color: var(--brand);
+  transform: scale(1.05);
+}
+
+.sphotik-profile-name {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.sphotik-profile-meta {
+  font-size: 0.94rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.sphotik-profile-email {
+  font-size: 0.88rem;
+  color: var(--muted);
+  opacity: 0.85;
+  margin-top: 0.08rem;
+}
+
+.sphotik-id-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+/* Card 2: Light Editorial Membership & Limit Card */
+.sphotik-pass-card {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.sphotik-pass-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding: 1.15rem 1.75rem;
+  font-size: 0.98rem;
+  background-color: #F3F7F4;
+}
+
+.sphotik-pass-limit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--ink);
+}
+
+.sphotik-pass-limit-label {
+  color: var(--brand);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sphotik-pass-validity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.sphotik-pass-muted {
+  color: var(--muted);
+}
+
+.sphotik-pass-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+.sphotik-pass-stat {
+  text-align: center;
+  padding: 1.1rem 0.6rem;
+}
+
+.sphotik-pass-stat:not(:last-child) {
+  border-right: 1px solid var(--border);
+}
+
+.sphotik-pass-stat-num {
+  font-family: var(--font-serif-bn);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.sphotik-pass-stat-label {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.sphotik-pass-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--paper);
+}
+
+.sphotik-pass-footer-text {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+
+.sphotik-profile-shell .h6 {
+  font-size: 1.1rem;
+}
+
+.sphotik-profile-tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  gap: 0.4rem;
+}
+
+.sphotik-profile-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.85rem 1.4rem;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sphotik-profile-tab:hover {
+  color: var(--ink);
+}
+
+.sphotik-profile-tab.active {
+  color: var(--brand);
+  font-weight: 600;
+  border-bottom-color: var(--brand);
+}
+
+.sphotik-tab-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.12rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--paper);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.sphotik-profile-tab.active .sphotik-tab-count {
+  background-color: rgba(21, 65, 49, 0.08);
+  color: var(--brand);
+  border-color: rgba(21, 65, 49, 0.18);
+}
+
+.sphotik-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sphotik-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+}
+
+.sphotik-history-row:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-history-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sphotik-history-meta {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (max-width: 575.98px) {
+  .sphotik-id-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.15rem;
+    gap: 0.95rem;
+  }
+
+  .sphotik-id-main {
+    gap: 0.9rem;
+  }
+
+  .sphotik-id-card .sphotik-avatar-lg {
+    width: 64px;
+    height: 64px;
+    font-size: 1.5rem;
+  }
+
+  .sphotik-avatar-cam-badge {
+    width: 22px;
+    height: 22px;
+    font-size: 0.66rem;
+  }
+
+  .sphotik-profile-name {
+    font-size: 1.3rem;
+  }
+
+  .sphotik-profile-meta {
+    font-size: 0.88rem;
+  }
+
+  .sphotik-profile-email {
+    font-size: 0.82rem;
+  }
+
+  .sphotik-id-actions {
+    width: 100%;
+  }
+
+  .sphotik-id-actions > button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .sphotik-pass-top {
+    padding: 1.1rem 1.15rem;
+    font-size: 0.94rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .sphotik-pass-stat {
+    padding: 0.95rem 0.4rem;
+  }
+
+  .sphotik-pass-stat-num {
+    font-size: 1.5rem;
+  }
+
+  .sphotik-pass-stat-label {
+    font-size: 0.84rem;
+  }
+
+  .sphotik-pass-footer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 0.95rem 1.15rem;
+    gap: 0.7rem;
+  }
+
+  .sphotik-pass-footer-text {
+    font-size: 0.9rem;
+  }
+
+  .sphotik-profile-tab {
+    flex: 1;
+    padding: 0.8rem 0.45rem;
+    font-size: 0.94rem;
+  }
+
+  .sphotik-history-row {
+    padding: 1rem 1.15rem;
+  }
+
+  .sphotik-history-title {
+    font-size: 0.96rem;
+  }
+
+  .sphotik-history-meta {
+    font-size: 0.85rem;
+  }
 }
 
 /* --------------------------------------------------------------------------

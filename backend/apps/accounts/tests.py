@@ -313,3 +313,64 @@ class AccountsStep2Tests(TestCase):
                 'next': '/',
             })
             self.assertRedirects(login_resp, '/')
+
+    def test_profile_avatar_10mb_limit_ajax_upload_and_profile_update_modal(self):
+        with override_settings(MEDIA_ROOT=self.temp_media):
+            user = User.objects.create_user(
+                email='cropper@sphotik.com',
+                phone='01755667788',
+                password='password123',
+                full_name_bn='তানভীর আহমেদ',
+                district_bn='ঢাকা',
+                email_verified=True,
+            )
+            self.client.force_login(user)
+
+            # Profile page includes crop modal & visible Profile Update button/modal
+            prof_resp = self.client.get(reverse('accounts:profile'))
+            self.assertEqual(prof_resp.status_code, 200)
+            self.assertContains(prof_resp, 'id="avatarCropModal"')
+            self.assertContains(prof_resp, 'id="profileUpdateModal"')
+            self.assertContains(prof_resp, 'প্রোফাইল আপডেট করুন')
+
+            # Files over 10 MB are rejected with 400 JSON on AJAX upload
+            oversized = SimpleUploadedFile(
+                'too_big.jpg',
+                b'x' * (10 * 1024 * 1024 + 1024),
+                content_type='image/jpeg',
+            )
+            r_big = self.client.post(
+                reverse('accounts:profile_avatar'),
+                {'action': 'upload', 'profile_image': oversized},
+                HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            )
+            self.assertEqual(r_big.status_code, 400)
+            big_json = r_big.json()
+            self.assertFalse(big_json['ok'])
+            self.assertIn('10 MB', big_json['message_bn'])
+
+            # Valid image via AJAX is compressed to WebP and saved to DB
+            r_ok = self.client.post(
+                reverse('accounts:profile_avatar'),
+                {'action': 'upload', 'profile_image': make_test_image(width=1200, height=900, fmt='PNG')},
+                HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            )
+            self.assertEqual(r_ok.status_code, 200)
+            ok_json = r_ok.json()
+            self.assertTrue(ok_json['ok'])
+            self.assertGreaterEqual(ok_json['size_kb'], 1)
+            user.refresh_from_db()
+            self.assertTrue(user.profile_image.name.endswith('.webp'))
+
+            # Profile update modal submission updates info and redirects to /profile/
+            r_upd = self.client.post(reverse('accounts:profile_update'), {
+                'full_name_bn': 'তানভীর হাসান',
+                'phone': '01811223344',
+                'district_bn': 'চট্টগ্রাম',
+                'next': reverse('accounts:profile'),
+            })
+            self.assertRedirects(r_upd, reverse('accounts:profile'))
+            user.refresh_from_db()
+            self.assertEqual(user.full_name_bn, 'তানভীর হাসান')
+            self.assertEqual(user.phone, '01811223344')
+            self.assertEqual(user.district_bn, 'চট্টগ্রাম')

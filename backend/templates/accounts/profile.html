@@ -4,495 +4,582 @@
 {% block title %}আমার প্রোফাইল — SPHOTIK{% endblock %}
 
 {% block content %}
-<div class="container sphotik-container py-4 py-md-5">
+<div class="container sphotik-container py-3 py-md-5">
+  <div class="sphotik-profile-shell">
 
-  <!-- 1. সদস্য পরিচিতি, প্রোফাইল ছবি ও সদস্যপদ সারাংশ কার্ড -->
-  <section class="mb-4">
-    <div class="sphotik-card overflow-hidden">
-      <div class="p-4 border-bottom">
-        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-          <div class="d-flex align-items-center gap-3 flex-wrap">
-            <!-- 72×72 সার্কুলার প্রোফাইল ছবি / বাংলা আদ্যক্ষর ফলব্যাক -->
-            <div class="position-relative">
-              {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='lg' %}
-            </div>
-            <div>
-              <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
-                <h1 class="h3 mb-0">{{ request.user.full_name_bn|default:request.user.username }}</h1>
-                {% if request.user.is_active_member %}
-                  <span class="sphotik-badge badge-sage"><i class="bi bi-check2-circle" aria-hidden="true"></i> সক্রিয় সদস্য</span>
-                {% elif request.user.membership_status == 'pending' %}
-                  <span class="sphotik-badge badge-amber"><i class="bi bi-clock" aria-hidden="true"></i> যাচাইকরণ অপেক্ষমাণ</span>
-                {% else %}
-                  <span class="sphotik-badge badge-neutral">{{ request.user.get_membership_status_display }}</span>
-                {% endif %}
-              </div>
-              <div class="small text-muted-ink d-flex flex-wrap gap-3 mb-2">
-                {% if request.user.phone %}<span><i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ request.user.phone|to_bn }}</span>{% endif %}
-                {% if request.user.email %}<span><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ request.user.email }}</span>{% endif %}
-                {% if request.user.district_bn %}<span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ request.user.district_bn }}</span>{% endif %}
-              </div>
+    <!-- Hidden Avatar Upload Form (triggered by avatar camera badge or update modal) -->
+    <form method="post" action="{% url 'accounts:profile_avatar' %}" enctype="multipart/form-data" id="avatarUploadForm" class="d-none">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="upload">
+      <input id="profileAvatarInput" name="profile_image" type="file" accept="image/*,.heic,.heif,.avif,.webp">
+    </form>
 
-              <!-- প্রোফাইল ছবি আপলোড / পরিবর্তন / মুছে ফেলা -->
-              <div class="d-flex flex-wrap align-items-center gap-2">
-                <form method="post" action="{% url 'accounts:profile_avatar' %}" enctype="multipart/form-data" id="avatarUploadForm" class="d-inline-flex align-items-center gap-2">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="upload">
-                  <label for="profileAvatarInput" class="btn btn-ghost btn-sm mb-0" style="cursor: pointer;">
-                    <i class="bi bi-camera" aria-hidden="true"></i>
-                    {% if request.user.profile_image %}ছবি পরিবর্তন করুন{% else %}প্রোফাইল ছবি যুক্ত করুন{% endif %}
-                  </label>
-                  <input id="profileAvatarInput" name="profile_image" type="file" accept="image/*,.heic,.heif,.avif,.webp" class="d-none">
-                </form>
+    <!-- 1. ক্লিন পরিচয় কার্ড (শুধুমাত্র প্রোফাইল পরিচয় ও অ্যাকশন) -->
+    <section class="mb-3 mb-md-4">
+      <div class="sphotik-card sphotik-id-card">
+        <div class="sphotik-id-main">
+          <label for="profileAvatarInput" class="sphotik-avatar-trigger" title="প্রোফাইল ছবি পরিবর্তন করুন" aria-label="প্রোফাইল ছবি পরিবর্তন করুন">
+            {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='lg' %}
+            <span class="sphotik-avatar-cam-badge" aria-hidden="true">
+              <i class="bi bi-camera-fill"></i>
+            </span>
+          </label>
 
-                {% if request.user.profile_image %}
-                  <form method="post" action="{% url 'accounts:profile_avatar' %}" class="d-inline">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="remove">
-                    <button type="submit" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small">ছবি মুছুন</button>
-                  </form>
-                {% endif %}
-
-                {% if has_donor_profile %}
-                  <span class="small text-muted-ink">· দাতা তালিকাতেও এই ছবিটি প্রদর্শিত হবে</span>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-
-          <div class="align-self-start align-self-md-center">
-            <form method="post" action="{% url 'accounts:logout' %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-ghost btn-sm">
-                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> লগআউট
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <!-- সদস্যপদ মেটাডাটা স্ট্রিপ -->
-      <div class="row g-0 border-bottom bg-paper">
-        <div class="col-md-4 profile-metric-cell">
-          <div class="small text-muted-ink">সদস্যপদের ধরন</div>
-          <div class="fw-semibold small text-ink">
-            {% if request.user.membership_path %}{{ request.user.get_membership_path_display }}{% else %}এখনো আবেদন করা হয়নি{% endif %}
-          </div>
-        </div>
-        <div class="col-md-4 profile-metric-cell">
-          <div class="small text-muted-ink">মেয়াদ</div>
-          <div class="fw-semibold small text-ink">
-            {% if request.user.is_active_member and request.user.membership_started_at %}
-              শুরু: {{ request.user.membership_started_at|format_date_bn }} · শেষ: {{ request.user.membership_expires_at|format_date_bn }} (3 বছর)
-            {% elif request.user.membership_status == 'pending' %}
-              যাচাইয়ের পর 3 বছর মেয়াদ শুরু হবে
-            {% else %}
-              —
-            {% endif %}
-          </div>
-        </div>
-        <div class="col-md-4 profile-metric-cell">
-          <div class="small text-muted-ink">ধার নেওয়ার সীমা</div>
-          <div class="fw-semibold small text-ink">
-            {% if request.user.is_active_member %}
-              {{ request.user.effective_borrow_limit|format_bdt }} পর্যন্ত · সর্বোচ্চ {{ request.user.max_borrow_books|to_bn }} টি বই
-            {% else %}
-              —
-            {% endif %}
-          </div>
-        </div>
-      </div>
-
-      <!-- 3টি পরিচ্ছন্ন পরিসংখ্যান ঘর -->
-      <div class="row g-0">
-        <div class="col-md-4 profile-metric-cell">
-          <div class="small text-muted-ink mb-1">আজ পর্যন্ত মোট ধার নেওয়া বই</div>
-          <div class="h3 mb-0 text-ink">{{ lifetime_borrowed_count|to_bn }} টি</div>
-        </div>
-        <div class="col-md-4 profile-metric-cell">
-          <div class="small text-muted-ink mb-1">বর্তমানে আপনার কাছে আছে</div>
-          <div class="h3 mb-0 text-brand">{{ currently_held_count|to_bn }} টি</div>
-        </div>
-        <div class="col-md-4 profile-metric-cell">
-          <div class="small text-muted-ink mb-1">মোট কেনা নতুন বই</div>
-          <div class="h3 mb-0 text-ink">{{ total_purchased_count|to_bn }} টি</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. বর্তমানে ধার নেওয়া বই — 5 ধাপের জার্নি কার্ড -->
-  <section class="mb-5">
-    {% if not request.user.is_active_member %}
-      <div class="sphotik-card p-4">
-        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-          <div>
-            {% if pending_app %}
-              <span class="sphotik-badge badge-amber mb-2"><i class="bi bi-clock" aria-hidden="true"></i> অ্যাডমিন যাচাইকরণ অপেক্ষমাণ</span>
-              <h2 class="h5 mb-1">আপনার সদস্যপদের আবেদনটি পর্যালোচনাধীন রয়েছে</h2>
-              <p class="small text-muted-ink mb-0">
-                আবেদন নম্বর: {{ pending_app.application_code|to_bn }} · মাধ্যম: {{ pending_app.get_path_display }}। অ্যাডমিন অনুমোদনের পর থেকেই বই ধার নিতে পারবেন।
-              </p>
-            {% else %}
-              <h2 class="h5 mb-1">আপনার সদস্যপদ এখনো সক্রিয় হয়নি</h2>
-              <p class="small text-muted-ink mb-0">বই প্রদান অথবা লাইব্রেরি উন্নয়ন তহবিলে অবদান রেখে 3 বছরের সদস্যপদ নিন।</p>
-            {% endif %}
-          </div>
-          <a href="{% url 'memberships:membership' %}" class="btn btn-sphotik-outline btn-sm flex-shrink-0">
-            {% if pending_app %}আবেদনের বিবরণ দেখুন{% else %}সদস্য হোন{% endif %}
-          </a>
-        </div>
-      </div>
-
-    {% elif not active_loan %}
-      <div class="sphotik-card p-4 p-md-5 text-center">
-        <i class="bi bi-book fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
-        <h2 class="h5 mb-1">এই মুহূর্তে আপনার কাছে কোনো ধারের বই নেই</h2>
-        <p class="small text-muted-ink mb-3">লাইব্রেরি থেকে আপনার সীমার মধ্যে একসাথে সর্বোচ্চ {{ request.user.max_borrow_books|to_bn }} টি বই ধার নিতে পারবেন।</p>
-        <a href="{% url 'library:catalog' %}" class="btn btn-sphotik btn-sm btn-pill">লাইব্রেরি ঘুরে দেখুন</a>
-      </div>
-
-    {% else %}
-      <div class="sphotik-card p-4">
-        <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-2 pb-3 mb-4 border-bottom">
-          <div>
-            <p class="eyebrow-label mb-1">বর্তমানে ধার নেওয়া বই · {{ active_loan.order_code|to_bn }}</p>
-            <h2 class="h4 mb-1">{{ active_loan.get_status_display }}</h2>
-            <div class="small text-muted-ink">{{ active_loan.courier_tracking_info }}</div>
-          </div>
-          {% if active_loan.due_date %}
-            <div class="text-md-end">
-              <span class="sphotik-badge badge-amber">
-                <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                জমা দেওয়ার শেষ তারিখ: {{ active_loan.due_date|format_date_bn }}
-                {% if active_loan.days_remaining is not None %}
-                  {% if active_loan.days_remaining >= 0 %}
-                    · {{ active_loan.days_remaining|to_bn }} দিন বাকি
-                  {% else %}
-                    · সময় অতিক্রান্ত
-                  {% endif %}
-                {% endif %}
-              </span>
-            </div>
-          {% endif %}
-        </div>
-
-        <!-- 5 ধাপের প্রগ্রেস স্টেপার -->
-        <div class="loan-stepper loan-stepper-track mb-4 pb-2">
-          {% for idx, label in loan_steps %}
-            <div class="loan-step {% if idx < active_loan.step_index %}is-done{% elif idx == active_loan.step_index %}is-current{% endif %}">
-              <span class="loan-step-dot">
-                {% if idx < active_loan.step_index %}
-                  <i class="bi bi-check2" aria-hidden="true"></i>
-                {% else %}
-                  {{ idx|to_bn }}
-                {% endif %}
-              </span>
-              <span>{{ label }}</span>
-            </div>
-          {% endfor %}
-        </div>
-
-        {% if active_loan.status == 'return_courier_assigned' %}
-          <div class="sphotik-notice small mb-3">
-            <i class="bi bi-truck me-1" aria-hidden="true"></i>
-            <strong>ফেরত কুরিয়ার নির্ধারিত হয়েছে</strong>
-            {% if active_loan.return_courier_info %}· {{ active_loan.return_courier_info }}{% endif %}
-          </div>
-        {% elif return_pickup %}
-          <div class="sphotik-notice small mb-3">
-            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
-            <strong>ফেরত পিকআপ অনুরোধ গৃহীত (কুরিয়ার নির্ধারণ অপেক্ষমাণ)</strong>
-            · তারিখ: {{ return_pickup.preferred_date|format_date_bn }} ({{ return_pickup.time_slot_bn }})
-          </div>
-        {% endif %}
-
-        {% if has_pending_renewal %}
-          <div class="sphotik-notice-amber small mb-3">
-            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
-            <strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে।</strong> লাইব্রেরি থেকে শীঘ্রই নতুন তারিখ জানিয়ে দেওয়া হবে।
-          </div>
-        {% endif %}
-
-        <!-- বর্তমানে হাতে থাকা বইয়ের তালিকা -->
-        <div class="border-top border-bottom mb-4">
-          {% for entry in active_loan.borrowed_books.all %}
-            <div class="held-book-row flex-wrap">
-              <div class="d-flex align-items-center gap-3 min-w-0">
-                <div class="cart-thumb">
-                  {% if entry.book %}
-                    {% include 'partials/book_cover.html' with book=entry.book size='sm' %}
-                  {% else %}
-                    <div class="book-cover-art book-cover-art-sm cover-forest"></div>
-                  {% endif %}
-                </div>
-                <div class="min-w-0">
-                  {% if entry.book %}
-                    <a href="{% url 'library:book_detail' entry.book.slug %}" class="fw-semibold text-ink d-block">{{ entry.title_bn_snapshot }}</a>
-                  {% else %}
-                    <div class="fw-semibold text-ink">{{ entry.title_bn_snapshot }}</div>
-                  {% endif %}
-                  <div class="small text-muted-ink">{{ entry.author_bn_snapshot }} · মূল দাম {{ entry.mrp_snapshot|format_bdt }}</div>
-                </div>
-              </div>
-              {% if BOOK_PURCHASE_ENABLED and entry.book and entry.book.is_buyable_in_stock %}
-                <button type="button" class="btn btn-sphotik-outline btn-sm" data-buy-book-id="{{ entry.book.id }}">
-                  নতুন কপি কিনুন ({{ entry.book.sale_price|format_bdt }})
-                </button>
-              {% endif %}
-            </div>
-          {% endfor %}
-        </div>
-
-        <!-- অ্যাকশন বার -->
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div class="d-flex flex-wrap gap-2">
-            {% if return_pickup %}
-              <button type="button" class="btn btn-sphotik btn-pill" disabled>
-                <i class="bi bi-check2" aria-hidden="true"></i> ফেরত পিকআপ অনুরোধ গৃহীত
-              </button>
-            {% else %}
-              <button type="button" class="btn btn-sphotik btn-pill" data-bs-toggle="modal" data-bs-target="#returnPickupModal">
-                <i class="bi bi-box-arrow-in-left" aria-hidden="true"></i> বই ফেরত দেওয়ার অনুরোধ করুন
-              </button>
-            {% endif %}
-
-            {% if has_pending_renewal %}
-              <button type="button" class="btn btn-sphotik-outline btn-pill" disabled>রিনিউ অনুরোধ পাঠানো হয়েছে</button>
-            {% else %}
-              <button type="button" class="btn btn-sphotik-outline btn-pill" data-bs-toggle="modal" data-bs-target="#renewLoanModal">
-                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> সময় বাড়ানোর অনুরোধ (রিনিউ)
-              </button>
-            {% endif %}
-          </div>
-          {% if BOOK_PURCHASE_ENABLED %}
-            <span class="small text-muted-ink">নতুন কপি নিলে ফেরত কুরিয়ার বা পরের অর্ডারে ৳0 ডেলিভারিতে পাবেন</span>
-          {% endif %}
-        </div>
-      </div>
-    {% endif %}
-  </section>
-
-  <!-- 3. সেকশন পিলস (ইতিহাস · সংরক্ষিত বই · ঠিকানা ও তথ্য) -->
-  <section aria-label="প্রোফাইল বিভাগসমূহ">
-    <div class="nav nav-pills-sphotik mb-4" role="tablist">
-      <button type="button" class="nav-link {% if active_tab == 'history' %}active{% endif %}" data-profile-tab="history" role="tab">ইতিহাস</button>
-      <button type="button" class="nav-link {% if active_tab == 'saved' %}active{% endif %}" data-profile-tab="saved" role="tab">সংরক্ষিত বই</button>
-      <button type="button" class="nav-link {% if active_tab == 'account' %}active{% endif %}" data-profile-tab="account" role="tab">ঠিকানা ও তথ্য</button>
-    </div>
-
-    <!-- ট্যাব 1: ইতিহাস -->
-    <div id="profileTabHistory" class="{% if active_tab != 'history' %}d-none{% endif %} d-flex flex-column gap-4">
-      <div class="sphotik-card overflow-hidden">
-        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
-          <h2 class="h6 mb-0">পূর্ববর্তী ধারের ইতিহাস</h2>
-          <span class="small text-muted-ink">{{ past_loan_books|length|to_bn }} টি বই</span>
-        </div>
-        {% if past_loan_books %}
-          <div class="table-responsive">
-            <table class="table sphotik-table">
-              <thead><tr><th>তারিখ</th><th>বইয়ের নাম</th><th>ফেরতের তারিখ</th><th class="text-end">অবস্থা</th></tr></thead>
-              <tbody>
-                {% for item in past_loan_books %}
-                  <tr>
-                    <td class="small text-muted-ink text-nowrap">{{ item.order.ordered_at|format_date_bn }}</td>
-                    <td>
-                      {% if item.book %}
-                        <a href="{% url 'library:book_detail' item.book.slug %}" class="fw-medium text-ink d-block">{{ item.title_bn_snapshot }}</a>
-                      {% else %}
-                        <span class="fw-medium text-ink d-block">{{ item.title_bn_snapshot }}</span>
-                      {% endif %}
-                      <span class="small text-muted-ink">{{ item.author_bn_snapshot }}</span>
-                    </td>
-                    <td class="small text-muted-ink text-nowrap">
-                      {% if item.order.completed_at %}{{ item.order.completed_at|format_date_bn }}{% else %}—{% endif %}
-                    </td>
-                    <td class="text-end"><span class="sphotik-badge badge-sage">ফেরত সম্পন্ন</span></td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <div class="p-4 text-center small text-muted-ink">এখনো কোনো পূর্ববর্তী ধারের ইতিহাস নেই।</div>
-        {% endif %}
-      </div>
-
-      {% if BOOK_PURCHASE_ENABLED or purchased_books %}
-        <div class="sphotik-card overflow-hidden">
-          <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
-            <h2 class="h6 mb-0">কেনা নতুন বইয়ের তালিকা</h2>
-            <span class="small text-muted-ink">{{ purchased_books|length|to_bn }} টি অর্ডার আইটেম</span>
-          </div>
-          {% if purchased_books %}
-            <div class="table-responsive">
-              <table class="table sphotik-table">
-                <thead><tr><th>তারিখ</th><th>কেনা নতুন বই</th><th>ডেলিভারি</th><th class="text-end">পরিশোধিত</th></tr></thead>
-                <tbody>
-                  {% for p in purchased_books %}
-                    <tr>
-                      <td class="small text-muted-ink text-nowrap">{{ p.purchased_at|format_date_bn }}</td>
-                      <td>
-                        {% if p.book %}
-                          <a href="{% url 'library:book_detail' p.book.slug %}" class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
-                        {% else %}
-                          <span class="fw-medium text-ink d-block">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
-                        {% endif %}
-                        <span class="small text-muted-ink">{{ p.author_bn_snapshot }}</span>
-                      </td>
-                      <td class="small text-brand">ফ্রি (৳0)</td>
-                      <td class="text-end fw-semibold">{{ p.subtotal_bdt|format_bdt }}</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          {% else %}
-            <div class="p-4 text-center small text-muted-ink">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
-          {% endif %}
-        </div>
-      {% endif %}
-    </div>
-
-    <!-- ট্যাব 2: সংরক্ষিত বই -->
-    <div id="profileTabSaved" class="{% if active_tab != 'saved' %}d-none{% endif %}">
-      {% if saved_entries %}
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
-          {% for entry in saved_entries %}
-            <div class="col" data-saved-card="{{ entry.book.id }}">
-              <article class="book-card">
-                <a href="{% url 'library:book_detail' entry.book.slug %}" class="book-card-link">
-                  <div class="book-cover-frame mb-3">
-                    {% include 'partials/book_cover.html' with book=entry.book size='md' %}
-                  </div>
-                  <h3 class="book-card-title">{{ entry.book.title_bn }}</h3>
-                  <div class="book-card-author">{{ entry.book.author_bn }}</div>
-                </a>
-                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
-                  <span class="small fw-semibold">{{ entry.book.mrp|format_bdt }}</span>
-                  <button type="button" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small" data-unsave-url="{% url 'library:api_toggle_saved' entry.book.id %}" data-book-id="{{ entry.book.id }}">
-                    <i class="bi bi-x-lg" aria-hidden="true"></i> সরান
-                  </button>
-                </div>
-              </article>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="sphotik-card p-5 text-center">
-          <i class="bi bi-bookmark fs-2 text-muted-ink d-block mb-2" aria-hidden="true"></i>
-          <p class="fw-medium mb-1">কোনো বই সংরক্ষিত নেই</p>
-          <p class="small text-muted-ink mb-3">পছন্দের বইগুলো পরে পড়ার জন্য সংরক্ষণ করে রাখুন।</p>
-          <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-sm btn-pill">লাইব্রেরি দেখুন</a>
-        </div>
-      {% endif %}
-    </div>
-
-    <!-- ট্যাব 3: ঠিকানা ও তথ্য -->
-    <div id="profileTabAccount" class="{% if active_tab != 'account' %}d-none{% endif %}">
-      <div class="row g-4 align-items-start">
-        <div class="col-lg-7">
-          <div class="sphotik-card p-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <div>
-                <h2 class="h6 mb-0">সংরক্ষিত ডেলিভারি ঠিকানা</h2>
-                <div class="small text-muted-ink">সর্বোচ্চ 3 টি ঠিকানা সংরক্ষণ করা যাবে ({{ addresses|length|to_bn }}/3)</div>
-              </div>
-              {% if addresses|length < 3 %}
-                <button type="button" id="toggleProfAddrFormBtn" class="btn btn-sphotik-outline btn-sm">+ নতুন ঠিকানা</button>
+          <div class="min-w-0 flex-grow-1">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <h1 class="sphotik-profile-name mb-0">{{ request.user.full_name_bn|default:request.user.username }}</h1>
+              {% if request.user.is_active_member %}
+                <span class="sphotik-badge badge-sage">সক্রিয় সদস্য</span>
+              {% elif request.user.membership_status == 'pending' %}
+                <span class="sphotik-badge badge-amber">অপেক্ষমাণ</span>
+              {% else %}
+                <span class="sphotik-badge badge-neutral">{{ request.user.get_membership_status_display }}</span>
               {% endif %}
             </div>
 
-            <div class="d-flex flex-column gap-2">
-              {% for addr in addresses %}
-                <div class="p-3 border rounded bg-paper d-flex flex-column gap-1">
-                  <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                      <strong class="small text-ink">{{ addr.label_bn }}</strong>
-                      {% if addr.is_default %}<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">প্রধান ঠিকানা</span>{% endif %}
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                      {% if not addr.is_default %}
-                        <form method="post" action="{% url 'accounts:address_default' addr.id %}" class="d-inline">
-                          {% csrf_token %}
-                          <button type="submit" class="btn btn-link btn-sm p-0 text-brand text-decoration-none small">প্রধান করুন</button>
-                        </form>
-                      {% endif %}
-                      <form method="post" action="{% url 'accounts:address_delete' addr.id %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small">মুছুন</button>
-                      </form>
-                    </div>
-                  </div>
-                  <div class="small text-muted-ink">{{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}</div>
-                  <div class="small text-muted-ink">ফোন: {{ addr.phone|to_bn }}</div>
-                </div>
-              {% empty %}
-                <div class="small text-muted-ink">এখনো কোনো ডেলিভারি ঠিকানা সংরক্ষণ করা হয়নি।</div>
-              {% endfor %}
-            </div>
-
-            {% if addresses|length < 3 %}
-              <form method="post" action="{% url 'accounts:address_add' %}" id="profAddAddrForm" class="mt-3 pt-3 border-top d-none">
-                {% csrf_token %}
-                <div class="row g-2">
-                  <div class="col-sm-6">
-                    <label class="form-label small" for="profAddrLabel">ঠিকানার নাম</label>
-                    <input id="profAddrLabel" name="label_bn" type="text" class="form-control form-control-sm" placeholder="যেমন: বাসা বা অফিস" required>
-                  </div>
-                  <div class="col-sm-6">
-                    <label class="form-label small" for="profAddrDistrict">জেলা</label>
-                    <select id="profAddrDistrict" name="district_bn" class="form-select form-select-sm">
-                      {% for dist in districts %}<option value="{{ dist }}" {% if request.user.district_bn == dist %}selected{% endif %}>{{ dist }}</option>{% endfor %}
-                    </select>
-                  </div>
-                  <div class="col-sm-6">
-                    <label class="form-label small" for="profAddrArea">থানা / এলাকা</label>
-                    <input id="profAddrArea" name="area_bn" type="text" class="form-control form-control-sm" placeholder="যেমন: উত্তরা, মিরপুর" required>
-                  </div>
-                  <div class="col-sm-6">
-                    <label class="form-label small" for="profAddrPhone">ফোন নম্বর</label>
-                    <input id="profAddrPhone" name="phone" type="tel" class="form-control form-control-sm" value="{{ request.user.phone|default:'' }}" required>
-                  </div>
-                  <div class="col-12">
-                    <label class="form-label small" for="profAddrLine">বিস্তারিত ঠিকানা</label>
-                    <input id="profAddrLine" name="address_line_bn" type="text" class="form-control form-control-sm" placeholder="বাড়ি, রোড, ফ্ল্যাট নম্বর" required>
-                  </div>
-                  <div class="col-12 pt-1">
-                    <button type="submit" class="btn btn-sphotik btn-sm">ঠিকানা সংরক্ষণ করুন</button>
-                  </div>
-                </div>
-              </form>
+            {% if request.user.phone or request.user.district_bn %}
+              <div class="sphotik-profile-meta">
+                {% if request.user.phone %}{{ request.user.phone|to_bn }}{% endif %}{% if request.user.phone and request.user.district_bn %} · {% endif %}{% if request.user.district_bn %}{{ request.user.district_bn }}{% endif %}
+              </div>
+            {% endif %}
+            {% if request.user.email %}
+              <div class="sphotik-profile-email text-truncate">{{ request.user.email }}</div>
             {% endif %}
           </div>
         </div>
 
-        <div class="col-lg-5">
-          <form method="post" action="{% url 'accounts:profile_update' %}" class="sphotik-card p-4">
+        <div class="sphotik-id-actions">
+          <button type="button" class="btn btn-sphotik-outline btn-sm btn-pill px-3" data-bs-toggle="modal" data-bs-target="#profileUpdateModal">
+            <i class="bi bi-pencil" aria-hidden="true"></i>
+            <span>প্রোফাইল আপডেট</span>
+          </button>
+          <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
             {% csrf_token %}
-            <h2 class="h6 mb-3">ব্যক্তিগত তথ্য হালনাগাদ</h2>
-            <div class="mb-3">
-              <label for="profEditName" class="form-label">পূর্ণ নাম</label>
-              <input id="profEditName" name="full_name_bn" type="text" class="form-control" value="{{ request.user.full_name_bn }}" required>
-            </div>
-            <div class="mb-3">
-              <label for="profEditPhone" class="form-label">মোবাইল নম্বর</label>
-              <input id="profEditPhone" name="phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}">
-            </div>
-            <div class="mb-3">
-              <label for="profEditDistrict" class="form-label">জেলা</label>
-              <select id="profEditDistrict" name="district_bn" class="form-select">
-                {% for dist in districts %}<option value="{{ dist }}" {% if request.user.district_bn == dist %}selected{% endif %}>{{ dist }}</option>{% endfor %}
-              </select>
-            </div>
-            <button type="submit" class="btn btn-sphotik btn-sm btn-pill px-4">তথ্য সংরক্ষণ করুন</button>
+            <button type="submit" class="btn btn-ghost btn-sm btn-pill px-3" title="লগআউট" aria-label="লগআউট">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span class="d-none d-sm-inline">লগআউট</span>
+            </button>
           </form>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
+    <!-- 2. ফরেস্ট-গ্রিন মেম্বারশিপ, লিমিট, স্ট্যাটস ও "বই ধার নিন" কার্ড -->
+    <section class="mb-4">
+      <div class="sphotik-pass-card">
+        {% if request.user.is_active_member %}
+          <div class="sphotik-pass-top">
+            <div class="sphotik-pass-limit">
+              <span class="sphotik-pass-limit-label">Limit:</span>
+              <span><strong>{{ request.user.effective_borrow_limit|format_bdt }}</strong> মূল্যের সর্বোচ্চ <strong>{{ request.user.max_borrow_books|to_bn }} টি</strong> বই</span>
+            </div>
+            <div class="sphotik-pass-validity">
+              <span class="sphotik-pass-muted">মেয়াদ:</span>
+              <strong>
+                {% if request.user.membership_expires_at %}
+                  {{ request.user.membership_expires_at|format_date_bn }} পর্যন্ত
+                {% else %}
+                  নির্ধারিত হয়নি
+                {% endif %}
+              </strong>
+            </div>
+          </div>
+        {% elif pending_app %}
+          <div class="sphotik-pass-top">
+            <div class="sphotik-pass-limit">
+              <span>সদস্যপদের আবেদন (<strong>{{ pending_app.application_code|to_bn }}</strong>) যাচাইকরণ অপেক্ষমাণ</span>
+            </div>
+            <a href="{% url 'memberships:membership' %}" class="btn btn-sphotik btn-sm btn-pill px-3 flex-shrink-0">
+              আবেদনের বিবরণ <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+          </div>
+        {% else %}
+          <div class="sphotik-pass-top">
+            <div class="sphotik-pass-limit">
+              <span>৩ বছরের সদস্যপদ নিয়ে পছন্দের বই ধার নিন</span>
+            </div>
+            <a href="{% url 'memberships:membership' %}" class="btn btn-sphotik btn-sm btn-pill px-3 flex-shrink-0">
+              সদস্য হোন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+          </div>
+        {% endif %}
+
+        <!-- ৩-কলাম স্ট্যাটস -->
+        <div class="sphotik-pass-stats">
+          <div class="sphotik-pass-stat">
+            <div class="sphotik-pass-stat-num">{{ lifetime_borrowed_count|to_bn }}</div>
+            <div class="sphotik-pass-stat-label">মোট ধার</div>
+          </div>
+          <div class="sphotik-pass-stat">
+            <div class="sphotik-pass-stat-num text-brand">{{ currently_held_count|to_bn }}</div>
+            <div class="sphotik-pass-stat-label">হাতে আছে</div>
+          </div>
+          <div class="sphotik-pass-stat">
+            <div class="sphotik-pass-stat-num">{{ total_purchased_count|to_bn }}</div>
+            <div class="sphotik-pass-stat-label">কেনা বই</div>
+          </div>
+        </div>
+
+        <!-- হাতে বই না থাকলে "বই ধার নিন" অ্যাকশন রো -->
+        {% if request.user.is_active_member and not active_loan %}
+          <div class="sphotik-pass-footer">
+            <span class="sphotik-pass-footer-text">বর্তমানে আপনার কাছে কোনো ধারের বই নেই</span>
+            <a href="{% url 'library:catalog' %}" class="btn btn-sphotik btn-sm btn-pill px-4 flex-shrink-0">
+              বই ধার নিন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- 3. বর্তমানে ধার নেওয়া বই (সক্রিয় ধার থাকলে পূর্ণ ট্র্যাকার) -->
+    {% if request.user.is_active_member and active_loan %}
+      <section class="mb-4">
+        <div class="sphotik-card p-3 p-md-4">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-2 pb-3 mb-3 border-bottom">
+              <div>
+                <p class="eyebrow-label mb-1">বর্তমানে ধার নেওয়া বই · {{ active_loan.order_code|to_bn }}</p>
+                <h2 class="h5 mb-1">{{ active_loan.get_status_display }}</h2>
+                {% if active_loan.courier_tracking_info %}
+                  <div class="small text-muted-ink">{{ active_loan.courier_tracking_info }}</div>
+                {% endif %}
+              </div>
+              {% if active_loan.due_date %}
+                <div class="text-sm-end">
+                  <span class="sphotik-badge badge-amber">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    শেষ তারিখ: {{ active_loan.due_date|format_date_bn }}
+                    {% if active_loan.days_remaining is not None %}
+                      {% if active_loan.days_remaining >= 0 %}
+                        · {{ active_loan.days_remaining|to_bn }} দিন বাকি
+                      {% else %}
+                        · সময় অতিক্রান্ত
+                      {% endif %}
+                    {% endif %}
+                  </span>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- প্রগ্রেস স্টেপার -->
+            <div class="loan-stepper loan-stepper-track mb-3 pb-2">
+              {% for idx, label in loan_steps %}
+                <div class="loan-step {% if idx < active_loan.step_index %}is-done{% elif idx == active_loan.step_index %}is-current{% endif %}">
+                  <span class="loan-step-dot">
+                    {% if idx < active_loan.step_index %}
+                      <i class="bi bi-check2" aria-hidden="true"></i>
+                    {% else %}
+                      {{ idx|to_bn }}
+                    {% endif %}
+                  </span>
+                  <span>{{ label }}</span>
+                </div>
+              {% endfor %}
+            </div>
+
+            {% if active_loan.status == 'return_courier_assigned' %}
+              <div class="sphotik-notice small mb-3">
+                <i class="bi bi-truck me-1" aria-hidden="true"></i>
+                <strong>ফেরত কুরিয়ার নির্ধারিত হয়েছে</strong>
+                {% if active_loan.return_courier_info %}· {{ active_loan.return_courier_info }}{% endif %}
+              </div>
+            {% elif return_pickup %}
+              <div class="sphotik-notice small mb-3">
+                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                <strong>ফেরত পিকআপ অনুরোধ গৃহীত</strong>
+                · {{ return_pickup.preferred_date|format_date_bn }} ({{ return_pickup.time_slot_bn }})
+              </div>
+            {% endif %}
+
+            {% if has_pending_renewal %}
+              <div class="sphotik-notice-amber small mb-3">
+                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                <strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে।</strong>
+              </div>
+            {% endif %}
+
+            <!-- বর্তমানে হাতে থাকা বইয়ের তালিকা -->
+            <div class="border-top border-bottom mb-3">
+              {% for entry in active_loan.borrowed_books.all %}
+                <div class="held-book-row flex-wrap">
+                  <div class="d-flex align-items-center gap-3 min-w-0">
+                    <div class="cart-thumb">
+                      {% if entry.book %}
+                        {% include 'partials/book_cover.html' with book=entry.book size='sm' %}
+                      {% else %}
+                        <div class="book-cover-art book-cover-art-sm cover-forest"></div>
+                      {% endif %}
+                    </div>
+                    <div class="min-w-0">
+                      {% if entry.book %}
+                        <a href="{% url 'library:book_detail' entry.book.slug %}" class="fw-semibold text-ink d-block small">{{ entry.title_bn_snapshot }}</a>
+                      {% else %}
+                        <div class="fw-semibold text-ink small">{{ entry.title_bn_snapshot }}</div>
+                      {% endif %}
+                      <div class="small text-muted-ink" style="font-size: 0.78rem;">{{ entry.author_bn_snapshot }} · {{ entry.mrp_snapshot|format_bdt }}</div>
+                    </div>
+                  </div>
+                  {% if BOOK_PURCHASE_ENABLED and entry.book and entry.book.is_buyable_in_stock %}
+                    <button type="button" class="btn btn-sphotik-outline btn-sm" data-buy-book-id="{{ entry.book.id }}">
+                      নতুন কপি ({{ entry.book.sale_price|format_bdt }})
+                    </button>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- অ্যাকশন বার -->
+            <div class="d-flex flex-wrap gap-2">
+              {% if return_pickup %}
+                <button type="button" class="btn btn-sphotik btn-sm btn-pill" disabled>
+                  <i class="bi bi-check2" aria-hidden="true"></i> ফেরত অনুরোধ গৃহীত
+                </button>
+              {% else %}
+                <button type="button" class="btn btn-sphotik btn-sm btn-pill" data-bs-toggle="modal" data-bs-target="#returnPickupModal">
+                  <i class="bi bi-box-arrow-in-left" aria-hidden="true"></i> বই ফেরত দিন
+                </button>
+              {% endif %}
+
+              {% if has_pending_renewal %}
+                <button type="button" class="btn btn-sphotik-outline btn-sm btn-pill" disabled>রিনিউ পাঠানো হয়েছে</button>
+              {% else %}
+                <button type="button" class="btn btn-sphotik-outline btn-sm btn-pill" data-bs-toggle="modal" data-bs-target="#renewLoanModal">
+                  <i class="bi bi-arrow-repeat" aria-hidden="true"></i> সময় বাড়ান (রিনিউ)
+                </button>
+              {% endif %}
+            </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- 3. অ্যাপ-স্টাইল আন্ডারলাইন ট্যাব (ইতিহাস · সংরক্ষিত · ঠিকানা) -->
+    <section aria-label="প্রোফাইল বিভাগসমূহ">
+      <div class="sphotik-profile-tabs mb-3 mb-md-4" role="tablist">
+        <button type="button" class="sphotik-profile-tab {% if active_tab == 'history' %}active{% endif %}" data-profile-tab="history" role="tab">
+          ইতিহাস
+          {% if past_loan_books %}<span class="sphotik-tab-count">{{ past_loan_books|length|to_bn }}</span>{% endif %}
+        </button>
+        <button type="button" class="sphotik-profile-tab {% if active_tab == 'saved' %}active{% endif %}" data-profile-tab="saved" role="tab">
+          সংরক্ষিত
+          {% if saved_entries %}<span class="sphotik-tab-count">{{ saved_entries|length|to_bn }}</span>{% endif %}
+        </button>
+        <button type="button" class="sphotik-profile-tab {% if active_tab == 'account' %}active{% endif %}" data-profile-tab="account" role="tab">
+          ঠিকানা
+          <span class="sphotik-tab-count">{{ addresses|length|to_bn }}/৩</span>
+        </button>
+      </div>
+
+      <!-- ট্যাব 1: ইতিহাস (মোবাইল-ফ্রেন্ডলি ক্লিন লিস্ট কার্ড — কোনো স্ক্রল টেবিল নেই) -->
+      <div id="profileTabHistory" class="{% if active_tab != 'history' %}d-none{% endif %} d-flex flex-column gap-3">
+        <div class="sphotik-card overflow-hidden">
+          <div class="px-3 px-md-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">পূর্ববর্তী ধারের ইতিহাস</h2>
+            <span class="small text-muted-ink">{{ past_loan_books|length|to_bn }} টি</span>
+          </div>
+          {% if past_loan_books %}
+            <div class="sphotik-history-list">
+              {% for item in past_loan_books %}
+                <div class="sphotik-history-row">
+                  <div class="min-w-0 flex-grow-1">
+                    {% if item.book %}
+                      <a href="{% url 'library:book_detail' item.book.slug %}" class="sphotik-history-title d-block text-truncate">{{ item.title_bn_snapshot }}</a>
+                    {% else %}
+                      <span class="sphotik-history-title d-block text-truncate">{{ item.title_bn_snapshot }}</span>
+                    {% endif %}
+                    <div class="sphotik-history-meta mt-1">{{ item.author_bn_snapshot }}</div>
+                    <div class="sphotik-history-meta" style="font-size: 0.84rem; opacity: 0.85;">
+                      {{ item.order.ordered_at|format_date_bn }}{% if item.order.completed_at %} → {{ item.order.completed_at|format_date_bn }}{% endif %}
+                    </div>
+                  </div>
+                  <span class="sphotik-badge badge-sage flex-shrink-0">ফেরত সম্পন্ন</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="p-4 text-center small text-muted-ink">এখনো কোনো পূর্ববর্তী ধারের ইতিহাস নেই।</div>
+          {% endif %}
+        </div>
+
+        {% if BOOK_PURCHASE_ENABLED or purchased_books %}
+          <div class="sphotik-card overflow-hidden">
+            <div class="px-3 px-md-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+              <h2 class="h6 mb-0">কেনা নতুন বই</h2>
+              <span class="small text-muted-ink">{{ purchased_books|length|to_bn }} টি</span>
+            </div>
+            {% if purchased_books %}
+              <div class="sphotik-history-list">
+                {% for p in purchased_books %}
+                  <div class="sphotik-history-row">
+                    <div class="min-w-0 flex-grow-1">
+                      {% if p.book %}
+                        <a href="{% url 'library:book_detail' p.book.slug %}" class="sphotik-history-title d-block text-truncate">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
+                      {% else %}
+                        <span class="sphotik-history-title d-block text-truncate">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
+                      {% endif %}
+                      <div class="sphotik-history-meta mt-1">{{ p.author_bn_snapshot }}</div>
+                      <div class="sphotik-history-meta" style="font-size: 0.84rem; opacity: 0.85;">{{ p.purchased_at|format_date_bn }}</div>
+                    </div>
+                    <span class="fw-semibold text-ink text-nowrap flex-shrink-0">{{ p.subtotal_bdt|format_bdt }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="p-4 text-center small text-muted-ink">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ট্যাব 2: সংরক্ষিত বই -->
+      <div id="profileTabSaved" class="{% if active_tab != 'saved' %}d-none{% endif %}">
+        {% if saved_entries %}
+          <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            {% for entry in saved_entries %}
+              <div class="col" data-saved-card="{{ entry.book.id }}">
+                <article class="book-card">
+                  <a href="{% url 'library:book_detail' entry.book.slug %}" class="book-card-link">
+                    <div class="book-cover-frame mb-3">
+                      {% include 'partials/book_cover.html' with book=entry.book size='md' %}
+                    </div>
+                    <h3 class="book-card-title">{{ entry.book.title_bn }}</h3>
+                    <div class="book-card-author">{{ entry.book.author_bn }}</div>
+                  </a>
+                  <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+                    <span class="small fw-semibold">{{ entry.book.mrp|format_bdt }}</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small" data-unsave-url="{% url 'library:api_toggle_saved' entry.book.id %}" data-book-id="{{ entry.book.id }}">
+                      <i class="bi bi-x-lg" aria-hidden="true"></i> সরান
+                    </button>
+                  </div>
+                </article>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sphotik-card p-4 text-center">
+            <i class="bi bi-bookmark fs-3 text-muted-ink d-block mb-2" aria-hidden="true"></i>
+            <p class="fw-medium small mb-1">কোনো বই সংরক্ষিত নেই</p>
+            <p class="small text-muted-ink mb-3">পছন্দের বইগুলো পরে পড়ার জন্য সংরক্ষণ করে রাখুন।</p>
+            <a href="{% url 'library:catalog' %}" class="btn btn-sphotik-outline btn-sm btn-pill">লাইব্রেরি দেখুন</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ট্যাব 3: সংরক্ষিত ডেলিভারি ঠিকানা -->
+      <div id="profileTabAccount" class="{% if active_tab != 'account' %}d-none{% endif %}">
+        <div class="sphotik-card p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <h2 class="h6 mb-0">ডেলিভারি ঠিকানা</h2>
+              <div class="sphotik-history-meta">সর্বোচ্চ ৩টি ঠিকানা সংরক্ষণ করা যাবে ({{ addresses|length|to_bn }}/৩)</div>
+            </div>
+            {% if addresses|length < 3 %}
+              <button type="button" id="toggleProfAddrFormBtn" class="btn btn-sphotik-outline btn-sm btn-pill">+ নতুন ঠিকানা</button>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-column gap-2">
+            {% for addr in addresses %}
+              <div class="p-3 border rounded bg-paper d-flex flex-column gap-1">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <strong class="small text-ink">{{ addr.label_bn }}</strong>
+                    {% if addr.is_default %}<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">প্রধান</span>{% endif %}
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    {% if not addr.is_default %}
+                      <form method="post" action="{% url 'accounts:address_default' addr.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm p-0 text-brand text-decoration-none small">প্রধান করুন</button>
+                      </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'accounts:address_delete' addr.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small">মুছুন</button>
+                    </form>
+                  </div>
+                </div>
+                <div class="sphotik-history-meta text-ink">{{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}</div>
+                <div class="sphotik-history-meta">ফোন: {{ addr.phone|to_bn }}</div>
+              </div>
+            {% empty %}
+              <div class="small text-muted-ink py-2">এখনো কোনো ডেলিভারি ঠিকানা সংরক্ষণ করা হয়নি।</div>
+            {% endfor %}
+          </div>
+
+          {% if addresses|length < 3 %}
+            <form method="post" action="{% url 'accounts:address_add' %}" id="profAddAddrForm" class="mt-3 pt-3 border-top d-none">
+              {% csrf_token %}
+              <div class="row g-2">
+                <div class="col-sm-6">
+                  <label class="form-label small" for="profAddrLabel">ঠিকানার নাম</label>
+                  <input id="profAddrLabel" name="label_bn" type="text" class="form-control form-control-sm" placeholder="যেমন: বাসা বা অফিস" required>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small" for="profAddrDistrict">জেলা</label>
+                  <select id="profAddrDistrict" name="district_bn" class="form-select form-select-sm">
+                    {% for dist in districts %}<option value="{{ dist }}" {% if request.user.district_bn == dist %}selected{% endif %}>{{ dist }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small" for="profAddrArea">থানা / এলাকা</label>
+                  <input id="profAddrArea" name="area_bn" type="text" class="form-control form-control-sm" placeholder="যেমন: উত্তরা, মিরপুর" required>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small" for="profAddrPhone">ফোন নম্বর</label>
+                  <input id="profAddrPhone" name="phone" type="tel" class="form-control form-control-sm" value="{{ request.user.phone|default:'' }}" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small" for="profAddrLine">বিস্তারিত ঠিকানা</label>
+                  <input id="profAddrLine" name="address_line_bn" type="text" class="form-control form-control-sm" placeholder="বাড়ি, রোড, ফ্ল্যাট নম্বর" required>
+                </div>
+                <div class="col-12 pt-1">
+                  <button type="submit" class="btn btn-sphotik btn-sm btn-pill px-4">ঠিকানা সংরক্ষণ করুন</button>
+                </div>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+  </div>
 </div>
+
+  <!-- মডাল: প্রোফাইল আপডেট করুন -->
+  <div class="modal fade" id="profileUpdateModal" tabindex="-1" aria-labelledby="profileUpdateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="post" action="{% url 'accounts:profile_update' %}" class="modal-content">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'accounts:profile' %}">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title h5 mb-0" id="profileUpdateModalLabel">প্রোফাইল আপডেট করুন</h2>
+            <div class="small text-muted-ink">আপনার ব্যক্তিগত তথ্য হালনাগাদ করুন</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex align-items-center justify-content-between gap-3 p-3 rounded border bg-paper mb-3">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              {% include 'partials/avatar.html' with avatar_url=request.user.get_avatar_url name=request.user.full_name_bn|default:request.user.username size='md' %}
+              <div class="min-w-0">
+                <div class="small fw-semibold text-ink">প্রোফাইল ছবি</div>
+                <div class="small text-muted-ink" style="font-size: 0.76rem;">
+                  সর্বোচ্চ 10 MB{% if has_donor_profile %} · দাতা তালিকাতেও দেখাবে{% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <button type="button" id="profileUpdatePickPhotoBtn" class="btn btn-ghost btn-sm">
+                <i class="bi bi-camera" aria-hidden="true"></i> পরিবর্তন
+              </button>
+              {% if request.user.profile_image %}
+                <button type="button" id="profileUpdateRemovePhotoBtn" class="btn btn-link btn-sm p-0 text-muted-ink text-decoration-none small">
+                  মুছুন
+                </button>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="modalEditName" class="form-label">পূর্ণ নাম</label>
+            <input id="modalEditName" name="full_name_bn" type="text" class="form-control" value="{{ request.user.full_name_bn }}" required>
+          </div>
+          {% if request.user.email %}
+            <div class="mb-3">
+              <label for="modalEditEmail" class="form-label">ইমেইল</label>
+              <input id="modalEditEmail" type="email" class="form-control" value="{{ request.user.email }}" disabled readonly>
+            </div>
+          {% endif %}
+          <div class="mb-3">
+            <label for="modalEditPhone" class="form-label">মোবাইল নম্বর</label>
+            <input id="modalEditPhone" name="phone" type="tel" class="form-control" value="{{ request.user.phone|default:'' }}" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="mb-0">
+            <label for="modalEditDistrict" class="form-label">জেলা</label>
+            <select id="modalEditDistrict" name="district_bn" class="form-select">
+              {% for dist in districts %}
+                <option value="{{ dist }}" {% if request.user.district_bn == dist %}selected{% endif %}>{{ dist }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">বাতিল</button>
+          <button type="submit" class="btn btn-sphotik btn-sm btn-pill px-4">আপডেট সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- মডাল: প্রোফাইল ছবি অ্যাডজাস্ট ও অপ্টিমাইজ -->
+  <div class="modal fade" id="avatarCropModal" tabindex="-1" aria-labelledby="avatarCropModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 mb-0" id="avatarCropModalLabel">Choose Profile Picture</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন" id="avatarCropCloseBtn"></button>
+        </div>
+        <div class="modal-body">
+          <div id="avatarCropError" class="alert alert-warning py-2 px-3 small d-none mb-3" role="alert"></div>
+
+          <div class="sphotik-crop-stage-wrap">
+            <div class="sphotik-crop-stage" id="avatarCropStage" aria-label="ছবি অ্যাডজাস্ট এলাকা">
+              <canvas id="avatarCropCanvas" class="sphotik-crop-canvas"></canvas>
+              <div class="sphotik-crop-mask" aria-hidden="true"></div>
+            </div>
+
+            <div id="avatarCropFallback" class="sphotik-crop-fallback d-none">
+              <i class="bi bi-image fs-2 text-brand d-block mb-2" aria-hidden="true"></i>
+              <div class="small fw-semibold text-ink mb-1" id="avatarCropFallbackName"></div>
+              <p class="small text-muted-ink mb-0">
+                এই ব্রাউজারে এই ফরম্যাটের প্রিভিউ সরাসরি দেখানো যায় না, তবে "ছবি ব্যবহার করুন" চাপলে সার্ভার থেকে স্বয়ংক্রিয়ভাবে ক্রপ, অপ্টিমাইজ ও কম্প্রেস হয়ে সংরক্ষিত হবে।
+              </p>
+            </div>
+          </div>
+
+          <div id="avatarCropControls" class="sphotik-crop-controls mt-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <button type="button" class="btn btn-icon btn-sm" id="avatarZoomOutBtn" aria-label="জুম আউট" title="জুম আউট">
+                <i class="bi bi-zoom-out" aria-hidden="true"></i>
+              </button>
+              <input
+                type="range"
+                class="form-range flex-grow-1"
+                id="avatarZoomRange"
+                min="1"
+                max="3"
+                step="0.02"
+                value="1"
+                aria-label="জুম মাত্রা"
+              >
+              <button type="button" class="btn btn-icon btn-sm" id="avatarZoomInBtn" aria-label="জুম ইন" title="জুম ইন">
+                <i class="bi bi-zoom-in" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-ghost btn-sm" id="avatarRotateBtn">
+                  <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> ঘোরান
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="avatarResetBtn">
+                  <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> রিসেট
+                </button>
+              </div>
+              <span class="small text-muted-ink" id="avatarFileMeta"></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal" id="avatarCropCancelBtn">বাতিল</button>
+          <button type="button" class="btn btn-sphotik btn-sm btn-pill px-4" id="avatarCropSaveBtn">
+            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>ছবি ব্যবহার করুন
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 {% if active_loan %}
   <!-- মডাল 1: বই ফেরত দেওয়ার অনুরোধ -->
@@ -582,13 +669,437 @@
 {% block extra_js %}
 <script>
   (function () {
-    // Auto-submit profile avatar immediately when user picks a photo
+    function getCookie(name) {
+      var m = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[2]) : '';
+    }
+
+    function formatSizeLabel(bytes) {
+      if (bytes >= 1024 * 1024) {
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+      return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    // ----------------------------------------------------------------------
+    // Profile Update Modal -> Trigger Photo Picker
+    // ----------------------------------------------------------------------
     var avatarInput = document.getElementById('profileAvatarInput');
     var avatarForm = document.getElementById('avatarUploadForm');
-    if (avatarInput && avatarForm) {
+    var pickPhotoFromUpdateBtn = document.getElementById('profileUpdatePickPhotoBtn');
+    var removePhotoFromUpdateBtn = document.getElementById('profileUpdateRemovePhotoBtn');
+    var profileUpdateModalEl = document.getElementById('profileUpdateModal');
+
+    if (pickPhotoFromUpdateBtn && avatarInput) {
+      pickPhotoFromUpdateBtn.addEventListener('click', function () {
+        if (profileUpdateModalEl && window.bootstrap && window.bootstrap.Modal) {
+          var inst = window.bootstrap.Modal.getInstance(profileUpdateModalEl);
+          if (inst) inst.hide();
+        }
+        setTimeout(function () { avatarInput.click(); }, 180);
+      });
+    }
+
+    if (removePhotoFromUpdateBtn && avatarForm) {
+      removePhotoFromUpdateBtn.addEventListener('click', function () {
+        var uploadUrl = avatarForm.getAttribute('action') || "{% url 'accounts:profile_avatar' %}";
+        var csrfInput = avatarForm.querySelector('input[name="csrfmiddlewaretoken"]');
+        var csrfToken = (csrfInput && csrfInput.value) || getCookie('csrftoken');
+        var fd = new FormData();
+        fd.append('csrfmiddlewaretoken', csrfToken);
+        fd.append('action', 'remove');
+        removePhotoFromUpdateBtn.disabled = true;
+        fetch(uploadUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
+          body: fd
+        }).then(function () {
+          window.location.reload();
+        }).catch(function () {
+          removePhotoFromUpdateBtn.disabled = false;
+        });
+      });
+    }
+
+    // ----------------------------------------------------------------------
+    // Interactive Avatar Crop / Adjust & Optimize Uploader (Max 10 MB)
+    // ----------------------------------------------------------------------
+    var MAX_AVATAR_BYTES = 10 * 1024 * 1024;
+    var cropModalEl = document.getElementById('avatarCropModal');
+    var stageEl = document.getElementById('avatarCropStage');
+    var canvasEl = document.getElementById('avatarCropCanvas');
+    var fallbackEl = document.getElementById('avatarCropFallback');
+    var fallbackNameEl = document.getElementById('avatarCropFallbackName');
+    var controlsEl = document.getElementById('avatarCropControls');
+    var errorEl = document.getElementById('avatarCropError');
+    var fileMetaEl = document.getElementById('avatarFileMeta');
+    var zoomRange = document.getElementById('avatarZoomRange');
+    var zoomOutBtn = document.getElementById('avatarZoomOutBtn');
+    var zoomInBtn = document.getElementById('avatarZoomInBtn');
+    var rotateBtn = document.getElementById('avatarRotateBtn');
+    var resetBtn = document.getElementById('avatarResetBtn');
+    var saveBtn = document.getElementById('avatarCropSaveBtn');
+    var cancelBtn = document.getElementById('avatarCropCancelBtn');
+    var closeBtn = document.getElementById('avatarCropCloseBtn');
+
+    var cropState = {
+      file: null,
+      objectUrl: null,
+      img: null,
+      canPreview: false,
+      zoom: 1,
+      rotDeg: 0,
+      offsetX: 0, // normalized in stage width units
+      offsetY: 0, // normalized in stage height units
+      dragging: false,
+      pointerId: null,
+      lastX: 0,
+      lastY: 0,
+      uploading: false
+    };
+
+    function showCropError(msg) {
+      if (!errorEl) return;
+      if (msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('d-none');
+      } else {
+        errorEl.textContent = '';
+        errorEl.classList.add('d-none');
+      }
+    }
+
+    function getEffectiveDims() {
+      if (!cropState.img) return { effW: 1, effH: 1 };
+      var w = cropState.img.naturalWidth || 1;
+      var h = cropState.img.naturalHeight || 1;
+      if (cropState.rotDeg % 180 !== 0) {
+        return { effW: h, effH: w };
+      }
+      return { effW: w, effH: h };
+    }
+
+    function clampOffsets() {
+      if (!cropState.img) return;
+      var dims = getEffectiveDims();
+      var baseScale = 1 / Math.min(dims.effW, dims.effH);
+      var drawEffW = dims.effW * baseScale * cropState.zoom;
+      var drawEffH = dims.effH * baseScale * cropState.zoom;
+      var maxOffX = Math.max(0, (drawEffW - 1) / 2);
+      var maxOffY = Math.max(0, (drawEffH - 1) / 2);
+      cropState.offsetX = Math.max(-maxOffX, Math.min(maxOffX, cropState.offsetX));
+      cropState.offsetY = Math.max(-maxOffY, Math.min(maxOffY, cropState.offsetY));
+    }
+
+    function drawCroppedToContext(ctx, size) {
+      if (!cropState.img) return;
+      var imgW = cropState.img.naturalWidth || 1;
+      var imgH = cropState.img.naturalHeight || 1;
+      var dims = getEffectiveDims();
+      var baseScale = 1 / Math.min(dims.effW, dims.effH);
+      var scalePx = baseScale * cropState.zoom * size;
+
+      ctx.save();
+      ctx.fillStyle = '#F7F6F2';
+      ctx.fillRect(0, 0, size, size);
+      ctx.translate(size / 2 + cropState.offsetX * size, size / 2 + cropState.offsetY * size);
+      ctx.rotate((cropState.rotDeg * Math.PI) / 180);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        cropState.img,
+        (-imgW * scalePx) / 2,
+        (-imgH * scalePx) / 2,
+        imgW * scalePx,
+        imgH * scalePx
+      );
+      ctx.restore();
+    }
+
+    function renderPreviewCanvas() {
+      if (!canvasEl || !stageEl || !cropState.canPreview || !cropState.img) return;
+      var cssSize = stageEl.clientWidth || 280;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var pxSize = Math.round(cssSize * dpr);
+      if (canvasEl.width !== pxSize || canvasEl.height !== pxSize) {
+        canvasEl.width = pxSize;
+        canvasEl.height = pxSize;
+      }
+      var ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+      clampOffsets();
+      drawCroppedToContext(ctx, pxSize);
+    }
+
+    function setZoom(newZoom) {
+      var clamped = Math.max(1, Math.min(3, newZoom));
+      var ratio = clamped / (cropState.zoom || 1);
+      cropState.zoom = clamped;
+      cropState.offsetX *= ratio;
+      cropState.offsetY *= ratio;
+      if (zoomRange) zoomRange.value = clamped.toFixed(2);
+      renderPreviewCanvas();
+    }
+
+    function resetTransform() {
+      cropState.zoom = 1;
+      cropState.rotDeg = 0;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      if (zoomRange) zoomRange.value = '1';
+      renderPreviewCanvas();
+    }
+
+    function cleanupObjectUrl() {
+      if (cropState.objectUrl) {
+        URL.revokeObjectURL(cropState.objectUrl);
+        cropState.objectUrl = null;
+      }
+    }
+
+    function setUploadingState(isUploading) {
+      cropState.uploading = isUploading;
+      if (saveBtn) {
+        saveBtn.disabled = isUploading;
+        saveBtn.innerHTML = isUploading
+          ? '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>অপ্টিমাইজ ও আপলোড হচ্ছে...'
+          : '<i class="bi bi-check2-circle me-1" aria-hidden="true"></i>ছবি ব্যবহার করুন';
+      }
+      if (cancelBtn) cancelBtn.disabled = isUploading;
+      if (closeBtn) closeBtn.disabled = isUploading;
+    }
+
+    function exportCroppedBlob(callback) {
+      var outSize = 512;
+      var offscreen = document.createElement('canvas');
+      offscreen.width = outSize;
+      offscreen.height = outSize;
+      var ctx = offscreen.getContext('2d');
+      if (!ctx) {
+        callback(cropState.file, cropState.file ? cropState.file.name : 'avatar.jpg');
+        return;
+      }
+      drawCroppedToContext(ctx, outSize);
+
+      offscreen.toBlob(function (webpBlob) {
+        if (webpBlob && webpBlob.type === 'image/webp' && webpBlob.size > 0) {
+          callback(webpBlob, 'avatar.webp');
+          return;
+        }
+        offscreen.toBlob(function (jpegBlob) {
+          if (jpegBlob && jpegBlob.size > 0) {
+            callback(jpegBlob, 'avatar.jpg');
+          } else {
+            callback(cropState.file, cropState.file ? cropState.file.name : 'avatar.jpg');
+          }
+        }, 'image/jpeg', 0.86);
+      }, 'image/webp', 0.84);
+    }
+
+    function uploadAvatarBlob(blob, filename) {
+      if (!avatarForm) return;
+      var uploadUrl = avatarForm.getAttribute('action') || "{% url 'accounts:profile_avatar' %}";
+      var csrfInput = avatarForm.querySelector('input[name="csrfmiddlewaretoken"]');
+      var csrfToken = (csrfInput && csrfInput.value) || getCookie('csrftoken');
+
+      var formData = new FormData();
+      formData.append('csrfmiddlewaretoken', csrfToken);
+      formData.append('action', 'upload');
+      formData.append('profile_image', blob, filename);
+
+      fetch(uploadUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+      })
+        .then(function (resp) {
+          var contentType = (resp.headers.get('content-type') || '').toLowerCase();
+          if (contentType.indexOf('application/json') !== -1) {
+            return resp.json();
+          }
+          if (resp.ok && resp.redirected) {
+            return { ok: true };
+          }
+          return { ok: false, message_bn: 'ছবি আপলোড করতে সমস্যা হয়েছে। পেইজটি রিফ্রেশ করে আবার চেষ্টা করুন।' };
+        })
+        .then(function (data) {
+          if (data && data.ok) {
+            window.location.reload();
+          } else {
+            setUploadingState(false);
+            var msg = (data && data.message_bn) || 'ছবি আপলোড করা যায়নি।';
+            showCropError(msg);
+            if (window.showToast) window.showToast(msg, 'warning');
+          }
+        })
+        .catch(function () {
+          setUploadingState(false);
+          var msg = 'নেটওয়ার্ক সমস্যার কারণে ছবি আপলোড হয়নি। আবার চেষ্টা করুন।';
+          showCropError(msg);
+          if (window.showToast) window.showToast(msg, 'error');
+        });
+    }
+
+    if (avatarInput && cropModalEl) {
       avatarInput.addEventListener('change', function () {
-        if (avatarInput.files && avatarInput.files[0]) {
-          avatarForm.submit();
+        var file = avatarInput.files && avatarInput.files[0];
+        if (!file) return;
+
+        if (file.size > MAX_AVATAR_BYTES) {
+          var limitMsg = 'প্রোফাইল ছবির সাইজ 10 MB-এর বেশি হতে পারবে না। অনুগ্রহ করে 10 MB-এর কম সাইজের ছবি নির্বাচন করুন।';
+          if (window.showToast) {
+            window.showToast(limitMsg, 'warning');
+          } else {
+            alert(limitMsg);
+          }
+          avatarInput.value = '';
+          return;
+        }
+
+        cleanupObjectUrl();
+        showCropError('');
+        setUploadingState(false);
+        cropState.file = file;
+        cropState.img = null;
+        cropState.canPreview = false;
+        cropState.zoom = 1;
+        cropState.rotDeg = 0;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        if (zoomRange) zoomRange.value = '1';
+        if (fileMetaEl) fileMetaEl.textContent = 'আসল সাইজ: ' + formatSizeLabel(file.size);
+
+        var url = URL.createObjectURL(file);
+        cropState.objectUrl = url;
+
+        var img = new Image();
+        img.onload = function () {
+          cropState.img = img;
+          cropState.canPreview = true;
+          if (stageEl) stageEl.classList.remove('d-none');
+          if (controlsEl) controlsEl.classList.remove('d-none');
+          if (fallbackEl) fallbackEl.classList.add('d-none');
+          renderPreviewCanvas();
+        };
+        img.onerror = function () {
+          cropState.img = null;
+          cropState.canPreview = false;
+          if (stageEl) stageEl.classList.add('d-none');
+          if (controlsEl) controlsEl.classList.add('d-none');
+          if (fallbackEl) fallbackEl.classList.remove('d-none');
+          if (fallbackNameEl) fallbackNameEl.textContent = file.name + ' (' + formatSizeLabel(file.size) + ')';
+        };
+        img.src = url;
+
+        if (window.bootstrap && window.bootstrap.Modal) {
+          window.bootstrap.Modal.getOrCreateInstance(cropModalEl).show();
+        }
+      });
+
+      cropModalEl.addEventListener('shown.bs.modal', function () {
+        if (cropState.canPreview) {
+          renderPreviewCanvas();
+        }
+      });
+
+      cropModalEl.addEventListener('hidden.bs.modal', function () {
+        cleanupObjectUrl();
+        cropState.file = null;
+        cropState.img = null;
+        cropState.canPreview = false;
+        cropState.dragging = false;
+        setUploadingState(false);
+        showCropError('');
+        avatarInput.value = '';
+      });
+    }
+
+    if (stageEl) {
+      stageEl.addEventListener('pointerdown', function (e) {
+        if (!cropState.canPreview || cropState.uploading) return;
+        cropState.dragging = true;
+        cropState.pointerId = e.pointerId;
+        cropState.lastX = e.clientX;
+        cropState.lastY = e.clientY;
+        stageEl.classList.add('is-dragging');
+        if (stageEl.setPointerCapture) {
+          try { stageEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      stageEl.addEventListener('pointermove', function (e) {
+        if (!cropState.dragging || e.pointerId !== cropState.pointerId) return;
+        var stageSize = stageEl.clientWidth || 280;
+        var dx = e.clientX - cropState.lastX;
+        var dy = e.clientY - cropState.lastY;
+        cropState.lastX = e.clientX;
+        cropState.lastY = e.clientY;
+        cropState.offsetX += dx / stageSize;
+        cropState.offsetY += dy / stageSize;
+        renderPreviewCanvas();
+      });
+
+      function endDrag(e) {
+        if (!cropState.dragging || (e && cropState.pointerId !== null && e.pointerId !== cropState.pointerId)) return;
+        cropState.dragging = false;
+        cropState.pointerId = null;
+        stageEl.classList.remove('is-dragging');
+      }
+
+      stageEl.addEventListener('pointerup', endDrag);
+      stageEl.addEventListener('pointercancel', endDrag);
+      stageEl.addEventListener('wheel', function (e) {
+        if (!cropState.canPreview || cropState.uploading) return;
+        e.preventDefault();
+        var delta = e.deltaY < 0 ? 0.12 : -0.12;
+        setZoom(cropState.zoom + delta);
+      }, { passive: false });
+    }
+
+    if (zoomRange) {
+      zoomRange.addEventListener('input', function () {
+        setZoom(parseFloat(zoomRange.value) || 1);
+      });
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener('click', function () {
+        setZoom(cropState.zoom - 0.18);
+      });
+    }
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener('click', function () {
+        setZoom(cropState.zoom + 0.18);
+      });
+    }
+    if (rotateBtn) {
+      rotateBtn.addEventListener('click', function () {
+        cropState.rotDeg = (cropState.rotDeg + 90) % 360;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        renderPreviewCanvas();
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', resetTransform);
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        if (!cropState.file || cropState.uploading) return;
+        showCropError('');
+        setUploadingState(true);
+
+        if (cropState.canPreview && cropState.img) {
+          exportCroppedBlob(function (blob, filename) {
+            uploadAvatarBlob(blob, filename);
+          });
+        } else {
+          uploadAvatarBlob(cropState.file, cropState.file.name || 'avatar.jpg');
         }
       });
     }
@@ -621,10 +1132,6 @@
     }
 
     // Unsave book directly from Saved tab
-    function getCookie(name) {
-      var m = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
-      return m ? decodeURIComponent(m[2]) : '';
-    }
     document.querySelectorAll('[data-unsave-url]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var url = btn.getAttribute('data-unsave-url');

@@ -28,7 +28,7 @@ from apps.accounts.google_oauth import (
 )
 from apps.accounts.models import DeliveryAddress, User, normalize_bd_phone
 from apps.core.constants import BANGLADESH_DISTRICTS, BANGLADESH_DIVISIONS
-from apps.core.images import process_avatar_image
+from apps.core.images import MAX_AVATAR_UPLOAD_MB, process_avatar_image
 
 
 def _get_safe_next_url(request, default='/') -> str:
@@ -395,6 +395,7 @@ def profile_view(request):
 @login_required
 @require_POST
 def profile_avatar_view(request):
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     action = request.POST.get('action', 'upload')
     user = request.user
 
@@ -404,23 +405,40 @@ def profile_avatar_view(request):
             user.profile_image = None
             user.save(update_fields=['profile_image'])
             messages.info(request, 'প্রোফাইল ছবি সরানো হয়েছে।')
+        if is_ajax:
+            return JsonResponse({'ok': True, 'avatar_url': '', 'message_bn': 'প্রোফাইল ছবি সরানো হয়েছে।'})
         return redirect('accounts:profile')
 
     uploaded = request.FILES.get('profile_image')
     if not uploaded:
-        messages.warning(request, 'অনুগ্রহ করে একটি ছবি নির্বাচন করুন।')
+        msg = 'অনুগ্রহ করে একটি ছবি নির্বাচন করুন।'
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message_bn': msg}, status=400)
+        messages.warning(request, msg)
         return redirect('accounts:profile')
 
     try:
-        processed = process_avatar_image(uploaded)
+        processed = process_avatar_image(uploaded, max_mb=MAX_AVATAR_UPLOAD_MB)
     except ValidationError as exc:
-        messages.warning(request, exc.messages[0])
+        err_msg = exc.messages[0]
+        if is_ajax:
+            return JsonResponse({'ok': False, 'message_bn': err_msg}, status=400)
+        messages.warning(request, err_msg)
         return redirect('accounts:profile')
 
     if user.profile_image:
         user.profile_image.delete(save=False)
     user.profile_image.save(processed.name, processed, save=True)
-    messages.success(request, 'আপনার প্রোফাইল ছবি সফলভাবে হালনাগাদ হয়েছে।')
+    size_kb = max(1, round(len(processed) / 1024))
+    success_msg = 'আপনার প্রোফাইল ছবি সফলভাবে অপ্টিমাইজ ও হালনাগাদ হয়েছে।'
+    messages.success(request, success_msg)
+    if is_ajax:
+        return JsonResponse({
+            'ok': True,
+            'avatar_url': user.get_avatar_url(),
+            'size_kb': size_kb,
+            'message_bn': success_msg,
+        })
     return redirect('accounts:profile')
 
 
@@ -428,13 +446,14 @@ def profile_avatar_view(request):
 @require_POST
 def profile_update_info_view(request):
     user = request.user
+    next_url = _get_safe_next_url(request, default='/profile/?tab=account')
     full_name = (request.POST.get('full_name_bn') or '').strip()
     phone = (request.POST.get('phone') or '').strip()
     district = (request.POST.get('district_bn') or user.district_bn or 'ঢাকা').strip()
 
     if not full_name:
         messages.warning(request, 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।')
-        return redirect('/profile/?tab=account')
+        return redirect(next_url)
 
     user.full_name_bn = full_name
     if phone:
@@ -443,7 +462,7 @@ def profile_update_info_view(request):
         UserModel = get_user_model()
         if UserModel.objects.filter(phone=norm).exclude(pk=user.pk).exists():
             messages.warning(request, 'এই মোবাইল নম্বরটি অন্য একটি অ্যাকাউন্টে ব্যবহৃত হয়েছে।')
-            return redirect('/profile/?tab=account')
+            return redirect(next_url)
         user.phone = norm
     if district in BANGLADESH_DISTRICTS:
         user.district_bn = district
@@ -457,7 +476,7 @@ def profile_update_info_view(request):
         donor.save(update_fields=['display_name_bn', 'district_bn'])
 
     messages.success(request, 'আপনার ব্যক্তিগত তথ্য সংরক্ষিত হয়েছে।')
-    return redirect('/profile/?tab=account')
+    return redirect(next_url)
 
 
 @login_required

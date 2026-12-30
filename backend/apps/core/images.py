@@ -13,6 +13,8 @@ from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 MAX_IMAGE_UPLOAD_MB = 30
+MAX_AVATAR_UPLOAD_MB = 10
+AVATAR_TARGET_MAX_BYTES = 65 * 1024  # Target lightweight ~<=65 KB compressed WebP avatar
 ALLOWED_IMAGE_FORMATS = {
     'JPEG', 'JPG', 'PNG', 'WEBP', 'HEIF', 'HEIC', 'AVIF',
     'GIF', 'BMP', 'TIFF', 'MPO', 'ICO',
@@ -85,18 +87,24 @@ def _open_and_validate(uploaded_file, max_mb: int = MAX_IMAGE_UPLOAD_MB) -> Imag
     return img
 
 
-def process_avatar_image(uploaded_file, size=(400, 400), max_mb: int = MAX_IMAGE_UPLOAD_MB) -> ContentFile:
+def process_avatar_image(uploaded_file, size=(400, 400), max_mb: int = MAX_AVATAR_UPLOAD_MB) -> ContentFile:
     """
-    Validate, center-crop to 1:1 square, resize to 400x400, strip EXIF,
-    and compress to lightweight WebP for fast loading.
+    Validate (default max 10 MB), center-crop to 1:1 square, resize to 400x400,
+    strip EXIF, and adaptively compress to lightweight WebP for fast loading.
     """
     img = _open_and_validate(uploaded_file, max_mb=max_mb)
     fitted = ImageOps.fit(img, size, method=Image.Resampling.LANCZOS)
 
-    buffer = io.BytesIO()
-    fitted.save(buffer, format='WEBP', quality=80, method=6)
+    best_bytes = b''
+    for quality in (78, 70, 62):
+        buffer = io.BytesIO()
+        fitted.save(buffer, format='WEBP', quality=quality, method=6)
+        best_bytes = buffer.getvalue()
+        if len(best_bytes) <= AVATAR_TARGET_MAX_BYTES:
+            break
+
     filename = f'{uuid.uuid4().hex}.webp'
-    return ContentFile(buffer.getvalue(), name=filename)
+    return ContentFile(best_bytes, name=filename)
 
 
 def process_book_photo(
