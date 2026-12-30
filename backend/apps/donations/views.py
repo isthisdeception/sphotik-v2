@@ -29,7 +29,7 @@ def leaderboard_view(request):
     donors_qs = (
         base_qs.select_related('user')
         .annotate(photos_count=Count('photos', distinct=True))
-        .order_by('-books_donated_count', '-joined_date', 'id')
+        .order_by('-books_donated_count', 'joined_date', 'id')
     )
 
     paginator = Paginator(donors_qs, 10)

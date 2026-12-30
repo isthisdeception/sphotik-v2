@@ -164,3 +164,25 @@ class DonationsStep5Tests(TestCase):
         r_receipt = self.client.get(r_post.url)
         self.assertEqual(r_receipt.status_code, 200)
         self.assertContains(r_receipt, app.application_code)
+
+    def test_tied_donors_rank_earlier_donation_date_first(self):
+        later = Donor.objects.create(
+            display_name_bn='পরের দাতা',
+            district_bn='ঢাকা',
+            books_donated_count=50,
+            joined_date=date(2026, 6, 8),
+            is_public=True,
+        )
+        earlier = Donor.objects.create(
+            display_name_bn='আগের দাতা',
+            district_bn='চট্টগ্রাম',
+            books_donated_count=50,
+            joined_date=date(2026, 5, 22),
+            is_public=True,
+        )
+
+        resp = self.client.get(reverse('donations:leaderboard'))
+        self.assertEqual(resp.status_code, 200)
+        donors = resp.context['donors']
+        self.assertEqual(donors[0].id, earlier.id)
+        self.assertEqual(donors[1].id, later.id)

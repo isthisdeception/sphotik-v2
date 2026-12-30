@@ -102,9 +102,8 @@
           </ul>
         </li>
         <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
-        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেট করুন</a></li>
-        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">নিয়মাবলি</a></li>
-        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/request/' in request.path %}active{% endif %}" href="/request/">বইয়ের অনুরোধ</a></li>
+        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেশন</a></li>
+        <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">সদস্য হওয়ার নিয়মাবলি</a></li>
         <li class="nav-item">
           {% if request.user.is_authenticated %}
             <a class="nav-link sphotik-nav-link {% if '/profile/' in request.path %}active{% endif %}" href="/profile/">আমার প্রোফাইল</a>
@@ -173,9 +172,8 @@
       <li class="nav-item"><a class="nav-link sphotik-nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'library:home' %}">হোম</a></li>
       <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/catalog/' in request.path %}active{% endif %}" href="/catalog/">সব বই দেখুন</a></li>
       <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/membership/' in request.path %}active{% endif %}" href="/membership/">সদস্য হোন</a></li>
-      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেট করুন</a></li>
-      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">নিয়মাবলি</a></li>
-      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/request/' in request.path %}active{% endif %}" href="/request/">বইয়ের অনুরোধ</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/donate/' in request.path %}active{% endif %}" href="/donate/">বই ডোনেশন</a></li>
+      <li class="nav-item"><a class="nav-link sphotik-nav-link {% if '/rules/' in request.path %}active{% endif %}" href="/rules/">সদস্য হওয়ার নিয়মাবলি</a></li>
       <li class="nav-item">
         {% if request.user.is_authenticated %}
           <a class="nav-link sphotik-nav-link {% if '/profile/' in request.path %}active{% endif %}" href="/profile/">আমার প্রোফাইল</a>

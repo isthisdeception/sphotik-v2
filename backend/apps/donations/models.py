@@ -58,7 +58,7 @@ class Donor(models.Model):
     class Meta:
         verbose_name = 'Book Donor'
         verbose_name_plural = 'Book Donors'
-        ordering = ['-books_donated_count', '-joined_date', 'id']
+        ordering = ['-books_donated_count', 'joined_date', 'id']
 
     def __str__(self):
         return f'{self.display_name_bn} ({self.district_bn})'

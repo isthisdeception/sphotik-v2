@@ -270,9 +270,8 @@
                 '</ul>' +
               '</li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'membership.html' ? 'active' : '') + '" href="membership.html">সদস্য হোন</a></li>' +
-              '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'donate.html' ? 'active' : '') + '" href="donate.html">বই ডোনেট করুন</a></li>' +
-              '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'rules.html' ? 'active' : '') + '" href="rules.html">নিয়মাবলি</a></li>' +
-              '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'request.html' ? 'active' : '') + '" href="request.html">বইয়ের অনুরোধ</a></li>' +
+              '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'donate.html' ? 'active' : '') + '" href="donate.html">বই ডোনেশন</a></li>' +
+              '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'rules.html' ? 'active' : '') + '" href="rules.html">সদস্য হওয়ার নিয়মাবলি</a></li>' +
               '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (isAuthActive ? 'active' : '') + '" href="' + authHref + '">' + authLabel + '</a></li>' +
             '</ul>' +
             '<div class="sphotik-desktop-sticky-only sphotik-sticky-cart-col">' +
@@ -320,9 +319,8 @@
             '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'index.html' ? 'active' : '') + '" href="index.html">হোম</a></li>' +
             '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (isCatalogActive ? 'active' : '') + '" href="catalog.html">সব বই দেখুন</a></li>' +
             '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'membership.html' ? 'active' : '') + '" href="membership.html">সদস্য হোন</a></li>' +
-            '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'donate.html' ? 'active' : '') + '" href="donate.html">বই ডোনেট করুন</a></li>' +
-            '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'rules.html' ? 'active' : '') + '" href="rules.html">নিয়মাবলি</a></li>' +
-            '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'request.html' ? 'active' : '') + '" href="request.html">বইয়ের অনুরোধ</a></li>' +
+            '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'donate.html' ? 'active' : '') + '" href="donate.html">বই ডোনেশন</a></li>' +
+            '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (page === 'rules.html' ? 'active' : '') + '" href="rules.html">সদস্য হওয়ার নিয়মাবলি</a></li>' +
             '<li class="nav-item"><a class="nav-link sphotik-nav-link ' + (isAuthActive ? 'active' : '') + '" href="' + authHref + '">' + authLabel + '</a></li>' +
           '</ul>' +
           '<hr class="editorial-rule my-2">' +
@@ -455,7 +453,7 @@
               '<ul class="list-unstyled mb-0">' +
                 '<li><a href="catalog.html" class="sphotik-footer-link">লাইব্রেরি</a></li>' +
                 '<li><a href="membership.html" class="sphotik-footer-link">সদস্য হোন</a></li>' +
-                '<li><a href="donate.html" class="sphotik-footer-link">বই ডোনেট করুন</a></li>' +
+                '<li><a href="donate.html" class="sphotik-footer-link">বই ডোনেশন</a></li>' +
                 '<li><a href="rules.html" class="sphotik-footer-link">নিয়মাবলি</a></li>' +
                 '<li><a href="request.html" class="sphotik-footer-link">বইয়ের অনুরোধ</a></li>' +
               '</ul>' +
