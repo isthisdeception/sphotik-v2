@@ -187,7 +187,7 @@
                 '<div class="small text-muted-ink text-truncate">' + esc(b.author_bn) + '</div>' +
                 '<div class="small text-muted-ink mt-1">বইয়ের মূল্য: <strong class="text-ink">' + esc(b.mrp_bn) + '</strong></div>' +
               '</div>' +
-              '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-cart-remove-borrow="' + b.book_id + '" aria-label="সরান">' +
+              '<button type="button" class="cart-remove-btn" data-cart-remove-borrow="' + b.book_id + '" aria-label="সরান">' +
                 '<i class="bi bi-trash3" aria-hidden="true"></i>' +
               '</button>' +
             '</div>'
@@ -214,6 +214,7 @@
                 '<div class="cart-thumb">' + renderMiniCover(item) + '</div>' +
                 '<div class="flex-grow-1 min-w-0">' +
                   '<a href="' + esc(item.url) + '" class="small fw-semibold text-ink d-block text-truncate">' + esc(item.title_bn) + '</a>' +
+                  '<div class="small text-muted-ink text-truncate">' + esc(item.author_bn || '') + '</div>' +
                   '<div class="small mt-1">' +
                     '<span class="fw-semibold text-brand">' + esc(item.sale_price_bn) + '</span> ' +
                     '<span class="text-muted-ink text-decoration-line-through" style="font-size: 0.78rem;">' + esc(item.mrp_bn) + '</span>' +
@@ -227,7 +228,7 @@
                     '<span class="small text-muted-ink">= ' + esc(item.subtotal_bn) + '</span>' +
                   '</div>' +
                 '</div>' +
-                '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-cart-remove-buy="' + item.book_id + '" aria-label="সরান">' +
+                '<button type="button" class="cart-remove-btn" data-cart-remove-buy="' + item.book_id + '" aria-label="সরান">' +
                   '<i class="bi bi-trash3" aria-hidden="true"></i>' +
                 '</button>' +
               '</div>'
@@ -241,16 +242,23 @@
 
     body.innerHTML = html;
 
-    var buyRowLabel = borrowItems.length > 0 ? 'নতুন বইয়ের মূল্য (ডেলিভারি ৳0)' : 'নতুন বইয়ের মূল্য';
-    var deliveryRowLabel = borrowItems.length > 0 ? 'কুরিয়ার ও অন্যান্য চার্জ' : 'ডেলিভারি চার্জ (ওয়ান-ওয়ে)';
+    var totalLabelValue = buyItems.length > 0 ? cart.buy_subtotal_bn : '৳0';
+    var footerSummaryHtml =
+      '<div class="small mb-3">' +
+        (borrowItems.length > 0
+          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>ধারের বই</span><span class="text-brand fw-medium">৳0</span></div>'
+          : '') +
+        (buyItems.length > 0
+          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>নতুন বইয়ের মূল্য</span><span class="text-ink fw-medium">' + esc(cart.buy_subtotal_bn) + '</span></div>'
+          : '') +
+        '<div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">' +
+          '<span class="fw-semibold text-ink">Total</span>' +
+          '<span class="fw-semibold text-ink">' + esc(totalLabelValue) + '</span>' +
+        '</div>' +
+      '</div>';
 
     footer.innerHTML =
-      '<div class="small mb-3">' +
-        (buyItems.length > 0
-          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>' + buyRowLabel + '</span><span class="text-ink fw-medium">' + esc(cart.buy_subtotal_bn) + '</span></div>'
-          : '') +
-        '<div class="d-flex justify-content-between text-muted-ink mb-0"><span>' + deliveryRowLabel + '</span><span>চেকআউটে যুক্ত হবে</span></div>' +
-      '</div>' +
+      footerSummaryHtml +
       (cart.can_checkout
         ? '<a href="/checkout/" class="btn btn-sphotik w-100 btn-pill">' +
             (cart.authenticated ? 'চেকআউটে যান' : 'লগইন করে চেকআউট করুন') +

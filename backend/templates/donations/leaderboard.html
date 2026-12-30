@@ -5,13 +5,14 @@
 
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
+  <div class="donor-page-wrap">
 
-  <!-- 1. মিনিমাল পেজ হেডার স্ট্রিপ -->
-  <section class="mb-4 pb-4 border-bottom">
-    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+  <!-- 1. মিনিমাল পেজ হেডার -->
+  <section class="mb-4">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
       <h1 class="h2 mb-0">বই ডোনেশন তালিকা</h1>
       <div>
-        <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill">
+        <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill px-4">
           <span>বই ডোনেট করুন</span>
           <i class="bi bi-heart" aria-hidden="true"></i>
         </a>
@@ -23,16 +24,16 @@
   <section class="mb-5" aria-label="দাতা তালিকা">
     {% if donors %}
       <!-- ডেস্কটপ টেবিল -->
-      <div class="sphotik-card overflow-hidden d-none d-md-block">
+      <div class="donor-board-surface d-none d-md-block">
         <div class="table-responsive">
-          <table class="table sphotik-table table-hover align-middle">
+          <table class="table donor-board-table table-hover align-middle">
             <thead>
               <tr>
-                <th style="width: 78px;">ক্রম</th>
-                <th>দাতার নাম</th>
-                <th>লোকেশন</th>
-                <th>মোট বই</th>
-                <th class="text-end">বিস্তারিত ও ছবি</th>
+                <th style="width: 72px;">#</th>
+                <th>দাতা</th>
+                <th style="width: 150px;">লোকেশন</th>
+                <th style="width: 130px;">মোট বই</th>
+                <th class="text-end" style="width: 150px;"></th>
               </tr>
             </thead>
             <tbody>
@@ -40,14 +41,12 @@
                 <tr class="{% if donor.books_donated_count > 0 and donor.rank == 1 %}donor-row-top-1{% endif %}">
                   <td>
                     {% if donor.books_donated_count > 0 and donor.rank == 1 %}
-                      <span class="donor-rank-badge donor-rank-badge-1">
+                      <span class="donor-rank-num is-top-1">
                         <i class="bi bi-award-fill" aria-hidden="true"></i>
                         <span>{{ donor.rank|pad_bn:2 }}</span>
                       </span>
                     {% else %}
-                      <span class="donor-rank-num">
-                        {{ donor.rank|pad_bn:2 }}
-                      </span>
+                      <span class="donor-rank-num">{{ donor.rank|pad_bn:2 }}</span>
                     {% endif %}
                   </td>
                   <td>
@@ -57,22 +56,23 @@
                         <div class="d-flex align-items-center flex-wrap gap-2">
                           <span class="fw-semibold text-ink">{{ donor.display_name_bn }}</span>
                           {% if donor.books_donated_count > 0 and donor.rank == 1 %}
-                            <span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>
+                            <span class="donor-top-tag">শীর্ষ দাতা</span>
                           {% endif %}
                         </div>
-                        <div class="small text-muted-ink">তারিখ: {{ donor.joined_date|format_date_bn }}</div>
+                        <div class="small text-muted-ink">{{ donor.joined_date|format_date_bn }}</div>
                       </div>
                     </div>
                   </td>
-                  <td><span class="sphotik-badge badge-neutral">{{ donor.district_bn }}</span></td>
+                  <td><span class="donor-location-text">{{ donor.district_bn }}</span></td>
                   <td><span class="fw-semibold text-ink">{{ donor.books_donated_count|to_bn }} টি বই</span></td>
                   <td class="text-end">
                     <button
                       type="button"
-                      class="btn btn-sphotik-outline btn-sm"
+                      class="donor-view-btn"
                       data-view-donor-url="{% url 'donations:api_donor_books' donor.id %}"
                     >
-                      বইয়ের ছবি দেখুন
+                      <span>ছবি দেখুন</span>
+                      <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
                     </button>
                   </td>
                 </tr>
@@ -89,36 +89,34 @@
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
               <div class="d-flex align-items-center gap-2 min-w-0">
                 {% if donor.books_donated_count > 0 and donor.rank == 1 %}
-                  <span class="donor-rank-badge donor-rank-badge-1 flex-shrink-0">
+                  <span class="donor-rank-num is-top-1 flex-shrink-0">
                     <i class="bi bi-award-fill" aria-hidden="true"></i>
                     <span>{{ donor.rank|pad_bn:2 }}</span>
                   </span>
                 {% else %}
-                  <span class="donor-rank-num" style="min-width: auto;">
-                    {{ donor.rank|pad_bn:2 }}
-                  </span>
+                  <span class="donor-rank-num flex-shrink-0">{{ donor.rank|pad_bn:2 }}</span>
                 {% endif %}
                 {% include 'partials/avatar.html' with avatar_url=donor.resolved_avatar_url name=donor.display_name_bn size='sm' %}
                 <div class="min-w-0">
                   <div class="d-flex align-items-center flex-wrap gap-1">
                     <span class="fw-semibold text-ink text-truncate">{{ donor.display_name_bn }}</span>
                     {% if donor.books_donated_count > 0 and donor.rank == 1 %}
-                      <span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>
+                      <span class="donor-top-tag">শীর্ষ দাতা</span>
                     {% endif %}
                   </div>
-                  <div class="small text-muted-ink">তারিখ: {{ donor.joined_date|format_date_bn }}</div>
+                  <div class="small text-muted-ink">{{ donor.joined_date|format_date_bn }} · {{ donor.district_bn }}</div>
                 </div>
               </div>
-              <span class="sphotik-badge badge-neutral flex-shrink-0">{{ donor.district_bn }}</span>
             </div>
             <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-              <span class="fw-semibold small text-ink">{{ donor.books_donated_count|to_bn }} টি বই প্রদান</span>
+              <span class="fw-semibold small text-ink">{{ donor.books_donated_count|to_bn }} টি বই</span>
               <button
                 type="button"
-                class="btn btn-sphotik-outline btn-sm"
+                class="donor-view-btn"
                 data-view-donor-url="{% url 'donations:api_donor_books' donor.id %}"
               >
-                বইয়ের ছবি দেখুন
+                <span>ছবি দেখুন</span>
+                <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
               </button>
             </div>
           </article>
@@ -184,10 +182,9 @@
 
   <!-- 4. সংক্ষিপ্ত নিচের তথ্য স্ট্রিপ -->
   <section aria-label="বই প্রদান ও সদস্যপদ তথ্য">
-    <div class="sphotik-card p-4 p-md-5">
+    <div class="donor-cta-surface">
       <div class="row g-4 align-items-center">
         <div class="col-lg-8">
-          <p class="eyebrow-label mb-1">বই দিয়ে সদস্যপদ</p>
           <h2 class="h4 mb-3">পুরোনো বই ডোনেট করে সদস্য হোন</h2>
           <ul class="list-unstyled small text-muted-ink mb-0 d-flex flex-column gap-2">
             <li>
@@ -205,7 +202,7 @@
           </ul>
         </div>
         <div class="col-lg-4 text-lg-end">
-          <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill">
+          <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill px-4">
             <span>বই ডোনেট করুন</span>
             <i class="bi bi-heart" aria-hidden="true"></i>
           </a>
@@ -214,6 +211,7 @@
     </div>
   </section>
 
+  </div>
 </div>
 
 <!-- প্রদত্ত বইয়ের ছবি ও তথ্য মডাল -->

@@ -92,7 +92,7 @@
                 '<div class="small text-muted-ink text-truncate">' + layout.escapeHtml(b.author_bn) + '</div>' +
                 '<div class="small text-muted-ink mt-1">বইয়ের মূল্য: <strong class="text-ink">' + store.formatBDT(b.mrp) + '</strong></div>' +
               '</div>' +
-              '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-remove-borrow="' + b.id + '" aria-label="তালিকা থেকে সরান" title="সরান">' +
+              '<button type="button" class="cart-remove-btn" data-remove-borrow="' + b.id + '" aria-label="তালিকা থেকে সরান" title="সরান">' +
                 '<i class="bi bi-trash3" aria-hidden="true"></i>' +
               '</button>' +
             '</div>'
@@ -121,6 +121,7 @@
                     '<a href="book.html?id=' + encodeURIComponent(b.id) + '" class="small fw-semibold text-ink d-block text-truncate">' +
                       layout.escapeHtml(b.title_bn) +
                     '</a>' +
+                    '<div class="small text-muted-ink text-truncate">' + layout.escapeHtml(b.author_bn || '') + '</div>' +
                     '<div class="small mt-1">' +
                       '<span class="fw-semibold text-brand">' + store.formatBDT(b.sale_price) + '</span> ' +
                       '<span class="text-muted-ink text-decoration-line-through" style="font-size: 0.78rem;">' + store.formatBDT(b.mrp) + '</span>' +
@@ -134,7 +135,7 @@
                       '<span class="small text-muted-ink">= ' + store.formatBDT(item.subtotal) + '</span>' +
                     '</div>' +
                   '</div>' +
-                  '<button type="button" class="btn btn-link btn-sm p-1 text-muted-ink" data-remove-buy="' + b.id + '" aria-label="কার্ট থেকে সরান" title="সরান">' +
+                  '<button type="button" class="cart-remove-btn" data-remove-buy="' + b.id + '" aria-label="কার্ট থেকে সরান" title="সরান">' +
                     '<i class="bi bi-trash3" aria-hidden="true"></i>' +
                   '</button>' +
                 '</div>'
@@ -149,14 +150,23 @@
     /* ---- Cart Footer Quick Total Preview & Checkout CTA ---- */
     const buySubtotal = buyItems.reduce(function (sum, i) { return sum + i.subtotal; }, 0);
     const canProceed = buyItems.length > 0 || (store.isActiveMember() && borrowBooks.length > 0);
+    const totalFormatted = store.formatBDT(buySubtotal);
+    const footerSummaryHtml =
+      '<div class="small mb-3">' +
+        (borrowBooks.length > 0
+          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>ধারের বই</span><span class="text-brand fw-medium">৳0</span></div>'
+          : '') +
+        (buyItems.length > 0
+          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>নতুন বইয়ের মূল্য</span><span class="text-ink fw-medium">' + totalFormatted + '</span></div>'
+          : '') +
+        '<div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">' +
+          '<span class="fw-semibold text-ink">Total</span>' +
+          '<span class="fw-semibold text-ink">' + totalFormatted + '</span>' +
+        '</div>' +
+      '</div>';
 
     footer.innerHTML =
-      '<div class="small mb-3">' +
-        (buyItems.length > 0
-          ? '<div class="d-flex justify-content-between text-muted-ink mb-1"><span>' + (borrowBooks.length > 0 ? 'নতুন বইয়ের মূল্য (ডেলিভারি ৳0)' : 'নতুন বইয়ের মূল্য') + '</span><span class="text-ink fw-medium">' + store.formatBDT(buySubtotal) + '</span></div>'
-          : '') +
-        '<div class="d-flex justify-content-between text-muted-ink mb-0"><span>' + (borrowBooks.length > 0 ? 'কুরিয়ার ও অন্যান্য চার্জ' : 'ডেলিভারি চার্জ (ওয়ান-ওয়ে)') + '</span><span>চেকআউটে যুক্ত হবে</span></div>' +
-      '</div>' +
+      footerSummaryHtml +
       (canProceed
         ? '<a href="checkout.html" class="btn btn-sphotik w-100 btn-pill">চেকআউটে যান <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>'
         : '<a href="membership.html" class="btn btn-sphotik-outline w-100 btn-pill">চেকআউট করতে সদস্য হোন</a>');

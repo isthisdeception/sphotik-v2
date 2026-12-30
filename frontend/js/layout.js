@@ -355,10 +355,7 @@
     wrapper.innerHTML =
       '<div class="offcanvas offcanvas-end" tabindex="-1" id="sphotikCartOffcanvas" aria-labelledby="sphotikCartOffcanvasLabel">' +
         '<div class="offcanvas-header">' +
-          '<div>' +
-            '<h2 class="offcanvas-title h5 mb-0" id="sphotikCartOffcanvasLabel">আপনার বইয়ের ব্যাগ</h2>' +
-            '<div class="small text-muted-ink">ধারের বই ও নতুন কপি একসাথে</div>' +
-          '</div>' +
+          '<h2 class="offcanvas-title h5 mb-0" id="sphotikCartOffcanvasLabel">ধারের বই ও নতুন কপি একসাথে</h2>' +
           '<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="বন্ধ করুন"></button>' +
         '</div>' +
         '<div class="offcanvas-body" id="cartOffcanvasBody"></div>' +

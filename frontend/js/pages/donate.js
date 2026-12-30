@@ -49,10 +49,14 @@
     const donorsEl = document.getElementById('statTotalDonors');
     const booksEl = document.getElementById('statTotalBooks');
     const districtsEl = document.getElementById('statTotalDistricts');
+    const headerMetaEl = document.getElementById('donorHeaderMeta');
 
     if (donorsEl) donorsEl.textContent = store.toBnDigits(totalDonors) + ' জন';
     if (booksEl) booksEl.textContent = store.toBnDigits(totalBooks) + ' টি বই';
     if (districtsEl) districtsEl.textContent = store.toBnDigits(uniqueDistricts.size) + ' টি জেলা';
+    if (headerMetaEl && totalDonors > 0) {
+      headerMetaEl.textContent = store.toBnDigits(totalDonors) + ' জন দাতা · মোট ' + store.toBnDigits(totalBooks) + ' টি বই';
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -206,10 +210,10 @@
       const rankStr = padRankBn(rank, store);
       const isTop = rank === 1 && uiState.sort === 'most_books' && donor.total_books > 0;
       const rankHtml = isTop
-        ? '<span class="donor-rank-badge donor-rank-badge-1"><i class="bi bi-award-fill" aria-hidden="true"></i><span>' + rankStr + '</span></span>'
+        ? '<span class="donor-rank-num is-top-1"><i class="bi bi-award-fill" aria-hidden="true"></i><span>' + rankStr + '</span></span>'
         : '<span class="donor-rank-num">' + rankStr + '</span>';
       const pillHtml = isTop
-        ? '<span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>'
+        ? '<span class="donor-top-tag">শীর্ষ দাতা</span>'
         : '';
 
       return (
@@ -220,15 +224,16 @@
               '<span class="fw-semibold text-ink">' + layout.escapeHtml(donor.name_bn) + '</span>' +
               pillHtml +
             '</div>' +
-            '<div class="small text-muted-ink">যুক্ত হয়েছেন: ' + layout.escapeHtml(donor.joined_date_bn) + '</div>' +
+            '<div class="small text-muted-ink">' + layout.escapeHtml(donor.joined_date_bn) + '</div>' +
           '</td>' +
-          '<td><span class="sphotik-badge badge-neutral">' + layout.escapeHtml(donor.district_bn) + '</span></td>' +
+          '<td><span class="donor-location-text">' + layout.escapeHtml(donor.district_bn) + '</span></td>' +
           '<td>' +
             '<span class="fw-semibold text-ink">' + store.toBnDigits(donor.total_books) + ' টি বই</span>' +
           '</td>' +
           '<td class="text-end">' +
-            '<button type="button" class="btn btn-sphotik-outline btn-sm" data-view-donor="' + layout.escapeHtml(donor.id) + '">' +
-              'বইয়ের তালিকা দেখুন' +
+            '<button type="button" class="donor-view-btn" data-view-donor="' + layout.escapeHtml(donor.id) + '">' +
+              '<span>ছবি দেখুন</span>' +
+              '<i class="bi bi-arrow-right-short" aria-hidden="true"></i>' +
             '</button>' +
           '</td>' +
         '</tr>'
@@ -241,10 +246,10 @@
       const rankStr = padRankBn(rank, store);
       const isTop = rank === 1 && uiState.sort === 'most_books' && donor.total_books > 0;
       const rankHtml = isTop
-        ? '<span class="donor-rank-badge donor-rank-badge-1 flex-shrink-0"><i class="bi bi-award-fill" aria-hidden="true"></i><span>' + rankStr + '</span></span>'
-        : '<span class="donor-rank-num" style="min-width: auto;">' + rankStr + '</span>';
+        ? '<span class="donor-rank-num is-top-1 flex-shrink-0"><i class="bi bi-award-fill" aria-hidden="true"></i><span>' + rankStr + '</span></span>'
+        : '<span class="donor-rank-num flex-shrink-0">' + rankStr + '</span>';
       const pillHtml = isTop
-        ? '<span class="donor-top-pill donor-top-pill-1">শীর্ষ দাতা</span>'
+        ? '<span class="donor-top-tag">শীর্ষ দাতা</span>'
         : '';
 
       return (
@@ -257,10 +262,9 @@
                   '<span class="fw-semibold text-ink">' + layout.escapeHtml(donor.name_bn) + '</span>' +
                   pillHtml +
                 '</div>' +
-                '<div class="small text-muted-ink">যুক্ত হয়েছেন: ' + layout.escapeHtml(donor.joined_date_bn) + '</div>' +
+                '<div class="small text-muted-ink">' + layout.escapeHtml(donor.joined_date_bn) + ' · ' + layout.escapeHtml(donor.district_bn) + '</div>' +
               '</div>' +
             '</div>' +
-            '<span class="sphotik-badge badge-neutral flex-shrink-0">' + layout.escapeHtml(donor.district_bn) + '</span>' +
           '</div>' +
           '<div class="d-flex align-items-center justify-content-between pt-2 border-top">' +
             '<span class="fw-semibold small text-ink">' + store.toBnDigits(donor.total_books) + ' টি বই প্রদান</span>' +
