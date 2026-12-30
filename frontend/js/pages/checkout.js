@@ -495,7 +495,8 @@
 
         let deliverySummary = '';
         if (checkoutState.useNewAddress) {
-          const division = document.getElementById('newAddrDivision').value;
+          const divEl = document.getElementById('newAddrDivision');
+          const division = divEl ? divEl.value : 'ঢাকা';
           const district = document.getElementById('newAddrDistrict').value;
           const area = (document.getElementById('newAddrArea').value || '').trim();
           const phone = (document.getElementById('newAddrPhone').value || '').trim();

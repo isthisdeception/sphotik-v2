@@ -5,9 +5,9 @@
 
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
+  <div class="checkout-page-wrap">
 
-  <div class="mb-4 pb-3 border-bottom">
-    <p class="eyebrow-label mb-1">এক পাতায় অর্ডার নিশ্চিতকরণ</p>
+  <div class="mb-4">
     <h1 class="h2 mb-0">চেকআউট</h1>
   </div>
 
@@ -67,16 +67,16 @@
       <input type="hidden" name="mfs_provider" id="checkoutMfsProviderInput" value="{% if payment_methods %}{{ payment_methods.0.id }}{% endif %}">
 
       <div class="row g-4 align-items-start">
-        <!-- বাম কলাম: ঠিকানা, কুরিয়ার এলাকা, পেমেন্ট মাধ্যম -->
-        <div class="col-lg-7 d-flex flex-column gap-4">
+        <!-- বাম কলাম: ঠিকানা, ডেলিভারি এলাকা, পেমেন্ট -->
+        <div class="col-lg-7 d-flex flex-column gap-3">
 
-          <!-- 1. ডেলিভারি ঠিকানা -->
-          <section class="sphotik-card p-4">
+          <!-- ডেলিভারি ঠিকানা -->
+          <section class="checkout-surface">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h2 class="h5 mb-0">1. ডেলিভারি ঠিকানা</h2>
+              <h2 class="h6 fw-semibold mb-0">ডেলিভারি ঠিকানা</h2>
               {% if addresses %}
                 <button type="button" id="toggleNewAddressBtn" class="btn btn-ghost btn-sm">
-                  <i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা যোগ করুন
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা
                 </button>
               {% endif %}
             </div>
@@ -98,7 +98,7 @@
                         {% if addr.is_default %}<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">প্রধান</span>{% endif %}
                       </span>
                       <span class="small text-muted-ink d-block">{{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}</span>
-                      <span class="small text-muted-ink d-block">ফোন: {{ addr.phone|to_bn }}</span>
+                      <span class="small text-muted-ink d-block">{{ addr.phone|to_bn }}</span>
                     </span>
                   </label>
                 {% endfor %}
@@ -117,16 +117,6 @@
                 <div class="col-sm-6">
                   <label for="newAddrPhone" class="form-label">ফোন নম্বর <span class="text-danger">*</span></label>
                   <input id="newAddrPhone" name="phone" type="tel" class="form-control" value="{{ form_values.phone|default:'' }}" placeholder="017XX-XXXXXX" required>
-                </div>
-                <div class="col-sm-6">
-                  <label for="newAddrWhatsapp" class="form-label">হোয়াটসঅ্যাপ নম্বর</label>
-                  <input id="newAddrWhatsapp" name="whatsapp" type="tel" class="form-control" value="{{ form_values.whatsapp|default:'' }}" placeholder="017XX-XXXXXX">
-                </div>
-                <div class="col-sm-6">
-                  <label for="newAddrDivision" class="form-label">বিভাগ</label>
-                  <select id="newAddrDivision" name="division_bn" class="form-select">
-                    {% for div in divisions %}<option value="{{ div }}" {% if form_values.division_bn == div %}selected{% endif %}>{{ div }}</option>{% endfor %}
-                  </select>
                 </div>
                 <div class="col-sm-6">
                   <label for="newAddrDistrict" class="form-label">জেলা</label>
@@ -152,30 +142,30 @@
             </div>
           </section>
 
-          <!-- 2. ডেলিভারি এলাকা -->
-          <section class="sphotik-card p-4">
-            {% if has_borrow %}
-              <h2 class="h5 mb-1">2. ডেলিভারি এলাকা (কুরিয়ার যাওয়া-আসা)</h2>
-              <p class="small text-muted-ink mb-3">বই পৌঁছানো এবং পড়া শেষে ফেরত আনার চার্জ একসাথে অন্তর্ভুক্ত।</p>
-            {% else %}
-              <h2 class="h5 mb-1">2. ডেলিভারি এলাকা</h2>
-              <p class="small text-muted-ink mb-3">নতুন বই কেনার অর্ডারে শুধু পৌঁছানোর (ওয়ান-ওয়ে) ডেলিভারি চার্জ প্রযোজ্য, ফেরত চার্জ ৳0।</p>
-            {% endif %}
+          <!-- ডেলিভারি এলাকা -->
+          <section class="checkout-surface">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h6 fw-semibold mb-0">ডেলিভারি এলাকা</h2>
+              {% if has_borrow %}
+                <span class="small text-muted-ink">কুরিয়ার যাওয়া-আসা</span>
+              {% endif %}
+            </div>
 
             <div class="d-flex flex-column gap-2">
               <label class="checkout-choice-card {% if default_zone == 'dhaka_inside' %}is-selected{% endif %}" id="zoneCardInside">
                 <input class="form-check-input mt-1" type="radio" name="courier_zone" value="dhaka_inside" {% if default_zone == 'dhaka_inside' %}checked{% endif %}>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
+                    <strong class="small text-ink">ঢাকার ভেতরে</strong>
+                    <span class="fw-semibold small text-brand">{% if has_borrow %}{{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }}{% else %}{{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }}{% endif %}</span>
+                  </span>
+                  <span class="small text-muted-ink d-block">
                     {% if has_borrow %}
-                      <strong class="small text-ink">ঢাকার ভেতরে: {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }} (পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_RETURN_BDT|format_bdt }})</strong>
-                      <span class="fw-semibold small text-brand">{{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_BDT|format_bdt }}</span>
+                      পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_RETURN_BDT|format_bdt }}
                     {% else %}
-                      <strong class="small text-ink">ঢাকার ভেতরে ডেলিভারি</strong>
-                      <span class="fw-semibold small text-brand">{{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }}</span>
+                      24–48 ঘণ্টায় ডেলিভারি
                     {% endif %}
                   </span>
-                  <span class="small text-muted-ink d-block">{{ courier_config.dhaka_inside_note_bn }}</span>
                 </span>
               </label>
 
@@ -183,42 +173,44 @@
                 <input class="form-check-input mt-1" type="radio" name="courier_zone" value="dhaka_outside" {% if default_zone == 'dhaka_outside' %}checked{% endif %}>
                 <span class="flex-grow-1">
                   <span class="d-flex justify-content-between align-items-center gap-2">
+                    <strong class="small text-ink">ঢাকার বাইরে</strong>
+                    <span class="fw-semibold small text-brand">{% if has_borrow %}{{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }}{% else %}{{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }}{% endif %}</span>
+                  </span>
+                  <span class="small text-muted-ink d-block">
                     {% if has_borrow %}
-                      <strong class="small text-ink">ঢাকার বাইরে: {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }} (পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_RETURN_BDT|format_bdt }})</strong>
-                      <span class="fw-semibold small text-brand">{{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_BDT|format_bdt }}</span>
+                      পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_RETURN_BDT|format_bdt }}
                     {% else %}
-                      <strong class="small text-ink">ঢাকার বাইরে ডেলিভারি</strong>
-                      <span class="fw-semibold small text-brand">{{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }}</span>
+                      2–4 কার্যদিবসে ডেলিভারি
                     {% endif %}
                   </span>
-                  <span class="small text-muted-ink d-block">{{ courier_config.dhaka_outside_note_bn }}</span>
                 </span>
               </label>
             </div>
           </section>
 
-          <!-- 3. পেমেন্ট মাধ্যম -->
-          <section class="sphotik-card p-4">
-            <h2 class="h5 mb-3">3. পেমেন্ট মাধ্যম</h2>
+          <!-- পেমেন্ট মাধ্যম -->
+          <section class="checkout-surface">
+            <h2 class="h6 fw-semibold mb-3">পেমেন্ট মাধ্যম</h2>
             <div class="d-flex flex-column gap-2">
               <label class="checkout-choice-card is-selected" id="payCardCod">
                 <input class="form-check-input mt-1" type="radio" name="payment_method" value="cod" checked>
                 <span>
-                  <strong class="small text-ink d-block">ক্যাশ অন ডেলিভারি (বই হাতে পেয়ে পরিশোধ)</strong>
-                  <span class="small text-muted-ink">কুরিয়ারের কাছ থেকে বই বুঝে নেওয়ার সময় সম্পূর্ণ টাকা পরিশোধ করুন।</span>
+                  <strong class="small text-ink d-block">ক্যাশ অন ডেলিভারি</strong>
+                  <span class="small text-muted-ink">বই হাতে পেয়ে পরিশোধ</span>
                 </span>
               </label>
 
               <label class="checkout-choice-card" id="payCardMfs">
                 <input class="form-check-input mt-1" type="radio" name="payment_method" value="mfs">
                 <span>
-                  <strong class="small text-ink d-block">
-                    অগ্রিম মোবাইল ব্যাংকিং
+                  <strong class="small text-ink d-block">মোবাইল ব্যাংকিং</strong>
+                  <span class="small text-muted-ink">
                     {% if payment_methods %}
-                      ({% for m in payment_methods %}{{ m.name_bn }}{% if not forloop.last %} / {% endif %}{% endfor %})
+                      {% for m in payment_methods %}{{ m.name_bn }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                    {% else %}
+                      বিকাশ · নগদ · রকেট
                     {% endif %}
-                  </strong>
-                  <span class="small text-muted-ink">সেন্ড মানি করে Transaction ID দিন, অর্ডার দ্রুত প্রস্তুত হবে।</span>
+                  </span>
                 </span>
               </label>
             </div>
@@ -263,12 +255,12 @@
 
         <!-- ডান কলাম: স্টিকি অর্ডার সারাংশ -->
         <div class="col-lg-5">
-          <aside class="sphotik-card p-4 checkout-sticky-summary" aria-label="অর্ডার সারাংশ">
-            <h2 class="h5 mb-3 pb-2 border-bottom">অর্ডার সারাংশ</h2>
+          <aside class="checkout-surface checkout-sticky-summary" aria-label="অর্ডার সারাংশ">
+            <h2 class="h6 fw-semibold mb-3 pb-2 border-bottom">অর্ডার সারাংশ</h2>
 
             {% if borrow_items %}
               <div class="mb-3">
-                <div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · {{ borrow_items|length|to_bn }} টি)</div>
+                <div class="small text-muted-ink mb-2">ধারের বই (30 দিন · {{ borrow_items|length|to_bn }} টি)</div>
                 {% for item in borrow_items %}
                   <div class="cart-item-row py-2">
                     <div class="cart-thumb">
@@ -278,7 +270,7 @@
                       <div class="small fw-semibold text-truncate">{{ item.book.title_bn }}</div>
                       <div class="small text-muted-ink text-truncate">{{ item.book.author_bn }}</div>
                     </div>
-                    <span class="small text-muted-ink flex-shrink-0">{{ item.book.mrp|format_bdt }}</span>
+                    <span class="small text-brand fw-medium flex-shrink-0">৳0</span>
                   </div>
                 {% endfor %}
               </div>
@@ -286,14 +278,7 @@
 
             {% if buy_items %}
               <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-semibold text-muted-ink">কেনার নতুন বই (স্থায়ী মালিকানা)</span>
-                  {% if has_borrow %}
-                    <span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি (৳0)</span>
-                  {% else %}
-                    <span class="sphotik-badge badge-neutral" style="font-size: 0.68rem;">নতুন কপি ক্রয়</span>
-                  {% endif %}
-                </div>
+                <div class="small text-muted-ink mb-2">নতুন কপি ক্রয়</div>
                 {% for item in buy_items %}
                   <div class="cart-item-row py-2">
                     <div class="cart-thumb">
@@ -301,6 +286,7 @@
                     </div>
                     <div class="flex-grow-1 min-w-0">
                       <div class="small fw-semibold text-truncate">{{ item.book.title_bn }}</div>
+                      <div class="small text-muted-ink text-truncate">{{ item.book.author_bn }}</div>
                       <div class="small text-muted-ink">{{ item.book.sale_price|format_bdt }} × {{ item.quantity|to_bn }}</div>
                     </div>
                     <span class="small fw-semibold text-brand flex-shrink-0">{{ item.subtotal|format_bdt }}</span>
@@ -311,36 +297,35 @@
 
             <div class="pt-3 border-top mb-3 d-flex flex-column gap-2 small">
               {% if has_borrow %}
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted-ink">ধারের বই</span>
+                  <span class="text-brand fw-medium">৳0</span>
+                </div>
                 {% if service_fee > 0 %}
                   <div class="d-flex justify-content-between">
-                    <span class="text-muted-ink">লাইব্রেরি মেইনটেন্যান্স ফি</span>
+                    <span class="text-muted-ink">মেইনটেন্যান্স ফি</span>
                     <span class="fw-medium">{{ service_fee|format_bdt }}</span>
                   </div>
                 {% endif %}
                 <div class="d-flex justify-content-between">
-                  <span class="text-muted-ink">
-                    কুরিয়ার চার্জ
-                    <em id="summaryCourierSplit" class="fst-normal text-muted-ink">
-                      ({% if default_zone == 'dhaka_outside' %}পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_OUTSIDE_RETURN_BDT|format_bdt }}{% else %}পাঠানো {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_SEND_BDT|format_bdt }} + ফেরত {{ SPHOTIK_RULES.COURIER_DHAKA_INSIDE_RETURN_BDT|format_bdt }}{% endif %})
-                    </em>
-                  </span>
+                  <span class="text-muted-ink">কুরিয়ার চার্জ</span>
                   <span id="summaryCourierFee" class="fw-medium">{{ courier_fee|format_bdt }}</span>
                 </div>
               {% endif %}
               {% if buy_items %}
                 <div class="d-flex justify-content-between">
-                  <span class="text-muted-ink">নতুন বইয়ের মূল্য {% if has_borrow %}<em class="text-brand fst-normal">(ডেলিভারি ফ্রি · ৳0)</em>{% endif %}</span>
+                  <span class="text-muted-ink">নতুন বইয়ের মূল্য</span>
                   <span class="fw-medium">{{ buy_subtotal|format_bdt }}</span>
                 </div>
                 {% if not has_borrow %}
                   <div class="d-flex justify-content-between">
-                    <span class="text-muted-ink">ডেলিভারি চার্জ <em id="summaryCourierSplit" class="fst-normal text-muted-ink">(ওয়ান-ওয়ে)</em></span>
+                    <span class="text-muted-ink">ডেলিভারি চার্জ</span>
                     <span id="summaryCourierFee" class="fw-medium">{{ courier_fee|format_bdt }}</span>
                   </div>
                 {% endif %}
               {% endif %}
               <div class="d-flex justify-content-between align-items-baseline pt-2 mt-1 border-top">
-                <span class="fw-semibold fs-6 text-ink">সর্বমোট প্রদেয়</span>
+                <span class="fw-semibold fs-6 text-ink">Total</span>
                 <span id="summaryTotalPayable" class="h4 mb-0 text-brand">{{ initial_total|format_bdt }}</span>
               </div>
             </div>
@@ -349,20 +334,14 @@
               <div class="sphotik-notice-amber small mb-3">{{ checkout_error }}</div>
             {% endif %}
 
-            <button type="submit" class="btn btn-sphotik w-100 btn-pill">অর্ডার নিশ্চিত করুন</button>
-            <p class="small text-muted-ink text-center mt-3 mb-0">
-              {% if has_borrow %}
-                ধার নেওয়া বইয়ের সময়সীমা 30 দিন। প্রয়োজন হলে প্রোফাইল থেকে সময় বাড়ানো যাবে।
-              {% else %}
-                নতুন বই স্থায়ী মালিকানায় পাঠানো হবে, বই ফেরত দেওয়ার কোনো ঝামেলা নেই।
-              {% endif %}
-            </p>
+            <button type="submit" class="btn btn-sphotik w-100 btn-pill" style="height: 44px;">অর্ডার নিশ্চিত করুন</button>
           </aside>
         </div>
       </div>
     </form>
   {% endif %}
 
+  </div>
 </div>
 {% endblock %}
 
@@ -427,7 +406,7 @@
       radio.addEventListener('change', function () {
         if (useNewInput) useNewInput.value = '0';
         if (inlineForm) inlineForm.classList.add('d-none');
-        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা যোগ করুন';
+        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা';
         addrCards.forEach(function (c) { c.classList.toggle('is-selected', c === card); });
         var dist = card.getAttribute('data-addr-district');
         setZone(dist === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside');
@@ -439,8 +418,8 @@
         var nowOpen = inlineForm.classList.toggle('d-none') === false;
         if (useNewInput) useNewInput.value = nowOpen ? '1' : '0';
         toggleBtn.innerHTML = nowOpen
-          ? '<i class="bi bi-check2" aria-hidden="true"></i> সংরক্ষিত ঠিকানা ব্যবহার করুন'
-          : '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা যোগ করুন';
+          ? '<i class="bi bi-check2" aria-hidden="true"></i> সংরক্ষিত ঠিকানা'
+          : '<i class="bi bi-plus-lg" aria-hidden="true"></i> নতুন ঠিকানা';
         if (nowOpen && distSel) {
           setZone(distSel.value === 'ঢাকা' ? 'dhaka_inside' : 'dhaka_outside');
         }
