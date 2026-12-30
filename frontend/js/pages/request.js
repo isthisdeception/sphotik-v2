@@ -135,7 +135,7 @@
 
     const requests = store.getState().bookRequests || [];
     if (countEl) {
-      countEl.textContent = 'মোট ' + store.toBnDigits(requests.length) + 'টি অনুরোধ';
+      countEl.textContent = 'মোট ' + store.toBnDigits(requests.length) + ' টি অনুরোধ';
     }
 
     if (requests.length === 0) {

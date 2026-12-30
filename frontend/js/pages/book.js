@@ -81,7 +81,7 @@
     const avail = book.available_copies > 0;
     const availText = avail
       ? '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span class="text-brand"><span class="status-dot status-dot-available me-1"></span>' + store.toBnDigits(book.available_copies) + ' টি কপি আছে</span><span class="text-muted-ink small">· শুধু ধার নিয়ে পড়ার জন্য</span></span>'
-      : '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>সব ধারে আছে</span><span class="text-muted-ink small">· ফেরত এলেই ধার নেওয়া যাবে</span></span>';
+      : '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span style="color: var(--amber-text);"><span class="status-dot status-dot-loaned me-1"></span>সব কপি ধারে আছে</span><span class="text-muted-ink small">· ফেরত এলেই ধার নেওয়া যাবে</span></span>';
     const newCopyText = book.can_buy_new
       ? '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span class="text-brand"><span class="status-dot status-dot-available me-1"></span>অর্ডার করা যাবে</span><span class="text-muted-ink small">· একদম ফ্রেশ কপি পাঠানো হবে</span></span>'
       : '<span class="text-muted-ink">বর্তমানে নেই</span>';
@@ -90,10 +90,9 @@
     const summaryWords = summaryRaw ? summaryRaw.split(/\s+/) : [];
     const isLongSummary = summaryWords.length > 25 || summaryRaw.length > 160;
     const summaryPreviewHtml = isLongSummary
-      ? '<p class="text-muted-ink mb-2">' + layout.escapeHtml(summaryWords.slice(0, 25).join(' ')) + '…</p>' +
-        '<button type="button" class="btn btn-link p-0 small fw-semibold text-brand text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#bookSummaryModal">' +
-        '<span>আরও পড়ুন</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>' +
-        '</button>'
+      ? '<p class="text-muted-ink mb-0">' + layout.escapeHtml(summaryWords.slice(0, 25).join(' ')) + '… ' +
+        '<button type="button" class="btn btn-link p-0 border-0 align-baseline fw-semibold text-brand text-decoration-none ms-1" data-bs-toggle="modal" data-bs-target="#bookSummaryModal">আরও পড়ুন</button>' +
+        '</p>'
       : '<p class="text-muted-ink mb-0">' + layout.escapeHtml(summaryRaw || 'এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।') + '</p>';
 
     const summaryModalHtml = isLongSummary
@@ -158,7 +157,7 @@
       '<tr><th>পৃষ্ঠা সংখ্যা</th><td>' + store.toBnDigits(book.pages) + ' পৃষ্ঠা</td></tr>' +
       '<tr><th>প্রকাশকাল</th><td>' + store.toBnDigits(book.year) + '</td></tr>' +
       '<tr><th>ভাষা</th><td>' + layout.escapeHtml(book.language_bn) + '</td></tr>' +
-      '<tr><th>প্রকৃত মূল্য</th><td>' + store.formatBDT(book.mrp) + '</td></tr>' +
+      '<tr><th>বইয়ের মূল্যমান</th><td>' + store.formatBDT(book.mrp) + '</td></tr>' +
       '<tr><th>লাইব্রেরি কপি</th><td>' + availText + '</td></tr>' +
       '<tr id="newCopyMetaRow"><th>নতুন কপি</th><td>' + newCopyText + '</td></tr>' +
       '</tbody>' +
@@ -268,7 +267,7 @@
         return i.bookId === book.id;
       });
       if (existingBuy) {
-        const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + 'টি)' : '';
+        const qtyNote = existingBuy.qty > 1 ? ' (' + store.toBnDigits(existingBuy.qty) + ' টি)' : '';
         buyBtnHtml =
           '<button type="button" class="btn btn-sphotik book-cta-btn" data-bs-toggle="offcanvas" data-bs-target="#sphotikCartOffcanvas">' +
           '<i class="bi bi-check2" aria-hidden="true"></i> কার্টে যোগ হয়েছে' + qtyNote +

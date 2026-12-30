@@ -373,7 +373,7 @@
     if (borrowBooks.length > 0) {
       itemsHtml +=
         '<div class="mb-3">' +
-          '<div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · ' + store.toBnDigits(borrowBooks.length) + 'টি)</div>' +
+          '<div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · ' + store.toBnDigits(borrowBooks.length) + ' টি)</div>' +
           borrowBooks.map(function (b) {
             return (
               '<div class="cart-item-row py-2">' +

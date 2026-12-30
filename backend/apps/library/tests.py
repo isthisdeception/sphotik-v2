@@ -76,7 +76,7 @@ class LibraryStep3Tests(TestCase):
         r_cat = self.client.get(reverse('library:catalog'), {'q': 'jodyopi'})
         self.assertEqual(r_cat.status_code, 200)
         self.assertContains(r_cat, 'যদ্যপি আমার গুরু')
-        self.assertContains(r_cat, 'মোট 1টি বই পাওয়া গেছে')
+        self.assertContains(r_cat, 'মোট 1 টি বই পাওয়া গেছে')
 
         # Catalog empty state
         r_empty = self.client.get(reverse('library:catalog'), {'q': 'no-such-book-xyz'})
@@ -214,13 +214,13 @@ class LibraryStep3Tests(TestCase):
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(len(r1.context['books']), 16)
         self.assertEqual(r1.context['total_books_count'], 20)
-        self.assertContains(r1, 'মোট 20টি বই পাওয়া গেছে')
+        self.assertContains(r1, 'মোট 20 টি বই পাওয়া গেছে')
         self.assertContains(r1, '?page=2')
 
         r2 = self.client.get(reverse('library:catalog'), {'page': 2})
         self.assertEqual(r2.status_code, 200)
         self.assertEqual(len(r2.context['books']), 4)
-        self.assertContains(r2, 'দেখানো হচ্ছে 17–20 (মোট 20টি বই)')
+        self.assertContains(r2, 'দেখানো হচ্ছে 17–20 (মোট 20 টি বই)')
 
         # Preserves active filters (e.g. available=1 -> 18 books -> 16 + 2)
         r_avail = self.client.get(reverse('library:catalog'), {'available': '1'})

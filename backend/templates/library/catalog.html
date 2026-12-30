@@ -147,7 +147,7 @@
             <i class="bi bi-sliders" aria-hidden="true"></i>
             <span>ফিল্টার</span>
           </button>
-          <div class="small fw-medium text-muted-ink">মোট {{ total_books_count|to_bn }}টি বই পাওয়া গেছে</div>
+          <div class="small fw-medium text-muted-ink">মোট {{ total_books_count|to_bn }} টি বই পাওয়া গেছে</div>
         </div>
 
         <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
@@ -192,7 +192,7 @@
           <!-- ক্যাটালগ পেজিনেশন -->
           <nav class="sphotik-pagination-wrap mt-4 pt-2" aria-label="ক্যাটালগ পৃষ্ঠা নেভিগেশন">
             <div class="small text-muted-ink">
-              দেখানো হচ্ছে {{ page_obj.start_index }}–{{ page_obj.end_index }} (মোট {{ page_obj.paginator.count }}টি বই)
+              দেখানো হচ্ছে {{ page_obj.start_index }}–{{ page_obj.end_index }} (মোট {{ page_obj.paginator.count }} টি বই)
             </div>
             <ul class="sphotik-pagination mb-0">
               <li>

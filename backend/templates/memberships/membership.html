@@ -19,7 +19,7 @@
         <span class="sphotik-badge badge-sage mb-2"><i class="bi bi-check2-circle" aria-hidden="true"></i> সক্রিয় সদস্য</span>
         <h2 class="h5 mb-1">আপনি ইতিমধ্যেই স্ফটিক-এর সদস্য</h2>
         <p class="small text-muted-ink mb-3">
-          ধারের সীমা: {{ request.user.effective_borrow_limit|format_bdt }} (সর্বোচ্চ {{ request.user.max_borrow_books|to_bn }}টি বই)
+          ধারের সীমা: {{ request.user.effective_borrow_limit|format_bdt }} (সর্বোচ্চ {{ request.user.max_borrow_books|to_bn }} টি বই)
           {% if request.user.membership_expires_at %}
             · মেয়াদ: {{ request.user.membership_expires_at|format_date_bn }} পর্যন্ত
           {% endif %}

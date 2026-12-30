@@ -47,7 +47,7 @@
           '<div class="mb-2">' +
             '<div class="d-flex justify-content-between small mb-1">' +
               '<span class="text-muted-ink">বইয়ের সংখ্যা</span>' +
-              '<span class="fw-semibold text-ink">' + store.toBnDigits(metrics.count) + ' / ' + store.toBnDigits(metrics.maxBooks) + 'টি</span>' +
+              '<span class="fw-semibold text-ink">' + store.toBnDigits(metrics.count) + ' / ' + store.toBnDigits(metrics.maxBooks) + ' টি</span>' +
             '</div>' +
             '<div class="progress sphotik-progress">' +
               '<div class="progress-bar" role="progressbar" style="width: ' + bookPct + '%" aria-valuenow="' + bookPct + '" aria-valuemin="0" aria-valuemax="100"></div>' +
@@ -70,7 +70,7 @@
       html +=
         '<div class="mb-4">' +
           '<div class="d-flex justify-content-between align-items-center mb-2">' +
-            '<h3 class="h6 mb-0">ধারের বই (' + store.toBnDigits(borrowBooks.length) + 'টি)</h3>' +
+            '<h3 class="h6 mb-0">ধারের বই (' + store.toBnDigits(borrowBooks.length) + ' টি)</h3>' +
             '<span class="small text-muted-ink">30 দিন মেয়াদ</span>' +
           '</div>';
 

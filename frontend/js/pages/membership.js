@@ -135,7 +135,7 @@
       if (activeSummary && user.membership) {
         activeSummary.textContent =
           'ধারের সীমা: ' + store.formatBDT(user.borrowLimitBDT) +
-          ' (সর্বোচ্চ ' + store.toBnDigits(user.maxBorrowBooks) + 'টি বই) · মেয়াদ: ' +
+          ' (সর্বোচ্চ ' + store.toBnDigits(user.maxBorrowBooks) + ' টি বই) · মেয়াদ: ' +
           user.membership.end_date_bn + ' পর্যন্ত।';
       }
       return;

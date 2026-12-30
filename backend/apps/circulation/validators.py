@@ -148,7 +148,7 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
         return ValidationResult(
             ok=False,
             code='MAX_BOOKS_REACHED',
-            message_bn=f'একসাথে সর্বোচ্চ {to_bn(metrics["max_books"])}টি বই ধার নেওয়া যাবে।',
+            message_bn=f'একসাথে সর্বোচ্চ {to_bn(metrics["max_books"])} টি বই ধার নেওয়া যাবে।',
         )
 
     if metrics['combined_mrp'] + book.mrp > metrics['limit_bdt']:

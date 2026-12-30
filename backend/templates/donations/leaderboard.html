@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load sphotik_tags %}
 
-{% block title %}বই প্রদান ও দাতা তালিকা — SPHOTIK{% endblock %}
+{% block title %}বই ডোনেশন তালিকা — SPHOTIK{% endblock %}
 
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
@@ -11,13 +11,13 @@
     <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
       <div>
         <p class="eyebrow-label mb-1">পাঠকের অবদান</p>
-        <h1 class="h2 mb-1">বই প্রদান ও দাতা তালিকা</h1>
+        <h1 class="h2 mb-1">বই ডোনেশন তালিকা</h1>
         <p class="small text-muted-ink mb-0">যাদের বইয়ে সমৃদ্ধ হচ্ছে স্ফটিক পাঠাগার</p>
       </div>
       <div>
         <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill">
-          <i class="bi bi-book" aria-hidden="true"></i>
           <span>বই ডোনেট করুন</span>
+          <i class="bi bi-heart" aria-hidden="true"></i>
         </a>
       </div>
     </div>
@@ -69,7 +69,7 @@
                     </div>
                   </td>
                   <td><span class="sphotik-badge badge-neutral">{{ donor.district_bn }}</span></td>
-                  <td><span class="fw-semibold text-ink">{{ donor.books_donated_count|to_bn }}টি বই</span></td>
+                  <td><span class="fw-semibold text-ink">{{ donor.books_donated_count|to_bn }} টি বই</span></td>
                   <td class="text-end">
                     <button
                       type="button"
@@ -116,7 +116,7 @@
               <span class="sphotik-badge badge-neutral flex-shrink-0">{{ donor.district_bn }}</span>
             </div>
             <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-              <span class="fw-semibold small text-ink">{{ donor.books_donated_count|to_bn }}টি বই প্রদান</span>
+              <span class="fw-semibold small text-ink">{{ donor.books_donated_count|to_bn }} টি বই প্রদান</span>
               <button
                 type="button"
                 class="btn btn-sphotik-outline btn-sm"
@@ -196,7 +196,7 @@
           <ul class="list-unstyled small text-muted-ink mb-0 d-flex flex-column gap-2">
             <li>
               <i class="bi bi-check2 text-brand me-2" aria-hidden="true"></i>
-              আপনি যত টাকার মূল্যের বই লাইব্রেরিতে প্রদান করবেন, ঠিক তত মূল্যের বই (সর্বোচ্চ <strong class="text-ink">৳3,000</strong> ও একসাথে <strong class="text-ink">5টি বই</strong>) ধার নিতে পারবেন।
+              আপনি যত টাকার মূল্যের বই লাইব্রেরিতে প্রদান করবেন, ঠিক তত মূল্যের বই (সর্বোচ্চ <strong class="text-ink">৳3,000</strong> ও একসাথে <strong class="text-ink">5 টি বই</strong>) ধার নিতে পারবেন।
             </li>
             <li>
               <i class="bi bi-check2 text-brand me-2" aria-hidden="true"></i>
@@ -210,7 +210,8 @@
         </div>
         <div class="col-lg-4 text-lg-end">
           <a href="{% url 'donations:donate_apply' %}" class="btn btn-sphotik btn-pill">
-            বই ডোনেট করুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+            <span>বই ডোনেট করুন</span>
+            <i class="bi bi-heart" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -289,13 +290,13 @@
             }
             metaEl.innerHTML =
               '<span class="sphotik-badge badge-neutral me-2">' + escapeHtml(d.location_bn) + '</span>' +
-              '<span>মোট <strong>' + escapeHtml(d.total_books_bn) + 'টি বই</strong> · তারিখ: ' + escapeHtml(d.joined_date_bn) + '</span>';
+              '<span>মোট <strong>' + escapeHtml(d.total_books_bn) + ' টি বই</strong> · তারিখ: ' + escapeHtml(d.joined_date_bn) + '</span>';
 
             if (infoBox) {
               var infoHtml =
                 '<div class="p-3 bg-paper border rounded">' +
                   '<div class="row g-2 small mb-0">' +
-                    '<div class="col-sm-4"><span class="text-muted-ink">মোট বই:</span> <strong class="text-ink">' + escapeHtml(d.total_books_bn) + 'টি</strong></div>' +
+                    '<div class="col-sm-4"><span class="text-muted-ink">মোট বই:</span> <strong class="text-ink">' + escapeHtml(d.total_books_bn) + ' টি</strong></div>' +
                     '<div class="col-sm-4"><span class="text-muted-ink">লোকেশন:</span> <strong class="text-ink">' + escapeHtml(d.location_bn) + '</strong></div>' +
                     '<div class="col-sm-4"><span class="text-muted-ink">তারিখ:</span> <strong class="text-ink">' + escapeHtml(d.joined_date_bn) + '</strong></div>' +
                   '</div>' +

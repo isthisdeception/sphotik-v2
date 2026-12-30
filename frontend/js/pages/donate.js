@@ -51,8 +51,8 @@
     const districtsEl = document.getElementById('statTotalDistricts');
 
     if (donorsEl) donorsEl.textContent = store.toBnDigits(totalDonors) + ' জন';
-    if (booksEl) booksEl.textContent = store.toBnDigits(totalBooks) + 'টি বই';
-    if (districtsEl) districtsEl.textContent = store.toBnDigits(uniqueDistricts.size) + 'টি জেলা';
+    if (booksEl) booksEl.textContent = store.toBnDigits(totalBooks) + ' টি বই';
+    if (districtsEl) districtsEl.textContent = store.toBnDigits(uniqueDistricts.size) + ' টি জেলা';
   }
 
   /* ------------------------------------------------------------------------
@@ -224,7 +224,7 @@
           '</td>' +
           '<td><span class="sphotik-badge badge-neutral">' + layout.escapeHtml(donor.district_bn) + '</span></td>' +
           '<td>' +
-            '<span class="fw-semibold text-ink">' + store.toBnDigits(donor.total_books) + 'টি বই</span>' +
+            '<span class="fw-semibold text-ink">' + store.toBnDigits(donor.total_books) + ' টি বই</span>' +
           '</td>' +
           '<td class="text-end">' +
             '<button type="button" class="btn btn-sphotik-outline btn-sm" data-view-donor="' + layout.escapeHtml(donor.id) + '">' +
@@ -263,7 +263,7 @@
             '<span class="sphotik-badge badge-neutral flex-shrink-0">' + layout.escapeHtml(donor.district_bn) + '</span>' +
           '</div>' +
           '<div class="d-flex align-items-center justify-content-between pt-2 border-top">' +
-            '<span class="fw-semibold small text-ink">' + store.toBnDigits(donor.total_books) + 'টি বই প্রদান</span>' +
+            '<span class="fw-semibold small text-ink">' + store.toBnDigits(donor.total_books) + ' টি বই প্রদান</span>' +
             '<button type="button" class="btn btn-sphotik-outline btn-sm" data-view-donor="' + layout.escapeHtml(donor.id) + '">' +
               'বইয়ের তালিকা দেখুন' +
             '</button>' +
@@ -339,7 +339,7 @@
     if (metaEl) {
       metaEl.innerHTML =
         '<span class="sphotik-badge badge-neutral me-2">' + layout.escapeHtml(donor.district_bn) + '</span>' +
-        '<span>মোট <strong>' + store.toBnDigits(donor.total_books) + 'টি বই</strong> প্রদান করেছেন</span>';
+        '<span>মোট <strong>' + store.toBnDigits(donor.total_books) + ' টি বই</strong> প্রদান করেছেন</span>';
     }
 
     gridEl.innerHTML = donor.donated_books.map(function (book) {

@@ -17,7 +17,7 @@
       <h2 class="h4 mb-2">অর্ডার করতে লগইন বা অ্যাকাউন্ট তৈরি করুন</h2>
       <p class="small text-muted-ink mb-4">
         {% if guest_buy_count %}
-          আপনার কার্টে {{ guest_buy_count|to_bn }}টি নতুন বই রয়েছে। অর্ডার সম্পন্ন ও ট্র্যাক করতে লগইন করুন অথবা ফ্রি অ্যাকাউন্ট তৈরি করুন (শুধু বই কেনার জন্য লাইব্রেরি সদস্যপদ বাধ্যতামূলক নয়)।
+          আপনার কার্টে {{ guest_buy_count|to_bn }} টি নতুন বই রয়েছে। অর্ডার সম্পন্ন ও ট্র্যাক করতে লগইন করুন অথবা ফ্রি অ্যাকাউন্ট তৈরি করুন (শুধু বই কেনার জন্য লাইব্রেরি সদস্যপদ বাধ্যতামূলক নয়)।
         {% else %}
           বই ধার নিতে অথবা নতুন কপি কিনতে আগে লগইন করুন বা একটি নতুন অ্যাকাউন্ট তৈরি করুন।
         {% endif %}
@@ -55,8 +55,8 @@
   {% elif gate == 'needs_borrow' %}
     <div class="sphotik-card p-5 text-center">
       <i class="bi bi-info-circle fs-2 d-block mb-2" style="color: var(--amber-text);" aria-hidden="true"></i>
-      <h2 class="h4 mb-2">অন্তত 1টি ধারের বই যোগ করুন</h2>
-      <p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1টি ধারের বই কার্টে যোগ করুন।</p>
+      <h2 class="h4 mb-2">অন্তত 1 টি ধারের বই যোগ করুন</h2>
+      <p class="small text-muted-ink mb-4">নতুন বই ডিসকাউন্টে ও বিনামূল্যে ডেলিভারিতে পেতে অন্তত 1 টি ধারের বই কার্টে যোগ করুন।</p>
       <a href="{% url 'library:catalog' %}" class="btn btn-sphotik btn-pill">ধারের বই বাছাই করুন</a>
     </div>
 
@@ -268,7 +268,7 @@
 
             {% if borrow_items %}
               <div class="mb-3">
-                <div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · {{ borrow_items|length|to_bn }}টি)</div>
+                <div class="small fw-semibold text-muted-ink mb-2">ধারের বই (30 দিন · {{ borrow_items|length|to_bn }} টি)</div>
                 {% for item in borrow_items %}
                   <div class="cart-item-row py-2">
                     <div class="cart-thumb">

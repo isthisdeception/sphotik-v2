@@ -61,7 +61,7 @@
         <h2 id="submittedRequestsHeading" class="h5 mb-0">
           {% if request.user.is_authenticated %}আপনার জমা দেওয়া অনুরোধসমূহ{% else %}সাম্প্রতিক অনুরোধসমূহ{% endif %}
         </h2>
-        <span class="small text-muted-ink">মোট {{ submitted_requests|length|to_bn }}টি অনুরোধ</span>
+        <span class="small text-muted-ink">মোট {{ submitted_requests|length|to_bn }} টি অনুরোধ</span>
       </div>
 
       <div class="d-flex flex-column gap-2">

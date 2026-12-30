@@ -157,7 +157,7 @@ def place_order(user, payload: dict) -> LoanOrder:
 
         combined_count = active_info['held_count'] + len(borrow_entries)
         if combined_count > user.max_borrow_books:
-            raise ValidationError(f'একসাথে সর্বোচ্চ {to_bn(user.max_borrow_books)}টি বই ধার নেওয়া যাবে।')
+            raise ValidationError(f'একসাথে সর্বোচ্চ {to_bn(user.max_borrow_books)} টি বই ধার নেওয়া যাবে।')
 
         combined_mrp = active_info['held_mrp'] + total_borrow_mrp
         if combined_mrp > user.effective_borrow_limit:

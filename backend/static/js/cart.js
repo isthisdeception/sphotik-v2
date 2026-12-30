@@ -102,7 +102,7 @@
         btn.dataset.inBuyCart = '1';
         btn.classList.remove('btn-sphotik-outline');
         btn.classList.add('btn-sphotik');
-        var qtyNote = buyItem.quantity > 1 ? ' (' + esc(buyItem.quantity_bn) + 'টি)' : '';
+        var qtyNote = buyItem.quantity > 1 ? ' (' + esc(buyItem.quantity_bn) + ' টি)' : '';
         btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> কার্টে যোগ হয়েছে' + qtyNote;
       } else {
         btn.dataset.inBuyCart = '0';
@@ -152,7 +152,7 @@
         '<div class="mb-2">' +
         '<div class="d-flex justify-content-between small mb-1">' +
         '<span class="text-muted-ink">বইয়ের সংখ্যা</span>' +
-        '<span class="fw-semibold text-ink">' + esc(m.combined_count_bn) + ' / ' + esc(m.max_books_bn) + 'টি</span>' +
+        '<span class="fw-semibold text-ink">' + esc(m.combined_count_bn) + ' / ' + esc(m.max_books_bn) + ' টি</span>' +
         '</div>' +
         '<div class="progress sphotik-progress"><div class="progress-bar" style="width:' + bookPct + '%"></div></div>' +
         '</div>' +

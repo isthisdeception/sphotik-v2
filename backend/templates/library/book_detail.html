@@ -128,7 +128,7 @@
                 <td>{{ book.language_bn }}</td>
               </tr>
               <tr>
-                <th>প্রকৃত মূল্য</th>
+                <th>বইয়ের মূল্যমান</th>
                 <td>{{ book.mrp|format_bdt }}</td>
               </tr>
               <tr>
@@ -144,7 +144,7 @@
                     {% else %}
                     <span style="color: var(--amber-text);">
                       <span class="status-dot status-dot-loaned me-1"></span>
-                      সব ধারে আছে
+                      সব কপি ধারে আছে
                     </span>
                     <span class="text-muted-ink small">· ফেরত এলেই ধার নেওয়া যাবে</span>
                     {% endif %}
@@ -184,16 +184,15 @@
           {% if book.summary_bn %}
             {% with summary_words=book.summary_bn|wordcount %}
               {% if summary_words > 25 or book.summary_bn|length > 160 %}
-                <p class="text-muted-ink mb-2">{{ book.summary_bn|truncatewords:25 }}</p>
-                <button
-                  type="button"
-                  class="btn btn-link p-0 small fw-semibold text-brand text-decoration-none d-inline-flex align-items-center gap-1"
-                  data-bs-toggle="modal"
-                  data-bs-target="#bookSummaryModal"
-                >
-                  <span>আরও পড়ুন</span>
-                  <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                </button>
+                <p class="text-muted-ink mb-0">
+                  {{ book.summary_bn|truncatewords:25 }}
+                  <button
+                    type="button"
+                    class="btn btn-link p-0 border-0 align-baseline fw-semibold text-brand text-decoration-none ms-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#bookSummaryModal"
+                  >আরও পড়ুন</button>
+                </p>
               {% else %}
                 <div class="text-muted-ink mb-0">{{ book.summary_bn|linebreaks }}</div>
               {% endif %}

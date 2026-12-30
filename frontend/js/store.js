@@ -538,7 +538,7 @@
       return {
         ok: false,
         code: 'MAX_BOOKS_REACHED',
-        reason_bn: 'একসাথে সর্বোচ্চ ' + toBnDigits(metrics.maxBooks) + 'টি বই ধার নেওয়া যাবে।'
+        reason_bn: 'একসাথে সর্বোচ্চ ' + toBnDigits(metrics.maxBooks) + ' টি বই ধার নেওয়া যাবে।'
       };
     }
     if (metrics.totalValue + book.mrp > metrics.limitBDT) {
@@ -826,7 +826,7 @@
   function addAddress(addr) {
     const next = deepClone(state);
     if (next.addresses.length >= 3) {
-      return { ok: false, reason_bn: 'সর্বোচ্চ 3টি ঠিকানা সংরক্ষণ করা যাবে।' };
+      return { ok: false, reason_bn: 'সর্বোচ্চ 3 টি ঠিকানা সংরক্ষণ করা যাবে।' };
     }
     const newAddr = Object.assign(
       {

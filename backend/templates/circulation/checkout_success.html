@@ -22,7 +22,7 @@
         <tr><th>পেমেন্ট মাধ্যম</th><td>{{ order.payment_summary_bn }}</td></tr>
         {% if order.borrowed_books.exists %}
           <tr>
-            <th>ধারের বই ({{ order.borrowed_books.count|to_bn }}টি)</th>
+            <th>ধারের বই ({{ order.borrowed_books.count|to_bn }} টি)</th>
             <td>
               {% for b in order.borrowed_books.all %}
                 <div>{{ b.title_bn_snapshot }} — <span class="text-muted-ink">{{ b.author_bn_snapshot }}</span></div>

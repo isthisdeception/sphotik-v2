@@ -181,7 +181,7 @@
   function renderCatalogCountAndDonorSummary(data, store) {
     const allBooksCountEl = document.getElementById('homeAllBooksCount');
     if (allBooksCountEl) {
-      allBooksCountEl.textContent = 'সব ' + store.toBnDigits(data.BOOKS.length) + 'টি বই দেখুন';
+      allBooksCountEl.textContent = 'সব ' + store.toBnDigits(data.BOOKS.length) + ' টি বই দেখুন';
     }
 
     const donorMetaEl = document.getElementById('homeDonorSummary');
@@ -192,7 +192,7 @@
       }, 0);
       donorMetaEl.textContent =
         'এখন পর্যন্ত ' + store.toBnDigits(donorCount) + ' জন দাতা মোট ' +
-        store.toBnDigits(donatedBooksTotal) + 'টি বই স্ফটিক পাঠাগারে যুক্ত করেছেন।';
+        store.toBnDigits(donatedBooksTotal) + ' টি বই স্ফটিক পাঠাগারে যুক্ত করেছেন।';
     }
   }
 

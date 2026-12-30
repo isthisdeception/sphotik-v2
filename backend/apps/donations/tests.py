@@ -73,7 +73,7 @@ class DonationsStep5Tests(TestCase):
         with override_settings(MEDIA_ROOT=self.temp_media):
             r_all = self.client.get(reverse('donations:leaderboard'))
             self.assertEqual(r_all.status_code, 200)
-            self.assertContains(r_all, 'বই প্রদান ও দাতা তালিকা')
+            self.assertContains(r_all, 'বই ডোনেশন তালিকা')
             self.assertContains(r_all, 'তানভীর আহমেদ চৌধুরী')
 
             # Custom standalone donor with private phone, private note, public description & multiple photos
@@ -95,7 +95,7 @@ class DonationsStep5Tests(TestCase):
             # Public leaderboard must NOT leak private phone or private admin note
             r_board = self.client.get(reverse('donations:leaderboard'))
             self.assertContains(r_board, 'সাইফুল ইসলাম')
-            self.assertContains(r_board, '14টি বই')
+            self.assertContains(r_board, '14 টি বই')
             self.assertNotContains(r_board, '01799-887766')
             self.assertNotContains(r_board, 'প্রাইভেট অ্যাডমিন নোট')
 
