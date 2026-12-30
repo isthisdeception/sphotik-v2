@@ -6,7 +6,7 @@
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
 
-  <!-- পেজ শিরোনাম, মোবাইল সার্চ ও Sort বার -->
+  <!-- পেজ শিরোনাম ও Sort বার -->
   <section class="mb-4 pb-3 border-bottom">
     <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-lg-between gap-3">
       <div>
@@ -31,39 +31,6 @@
           <h1 class="h2 mb-0">লাইব্রেরি সংগ্রহ</h1>
         {% endif %}
       </div>
-
-      <!-- মোবাইল অনুসন্ধান ঘর (ডেস্কটপে হেডারের মেইন সার্চ বার ব্যবহৃত হয়) -->
-      <form method="get" action="{% url 'library:catalog' %}" id="catalogTopSearchForm" class="d-lg-none">
-        {% for slug in selected_categories %}
-          <input type="hidden" name="category" value="{{ slug }}">
-        {% endfor %}
-        {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
-        {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
-        {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
-        {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
-        {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-
-        <div class="sphotik-catalog-search" data-search-box="catalog" data-no-placeholder-anim>
-          <i class="bi bi-search sphotik-catalog-search-icon" aria-hidden="true"></i>
-          <input
-            type="search"
-            name="q"
-            id="catalogSearchInput"
-            value="{{ query }}"
-            class="form-control"
-            placeholder="বই, লেখক বা প্রকাশনীর নাম লিখুন (বাংলা বা Banglish)..."
-            aria-label="বই বা লেখকের নাম লিখুন"
-            autocomplete="off"
-            data-search-input
-          >
-          {% if query %}
-            <a href="{% url 'library:catalog' %}" class="sphotik-catalog-clear-btn" aria-label="অনুসন্ধান মুছুন">
-              <i class="bi bi-x-lg small" aria-hidden="true"></i>
-            </a>
-          {% endif %}
-          <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
-        </div>
-      </form>
 
       <!-- ডান দিক (ডেস্কটপে Sort; মোবাইলে ফিল্টার + Sort) -->
       <div class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2 flex-wrap flex-shrink-0">

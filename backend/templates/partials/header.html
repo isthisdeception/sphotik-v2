@@ -147,7 +147,7 @@
       </button>
       <div class="sphotik-search-wrap flex-grow-1 min-w-0" data-search-box="mobile">
         <i class="bi bi-search sphotik-search-icon" aria-hidden="true"></i>
-        <input type="search" class="sphotik-search-input" placeholder="বই, লেখক বা প্রকাশনী খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>
+        <input type="search" class="sphotik-search-input" value="{{ request.GET.q|default:'' }}" placeholder="বই, লেখক বা প্রকাশনী খুঁজুন..." aria-label="বই খুঁজুন" autocomplete="off" data-search-input>
         <button type="button" class="sphotik-search-btn" data-search-submit>খুঁজুন</button>
         <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
       </div>

@@ -181,7 +181,7 @@
   function renderCatalogCountAndDonorSummary(data, store) {
     const allBooksCountEl = document.getElementById('homeAllBooksCount');
     if (allBooksCountEl) {
-      allBooksCountEl.textContent = 'সব ' + store.toBnDigits(data.BOOKS.length) + ' টি বই দেখুন';
+      allBooksCountEl.textContent = 'সব বই দেখুন';
     }
 
     const donorMetaEl = document.getElementById('homeDonorSummary');
