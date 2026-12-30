@@ -331,9 +331,10 @@ def profile_view(request):
         LoanOrder.objects.filter(user=user, borrowed_books__isnull=False)
         .exclude(status=LoanOrder.Status.COMPLETED)
         .distinct()
-        .prefetch_related('borrowed_books__book', 'renewal_requests')
+        .prefetch_related('borrowed_books__book', 'purchased_items__book', 'renewal_requests')
         .first()
     )
+    active_loan_purchased_items = list(active_loan.purchased_items.all()) if active_loan else []
     return_pickup = None
     has_pending_renewal = False
     if active_loan:
@@ -381,10 +382,35 @@ def profile_view(request):
         else:
             active_loan_step = 5
 
+    active_purchase_orders = list(
+        LoanOrder.objects.filter(
+            user=user,
+            borrowed_books__isnull=True,
+            purchased_items__isnull=False,
+        )
+        .exclude(status__in=(LoanOrder.Status.DELIVERED, LoanOrder.Status.COMPLETED))
+        .distinct()
+        .prefetch_related('purchased_items__book')
+        .order_by('-ordered_at')
+    )
+    for po in active_purchase_orders:
+        po.purchase_step = 1 if po.status == LoanOrder.Status.RECEIVED else (
+            2 if po.status == LoanOrder.Status.DISPATCHED else 3
+        )
+
+    purchase_steps = [
+        (1, 'অর্ডার গৃহীত'),
+        (2, 'বই পাঠানো হয়েছে'),
+        (3, 'ডেলিভারি সম্পন্ন'),
+    ]
+
     return render(request, 'accounts/profile.html', {
         'active_tab': active_tab,
         'active_loan': active_loan,
         'active_loan_step': active_loan_step,
+        'active_loan_purchased_items': active_loan_purchased_items,
+        'active_purchase_orders': active_purchase_orders,
+        'purchase_steps': purchase_steps,
         'return_pickup': return_pickup,
         'has_pending_renewal': has_pending_renewal,
         'loan_steps': loan_steps,

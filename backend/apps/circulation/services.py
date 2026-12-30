@@ -259,24 +259,26 @@ AUTO_READING_DELAY_DAYS = 5
 
 def sync_auto_reading_orders(user=None) -> int:
     """
-    Automatically transition DISPATCHED loan orders into Step 3 (Reading Active / DELIVERED)
-    exactly 5 days after `dispatched_at`, starting the 30-day reading period from that day.
+    Automatically transition DISPATCHED orders exactly 5 days after `dispatched_at`:
+    - Loan orders (with borrowed_books) -> Step 3 (DELIVERED / Reading Active) with 30-day due_date.
+    - Purchase-only orders (no borrowed_books) -> Step 3 (COMPLETED / Delivered).
     """
     delay_days = settings.SPHOTIK_RULES.get('AUTO_READING_DELAY_DAYS', AUTO_READING_DELAY_DAYS)
     loan_days = settings.SPHOTIK_RULES.get('LOAN_DAYS', 30)
     cutoff = timezone.now() - timedelta(days=delay_days)
 
-    qs = LoanOrder.objects.filter(
+    # 1. Loan orders -> Reading Active (30-day window starts on day 5)
+    loan_qs = LoanOrder.objects.filter(
         status=LoanOrder.Status.DISPATCHED,
         dispatched_at__isnull=False,
         dispatched_at__lte=cutoff,
         borrowed_books__isnull=False,
     ).distinct()
     if user is not None and getattr(user, 'pk', None):
-        qs = qs.filter(user=user)
+        loan_qs = loan_qs.filter(user=user)
 
     updated = 0
-    for order_id in qs.values_list('pk', flat=True):
+    for order_id in loan_qs.values_list('pk', flat=True):
         with transaction.atomic():
             locked = LoanOrder.objects.select_for_update().get(pk=order_id)
             if (
@@ -292,6 +294,34 @@ def sync_auto_reading_orders(user=None) -> int:
             locked.due_date = reading_start_date + timedelta(days=loan_days)
             locked.save(update_fields=['status', 'delivered_at', 'due_date'])
             updated += 1
+
+    # 2. Purchase-only orders -> Auto-mark Delivered (COMPLETED) 5 days after dispatch
+    purchase_qs = LoanOrder.objects.filter(
+        status=LoanOrder.Status.DISPATCHED,
+        dispatched_at__isnull=False,
+        dispatched_at__lte=cutoff,
+        borrowed_books__isnull=True,
+        purchased_items__isnull=False,
+    ).distinct()
+    if user is not None and getattr(user, 'pk', None):
+        purchase_qs = purchase_qs.filter(user=user)
+
+    for order_id in purchase_qs.values_list('pk', flat=True):
+        with transaction.atomic():
+            locked = LoanOrder.objects.select_for_update().get(pk=order_id)
+            if (
+                locked.status != LoanOrder.Status.DISPATCHED
+                or not locked.dispatched_at
+                or locked.dispatched_at > cutoff
+            ):
+                continue
+            delivered_dt = locked.dispatched_at + timedelta(days=delay_days)
+            locked.status = LoanOrder.Status.COMPLETED
+            locked.delivered_at = delivered_dt
+            locked.completed_at = delivered_dt
+            locked.save(update_fields=['status', 'delivered_at', 'completed_at'])
+            updated += 1
+
     return updated
 
 

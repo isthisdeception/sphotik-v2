@@ -854,6 +854,16 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
     def due_status_display(self, obj):
         b_cnt = getattr(obj, '_borrow_count', obj.borrowed_books.count())
         if b_cnt == 0:
+            if obj.status == LoanOrder.Status.DISPATCHED and obj.dispatched_at:
+                auto_date = timezone.localtime(obj.dispatched_at + timedelta(days=AUTO_READING_DELAY_DAYS)).date()
+                days_until = max(0, (auto_date - timezone.localdate()).days)
+                return format_html(
+                    '<span style="color:#1D4ED8;font-size:11px;font-weight:600;">Delivered in {}d</span><br>'
+                    '<span style="color:#64748b;font-size:11px;">{}</span>',
+                    days_until, auto_date,
+                )
+            if obj.status in (LoanOrder.Status.DELIVERED, LoanOrder.Status.COMPLETED):
+                return format_html('<span style="color:#0F766E;font-size:12px;">{}</span>', 'Delivered')
             return format_html('<span style="color:#64748b;font-size:11px;">{}</span>', 'Purchase only')
         if obj.status == LoanOrder.Status.COMPLETED:
             return format_html('<span style="color:#0F766E;font-size:12px;">{}</span>', 'Returned')
@@ -967,7 +977,7 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
             )
         return format_html_join('', '{}', ((b,) for b in buttons))
 
-    @admin.display(description='Journey Timeline (6 Steps)')
+    @admin.display(description='Journey Timeline')
     def journey_timeline_preview(self, obj):
         if not obj or not obj.pk:
             return 'Timeline starts when order is created.'
@@ -983,29 +993,47 @@ class LoanOrderAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         )
         sending_id_line = '' if is_placeholder_sending else f'ID: {sending_raw}'
 
-        delivered_ts = timezone.localtime(obj.delivered_at).strftime('%d %b, %I:%M %p') if obj.delivered_at else '—'
-        if not obj.delivered_at and obj.status == LoanOrder.Status.DISPATCHED and obj.dispatched_at:
-            auto_dt = timezone.localtime(obj.dispatched_at + timedelta(days=AUTO_READING_DELAY_DAYS))
-            delivered_ts = f'Auto: {auto_dt.strftime("%d %b")}'
+        # Purchase-only orders use a clean 3-step timeline (Confirmed -> Dispatched -> Delivered after 5d)
+        if not obj.borrowed_books.exists():
+            done_ts = obj.completed_at or obj.delivered_at
+            delivered_ts = timezone.localtime(done_ts).strftime('%d %b, %I:%M %p') if done_ts else '—'
+            if not done_ts and obj.status == LoanOrder.Status.DISPATCHED and obj.dispatched_at:
+                auto_dt = timezone.localtime(obj.dispatched_at + timedelta(days=AUTO_READING_DELAY_DAYS))
+                delivered_ts = f'Auto: {auto_dt.strftime("%d %b")}'
 
-        courier_ts = (
-            timezone.localtime(obj.return_courier_assigned_at).strftime('%d %b, %I:%M %p')
-            if obj.return_courier_assigned_at else '—'
-        )
-        return_id_line = f'ID: {obj.return_courier_id}' if obj.return_courier_id else ''
+            steps = [
+                (1, 'Order Confirmed', timezone.localtime(obj.ordered_at).strftime('%d %b, %I:%M %p') if obj.ordered_at else '—', ''),
+                (2, 'Dispatched', dispatched_ts, sending_id_line),
+                (3, 'Delivered', delivered_ts, ''),
+            ]
+            current = 1 if obj.status == LoanOrder.Status.RECEIVED else (2 if obj.status == LoanOrder.Status.DISPATCHED else 3)
+            max_step = 3
+        else:
+            delivered_ts = timezone.localtime(obj.delivered_at).strftime('%d %b, %I:%M %p') if obj.delivered_at else '—'
+            if not obj.delivered_at and obj.status == LoanOrder.Status.DISPATCHED and obj.dispatched_at:
+                auto_dt = timezone.localtime(obj.dispatched_at + timedelta(days=AUTO_READING_DELAY_DAYS))
+                delivered_ts = f'Auto: {auto_dt.strftime("%d %b")}'
 
-        steps = [
-            (1, 'Order Confirmed', timezone.localtime(obj.ordered_at).strftime('%d %b, %I:%M %p') if obj.ordered_at else '—', ''),
-            (2, 'Dispatched', dispatched_ts, sending_id_line),
-            (3, 'Delivered', delivered_ts, ''),
-            (4, 'Return Request', timezone.localtime(obj.return_requested_at).strftime('%d %b, %I:%M %p') if obj.return_requested_at else '—', ''),
-            (5, 'Return Courier Set', courier_ts, return_id_line),
-            (6, 'Returned to Library', timezone.localtime(obj.completed_at).strftime('%d %b, %I:%M %p') if obj.completed_at else '—', ''),
-        ]
-        current = obj.step_index
+            courier_ts = (
+                timezone.localtime(obj.return_courier_assigned_at).strftime('%d %b, %I:%M %p')
+                if obj.return_courier_assigned_at else '—'
+            )
+            return_id_line = f'ID: {obj.return_courier_id}' if obj.return_courier_id else ''
+
+            steps = [
+                (1, 'Order Confirmed', timezone.localtime(obj.ordered_at).strftime('%d %b, %I:%M %p') if obj.ordered_at else '—', ''),
+                (2, 'Dispatched', dispatched_ts, sending_id_line),
+                (3, 'Delivered', delivered_ts, ''),
+                (4, 'Return Request', timezone.localtime(obj.return_requested_at).strftime('%d %b, %I:%M %p') if obj.return_requested_at else '—', ''),
+                (5, 'Return Courier Set', courier_ts, return_id_line),
+                (6, 'Returned to Library', timezone.localtime(obj.completed_at).strftime('%d %b, %I:%M %p') if obj.completed_at else '—', ''),
+            ]
+            current = obj.step_index
+            max_step = 6
+
         cells = []
         for idx, label, ts_str, extra_line in steps:
-            if idx < current or (idx == 6 and current == 6):
+            if idx < current or (idx == max_step and current == max_step):
                 bg, fg, border = '#DCFCE7', '#166534', '#86EFAC'
             elif idx == current:
                 bg, fg, border = '#DBEAFE', '#1E40AF', '#60A5FA'

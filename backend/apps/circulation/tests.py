@@ -412,6 +412,59 @@ class CirculationCartStep7Tests(TestCase):
         guru.refresh_from_db()
         self.assertEqual(guru.available_copies, stock_while_out + 1)
 
+    def test_purchase_only_order_3_step_tracker_and_auto_delivered_after_5_days(self):
+        from apps.circulation.services import mark_order_dispatched, sync_auto_reading_orders
+
+        normal_user = User.objects.create_user(
+            email='buyer3step@sphotik.com',
+            phone='01744556677',
+            password='password123',
+            full_name_bn='সাদিয়া আফরিন',
+            email_verified=True,
+        )
+        self.client.force_login(normal_user)
+        guru = Book.objects.get(slug='jodyopi-amar-guru')
+
+        self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id, 'quantity': 1})
+        self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '1',
+            'delivery_name_bn': 'সাদিয়া আফরিন',
+            'phone': '01744556677',
+            'division_bn': 'ঢাকা',
+            'district_bn': 'ঢাকা',
+            'area_bn': 'ধানমন্ডি',
+            'address_line_bn': 'রোড ৪',
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        order = LoanOrder.objects.get(user=normal_user)
+        self.assertEqual(order.status, LoanOrder.Status.RECEIVED)
+        self.assertFalse(order.borrowed_books.exists())
+
+        # Step 1 visible on profile
+        r1 = self.client.get(reverse('accounts:profile'))
+        self.assertEqual(r1.status_code, 200)
+        self.assertContains(r1, 'চলমান বই ক্রয়ের অর্ডার')
+        self.assertContains(r1, order.order_code)
+
+        # Step 2: Dispatched -> still active for first 4 days
+        mark_order_dispatched(order, tracking_info='SF-7711')
+        LoanOrder.objects.filter(pk=order.pk).update(dispatched_at=timezone.now() - timedelta(days=4))
+        self.assertEqual(sync_auto_reading_orders(user=normal_user), 0)
+        order.refresh_from_db()
+        self.assertEqual(order.status, LoanOrder.Status.DISPATCHED)
+
+        # Step 3: Exactly 5 days after dispatch -> auto-marked Delivered (COMPLETED)
+        LoanOrder.objects.filter(pk=order.pk).update(dispatched_at=timezone.now() - timedelta(days=5, minutes=2))
+        r3 = self.client.get(reverse('accounts:profile'))
+        self.assertEqual(r3.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, LoanOrder.Status.COMPLETED)
+        self.assertIsNotNone(order.delivered_at)
+        self.assertIsNotNone(order.completed_at)
+        self.assertNotContains(r3, 'চলমান বই ক্রয়ের অর্ডার')
+        self.assertContains(r3, guru.title_bn)
+
     def test_cannot_borrow_new_books_until_active_loan_returned(self):
         from apps.circulation.services import (
             assign_return_courier,

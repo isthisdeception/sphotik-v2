@@ -213,7 +213,10 @@
               </div>
             {% endif %}
 
-            <!-- বর্তমানে হাতে থাকা বইয়ের তালিকা -->
+            <!-- বর্তমানে হাতে থাকা ধারের বইয়ের তালিকা -->
+            {% if active_loan_purchased_items %}
+              <div class="eyebrow-label mb-2">ধারের বই (ফেরতযোগ্য)</div>
+            {% endif %}
             <div class="border-top border-bottom mb-3">
               {% for entry in active_loan.borrowed_books.all %}
                 <div class="held-book-row">
@@ -237,6 +240,34 @@
                 </div>
               {% endfor %}
             </div>
+
+            {% if active_loan_purchased_items %}
+              <div class="eyebrow-label mb-2">একই অর্ডারে কেনা নতুন বই</div>
+              <div class="border-top border-bottom mb-3">
+                {% for item in active_loan_purchased_items %}
+                  <div class="held-book-row">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                      <div class="cart-thumb">
+                        {% if item.book %}
+                          {% include 'partials/book_cover.html' with book=item.book size='sm' %}
+                        {% else %}
+                          <div class="book-cover-art book-cover-art-sm cover-forest"></div>
+                        {% endif %}
+                      </div>
+                      <div class="min-w-0">
+                        {% if item.book %}
+                          <a href="{% url 'library:book_detail' item.book.slug %}" class="sphotik-history-title d-block">{{ item.title_bn_snapshot }} × {{ item.quantity|to_bn }}</a>
+                        {% else %}
+                          <div class="sphotik-history-title">{{ item.title_bn_snapshot }} × {{ item.quantity|to_bn }}</div>
+                        {% endif %}
+                        <div class="sphotik-history-meta">{{ item.author_bn_snapshot }} · {{ item.subtotal_bdt|format_bdt }}</div>
+                      </div>
+                    </div>
+                    <span class="sphotik-badge badge-neutral flex-shrink-0">কেনা কপি</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
 
             <!-- অ্যাকশন বার -->
             <div class="d-flex flex-wrap gap-2">
@@ -262,7 +293,65 @@
       </section>
     {% endif %}
 
-    <!-- 3. অ্যাপ-স্টাইল আন্ডারলাইন ট্যাব (ইতিহাস · সংরক্ষিত · ঠিকানা) -->
+    <!-- 4. চলমান নতুন বই ক্রয়ের অর্ডার (৩ ধাপের ট্র্যাকার: অর্ডার গৃহীত → বই পাঠানো হয়েছে → ডেলিভারি সম্পন্ন) -->
+    {% if active_purchase_orders %}
+      <section class="mb-4 d-flex flex-column gap-3">
+        {% for po in active_purchase_orders %}
+          <div class="sphotik-card p-3 p-md-4">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <h2 class="h4 mb-0">চলমান বই ক্রয়ের অর্ডার</h2>
+                <span class="sphotik-badge badge-neutral" style="font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600;">{{ po.order_code }}</span>
+              </div>
+              <span class="fw-semibold text-ink text-nowrap">মোট {{ po.total_payable_bdt|format_bdt }}</span>
+            </div>
+
+            <!-- ৩ ধাপের প্রগ্রেস স্টেপার -->
+            <div class="loan-stepper loan-stepper-3 loan-stepper-track mb-3 pb-2">
+              {% for idx, label in purchase_steps %}
+                <div class="loan-step {% if idx < po.purchase_step %}is-done{% elif idx == po.purchase_step %}is-current{% endif %}">
+                  <span class="loan-step-dot">
+                    {% if idx < po.purchase_step %}
+                      <i class="bi bi-check2" aria-hidden="true"></i>
+                    {% else %}
+                      {{ idx|to_bn }}
+                    {% endif %}
+                  </span>
+                  <span>{{ label }}</span>
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- অর্ডারকৃত নতুন বইয়ের তালিকা -->
+            <div class="border-top">
+              {% for item in po.purchased_items.all %}
+                <div class="held-book-row">
+                  <div class="d-flex align-items-center gap-3 min-w-0">
+                    <div class="cart-thumb">
+                      {% if item.book %}
+                        {% include 'partials/book_cover.html' with book=item.book size='sm' %}
+                      {% else %}
+                        <div class="book-cover-art book-cover-art-sm cover-forest"></div>
+                      {% endif %}
+                    </div>
+                    <div class="min-w-0">
+                      {% if item.book %}
+                        <a href="{% url 'library:book_detail' item.book.slug %}" class="sphotik-history-title d-block">{{ item.title_bn_snapshot }} × {{ item.quantity|to_bn }}</a>
+                      {% else %}
+                        <div class="sphotik-history-title">{{ item.title_bn_snapshot }} × {{ item.quantity|to_bn }}</div>
+                      {% endif %}
+                      <div class="sphotik-history-meta">{{ item.author_bn_snapshot }} · {{ item.subtotal_bdt|format_bdt }}</div>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <!-- 5. অ্যাপ-স্টাইল আন্ডারলাইন ট্যাব (ইতিহাস · সংরক্ষিত · ঠিকানা) -->
     <section aria-label="প্রোফাইল বিভাগসমূহ">
       <div class="sphotik-profile-tabs mb-3 mb-md-4" role="tablist">
         <button type="button" class="sphotik-profile-tab {% if active_tab == 'history' %}active{% endif %}" data-profile-tab="history" role="tab">
@@ -279,63 +368,87 @@
         </button>
       </div>
 
-      <!-- ট্যাব 1: ইতিহাস (মোবাইল-ফ্রেন্ডলি ক্লিন লিস্ট কার্ড — কোনো স্ক্রল টেবিল নেই) -->
+      <!-- ট্যাব 1: ইতিহাস (ড্রপডাউন + ইন্টারনাল স্ক্রল — ৫০+ বই হলেও পেজ লম্বা হবে না) -->
       <div id="profileTabHistory" class="{% if active_tab != 'history' %}d-none{% endif %} d-flex flex-column gap-3">
         <div class="sphotik-card overflow-hidden">
-          <div class="px-3 px-md-4 py-3 border-bottom d-flex justify-content-between align-items-center">
-            <h2 class="h6 mb-0">পূর্ববর্তী ধারের ইতিহাস</h2>
-            <span class="small text-muted-ink">{{ past_loan_books|length|to_bn }} টি</span>
-          </div>
-          {% if past_loan_books %}
-            <div class="sphotik-history-list">
-              {% for item in past_loan_books %}
-                <div class="sphotik-history-row">
-                  <div class="min-w-0 flex-grow-1">
-                    {% if item.book %}
-                      <a href="{% url 'library:book_detail' item.book.slug %}" class="sphotik-history-title d-block text-truncate">{{ item.title_bn_snapshot }}</a>
-                    {% else %}
-                      <span class="sphotik-history-title d-block text-truncate">{{ item.title_bn_snapshot }}</span>
-                    {% endif %}
-                    <div class="sphotik-history-meta mt-1">{{ item.author_bn_snapshot }}</div>
-                    <div class="sphotik-history-meta" style="font-size: 0.84rem; opacity: 0.85;">
-                      {{ item.order.ordered_at|format_date_bn }}{% if item.order.completed_at %} → {{ item.order.completed_at|format_date_bn }}{% endif %}
-                    </div>
-                  </div>
-                  <span class="sphotik-badge badge-sage flex-shrink-0">ফেরত সম্পন্ন</span>
-                </div>
-              {% endfor %}
-            </div>
-          {% else %}
-            <div class="p-4 text-center small text-muted-ink">এখনো কোনো পূর্ববর্তী ধারের ইতিহাস নেই।</div>
-          {% endif %}
-        </div>
-
-        {% if BOOK_PURCHASE_ENABLED or purchased_books %}
-          <div class="sphotik-card overflow-hidden">
-            <div class="px-3 px-md-4 py-3 border-bottom d-flex justify-content-between align-items-center">
-              <h2 class="h6 mb-0">কেনা নতুন বই</h2>
-              <span class="small text-muted-ink">{{ purchased_books|length|to_bn }} টি</span>
-            </div>
-            {% if purchased_books %}
-              <div class="sphotik-history-list">
-                {% for p in purchased_books %}
+          <button
+            type="button"
+            class="sphotik-history-toggle"
+            data-bs-toggle="collapse"
+            data-bs-target="#pastLoanHistoryCollapse"
+            aria-expanded="false"
+            aria-controls="pastLoanHistoryCollapse"
+          >
+            <span class="h6 mb-0">পূর্ববর্তী ধারের ইতিহাস</span>
+            <span class="d-inline-flex align-items-center gap-2">
+              <span class="sphotik-tab-count">{{ past_loan_books|length|to_bn }} টি</span>
+              <i class="bi bi-chevron-down sphotik-history-chevron" aria-hidden="true"></i>
+            </span>
+          </button>
+          <div id="pastLoanHistoryCollapse" class="collapse">
+            {% if past_loan_books %}
+              <div class="sphotik-history-list sphotik-history-scroll">
+                {% for item in past_loan_books %}
                   <div class="sphotik-history-row">
                     <div class="min-w-0 flex-grow-1">
-                      {% if p.book %}
-                        <a href="{% url 'library:book_detail' p.book.slug %}" class="sphotik-history-title d-block text-truncate">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
+                      {% if item.book %}
+                        <a href="{% url 'library:book_detail' item.book.slug %}" class="sphotik-history-title d-block text-truncate">{{ item.title_bn_snapshot }}</a>
                       {% else %}
-                        <span class="sphotik-history-title d-block text-truncate">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
+                        <span class="sphotik-history-title d-block text-truncate">{{ item.title_bn_snapshot }}</span>
                       {% endif %}
-                      <div class="sphotik-history-meta mt-1">{{ p.author_bn_snapshot }}</div>
-                      <div class="sphotik-history-meta" style="font-size: 0.84rem; opacity: 0.85;">{{ p.purchased_at|format_date_bn }}</div>
+                      <div class="sphotik-history-meta mt-1">{{ item.author_bn_snapshot }}</div>
+                      <div class="sphotik-history-meta" style="font-size: 0.84rem; opacity: 0.85;">
+                        {{ item.order.ordered_at|format_date_bn }}{% if item.order.completed_at %} → {{ item.order.completed_at|format_date_bn }}{% endif %}
+                      </div>
                     </div>
-                    <span class="fw-semibold text-ink text-nowrap flex-shrink-0">{{ p.subtotal_bdt|format_bdt }}</span>
+                    <span class="sphotik-badge badge-sage flex-shrink-0">ফেরত সম্পন্ন</span>
                   </div>
                 {% endfor %}
               </div>
             {% else %}
-              <div class="p-4 text-center small text-muted-ink">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
+              <div class="p-4 text-center small text-muted-ink border-top">এখনো কোনো পূর্ববর্তী ধারের ইতিহাস নেই।</div>
             {% endif %}
+          </div>
+        </div>
+
+        {% if BOOK_PURCHASE_ENABLED or purchased_books %}
+          <div class="sphotik-card overflow-hidden">
+            <button
+              type="button"
+              class="sphotik-history-toggle"
+              data-bs-toggle="collapse"
+              data-bs-target="#purchasedHistoryCollapse"
+              aria-expanded="false"
+              aria-controls="purchasedHistoryCollapse"
+            >
+              <span class="h6 mb-0">কেনা নতুন বই</span>
+              <span class="d-inline-flex align-items-center gap-2">
+                <span class="sphotik-tab-count">{{ purchased_books|length|to_bn }} টি</span>
+                <i class="bi bi-chevron-down sphotik-history-chevron" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div id="purchasedHistoryCollapse" class="collapse">
+              {% if purchased_books %}
+                <div class="sphotik-history-list sphotik-history-scroll">
+                  {% for p in purchased_books %}
+                    <div class="sphotik-history-row">
+                      <div class="min-w-0 flex-grow-1">
+                        {% if p.book %}
+                          <a href="{% url 'library:book_detail' p.book.slug %}" class="sphotik-history-title d-block text-truncate">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</a>
+                        {% else %}
+                          <span class="sphotik-history-title d-block text-truncate">{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }}</span>
+                        {% endif %}
+                        <div class="sphotik-history-meta mt-1">{{ p.author_bn_snapshot }}</div>
+                        <div class="sphotik-history-meta" style="font-size: 0.84rem; opacity: 0.85;">{{ p.purchased_at|format_date_bn }}</div>
+                      </div>
+                      <span class="fw-semibold text-ink text-nowrap flex-shrink-0">{{ p.subtotal_bdt|format_bdt }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="p-4 text-center small text-muted-ink border-top">এখনো কোনো নতুন কপি কেনা হয়নি।</div>
+              {% endif %}
+            </div>
           </div>
         {% endif %}
       </div>
