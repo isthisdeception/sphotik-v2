@@ -279,7 +279,7 @@
     const renewBanner = loan.renewal_requested
       ? '<div class="sphotik-notice-amber small mb-3">' +
           '<i class="bi bi-clock-history me-1" aria-hidden="true"></i>' +
-          '<strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে</strong> — লাইব্রেরি থেকে শীঘ্রই নতুন তারিখ জানিয়ে দেওয়া হবে।' +
+          '<strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে।</strong> লাইব্রেরি থেকে শীঘ্রই নতুন তারিখ জানিয়ে দেওয়া হবে।' +
         '</div>'
       : '';
 
@@ -375,7 +375,7 @@
         addrSelect.innerHTML = '<option value="প্রোফাইলের বর্তমান ঠিকানা">প্রোফাইলের বর্তমান ঠিকানা</option>';
       } else {
         addrSelect.innerHTML = addresses.map(function (a) {
-          const text = (a.label_bn || a.district_bn) + ' — ' + a.address_line_bn + ', ' + a.area_bn;
+          const text = (a.label_bn || a.district_bn) + ': ' + a.address_line_bn + ', ' + a.area_bn;
           return '<option value="' + text.replace(/"/g, '&quot;') + '"' + (a.is_default ? ' selected' : '') + '>' + text + '</option>';
         }).join('');
       }
@@ -403,7 +403,7 @@
         if (modalEl && window.bootstrap && window.bootstrap.Modal) {
           window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
         }
-        layout.showToast('ফেরত পিকআপ অনুরোধ গৃহীত হয়েছে — কুরিয়ার নির্ধারণ অপেক্ষমাণ।', 'success');
+        layout.showToast('ফেরত পিকআপ অনুরোধ গৃহীত হয়েছে। কুরিয়ার নির্ধারণ অপেক্ষমাণ।', 'success');
       });
     }
 

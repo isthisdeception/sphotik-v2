@@ -11,9 +11,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.templatetags.sphotik_tags import format_bdt, to_bn
+from apps.core.templatetags.sphotik_tags import first_initial, format_bdt, to_bn
 from apps.library.models import Author, Book, BookRequest, Category, Publisher, SavedBook
-from apps.library.search import search_books
+from apps.library.search import search_authors, search_books, search_categories, search_publishers
 
 HERO_SLUGS = ('jodyopi-amar-guru', 'chilekothar-sepai', 'ekattorer-dinguli')
 
@@ -206,9 +206,45 @@ def api_search_view(request):
         limit = 6
 
     if not query:
-        return JsonResponse({'query': '', 'results': []})
+        return JsonResponse({'query': '', 'authors': [], 'publishers': [], 'categories': [], 'results': []})
 
+    author_matches = search_authors(query=query, limit=3)
+    publisher_matches = search_publishers(query=query, limit=3)
+    category_matches = search_categories(query=query, limit=2)
     matches = search_books(query=query, limit=limit)
+
+    authors_payload = [
+        {
+            'id': a.id,
+            'slug': a.slug,
+            'name_bn': a.name_bn,
+            'initial': first_initial(a.name_bn),
+            'books_count': getattr(a, '_books_count', 0),
+            'books_count_bn': to_bn(getattr(a, '_books_count', 0)),
+            'url': reverse('library:author_detail', kwargs={'slug': a.slug}),
+        }
+        for a in author_matches
+    ]
+    publishers_payload = [
+        {
+            'id': p.id,
+            'slug': p.slug,
+            'name_bn': p.name_bn,
+            'books_count': getattr(p, '_books_count', 0),
+            'books_count_bn': to_bn(getattr(p, '_books_count', 0)),
+            'url': reverse('library:publisher_detail', kwargs={'slug': p.slug}),
+        }
+        for p in publisher_matches
+    ]
+    categories_payload = [
+        {
+            'id': c.id,
+            'slug': c.slug,
+            'name_bn': c.name_bn,
+            'url': f"{reverse('library:catalog')}?category={c.slug}",
+        }
+        for c in category_matches
+    ]
     results = [
         {
             'id': b.id,
@@ -227,7 +263,13 @@ def api_search_view(request):
         }
         for b in matches
     ]
-    return JsonResponse({'query': query, 'results': results})
+    return JsonResponse({
+        'query': query,
+        'authors': authors_payload,
+        'publishers': publishers_payload,
+        'categories': categories_payload,
+        'results': results,
+    })
 
 
 @require_POST

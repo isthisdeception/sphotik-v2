@@ -563,7 +563,7 @@ def request_return_pickup_view(request, order_code):
     order.status = LoanOrder.Status.RETURN_REQUESTED
     order.return_requested_at = timezone.now()
     order.save(update_fields=['status', 'return_requested_at'])
-    messages.success(request, 'ফেরত পিকআপ অনুরোধ গৃহীত হয়েছে — কুরিয়ার নির্ধারণ অপেক্ষমাণ।')
+    messages.success(request, 'ফেরত পিকআপ অনুরোধ গৃহীত হয়েছে, কুরিয়ার নির্ধারণ অপেক্ষমাণ।')
     return redirect('accounts:profile')
 
 

@@ -203,9 +203,8 @@ class SphotikCoreStep1Tests(TestCase):
         cfg = get_delivery_fee_config()
         self.assertTrue(cfg.book_purchase_enabled)
 
-        # ON by default: book detail, catalog, rules, and API show purchase option
+        # ON by default: book detail, rules, and API show purchase option
         self.assertContains(self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug})), 'নতুন কপি কিনুন')
-        self.assertContains(self.client.get(reverse('library:catalog')), 'ক্রয় সুবিধা')
         self.assertContains(self.client.get(reverse('rules')), 'id="chapter-5"')
         self.assertTrue(self.client.get(reverse('api_courier_fees')).json()['courier_fees']['book_purchase_enabled'])
 
@@ -220,7 +219,6 @@ class SphotikCoreStep1Tests(TestCase):
 
         # OFF: UI hides buy module everywhere and API blocks adding buy items
         self.assertNotContains(self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug})), 'নতুন কপি কিনুন')
-        self.assertNotContains(self.client.get(reverse('library:catalog')), 'ক্রয় সুবিধা')
         self.assertNotContains(self.client.get(reverse('rules')), 'id="chapter-5"')
         self.assertFalse(self.client.get(reverse('api_courier_fees')).json()['courier_fees']['book_purchase_enabled'])
 

@@ -25,7 +25,7 @@
             <th>ধারের বই ({{ order.borrowed_books.count|to_bn }} টি)</th>
             <td>
               {% for b in order.borrowed_books.all %}
-                <div>{{ b.title_bn_snapshot }} — <span class="text-muted-ink">{{ b.author_bn_snapshot }}</span></div>
+                <div>{{ b.title_bn_snapshot }} · <span class="text-muted-ink">{{ b.author_bn_snapshot }}</span></div>
               {% endfor %}
             </td>
           </tr>
@@ -39,7 +39,7 @@
             <th>কেনার নতুন বই</th>
             <td>
               {% for p in order.purchased_items.all %}
-                <div>{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }} — <strong>{{ p.subtotal_bdt|format_bdt }}</strong></div>
+                <div>{{ p.title_bn_snapshot }} × {{ p.quantity|to_bn }} · <strong>{{ p.subtotal_bdt|format_bdt }}</strong></div>
               {% endfor %}
               {% if order.borrowed_books.exists %}
                 <div class="small text-brand">ধারের সাথে অতিরিক্ত ডেলিভারি চার্জ ৳0</div>
@@ -72,7 +72,7 @@
       </div>
 
       <div class="p-3 bg-paper border rounded mb-4 small">
-        <div class="fw-semibold text-brand mb-1">স্ফটিক পাঠাগারের সদস্য হোন — ৳0-তে বই ধার নিয়ে পড়ুন!</div>
+        <div class="fw-semibold text-brand mb-1">স্ফটিক পাঠাগারের সদস্য হোন, ৳0-তে বই ধার নিয়ে পড়ুন!</div>
         <div class="text-muted-ink">সদস্য হলে 30 দিনের জন্য পছন্দের বই ধার নিয়ে পড়তে পারবেন, আর ধারের সাথে নতুন বই নিলে অতিরিক্ত ডেলিভারি চার্জ ৳0।</div>
       </div>
 

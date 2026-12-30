@@ -76,7 +76,7 @@ class LibraryStep3Tests(TestCase):
         r_cat = self.client.get(reverse('library:catalog'), {'q': 'jodyopi'})
         self.assertEqual(r_cat.status_code, 200)
         self.assertContains(r_cat, 'যদ্যপি আমার গুরু')
-        self.assertContains(r_cat, 'মোট 1 টি বই পাওয়া গেছে')
+        self.assertEqual(r_cat.context['total_books_count'], 1)
 
         # Catalog empty state
         r_empty = self.client.get(reverse('library:catalog'), {'q': 'no-such-book-xyz'})
@@ -214,7 +214,6 @@ class LibraryStep3Tests(TestCase):
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(len(r1.context['books']), 16)
         self.assertEqual(r1.context['total_books_count'], 20)
-        self.assertContains(r1, 'মোট 20 টি বই পাওয়া গেছে')
         self.assertContains(r1, '?page=2')
 
         r2 = self.client.get(reverse('library:catalog'), {'page': 2})
@@ -288,3 +287,14 @@ class LibraryStep3Tests(TestCase):
         for q in ('deshe bideshe', 'dese bidese', 'mojtoba ali', 'vromonkahini', 'bhromon', 'bishwoshahitto'):
             hits = search_books(q)
             self.assertIn(book.id, [b.id for b in hits], f'Expected Banglish query "{q}" to match new book')
+
+        # Live /api/search/ returns matching authors, publishers, categories AND books together
+        r_author = self.client.get(reverse('library:api_search'), {'q': 'mojtoba'}).json()
+        self.assertTrue(any(a['name_bn'] == 'সৈয়দ মুজতবা আলী' for a in r_author['authors']))
+        self.assertTrue(any(b['title_bn'] == 'দেশে বিদেশে' for b in r_author['results']))
+
+        r_pub = self.client.get(reverse('library:api_search'), {'q': 'bishwoshahitto'}).json()
+        self.assertTrue(any(p['name_bn'] == 'বিশ্বসাহিত্য কেন্দ্র' for p in r_pub['publishers']))
+
+        r_cat = self.client.get(reverse('library:api_search'), {'q': 'vromon'}).json()
+        self.assertTrue(any(c['name_bn'] == 'ভ্রমণকাহিনি' for c in r_cat['categories']))

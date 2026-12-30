@@ -28,11 +28,30 @@
     );
   }
 
-  function renderResults(dropdown, query, results) {
-    if (!results || results.length === 0) {
+  function renderEntityRow(url, iconHtml, titleBn, subtitleText) {
+    return (
+      '<a href="' + escapeHtml(url) + '" class="sphotik-search-item sphotik-search-entity-item" role="option">' +
+        '<div class="sphotik-search-entity-avatar">' + iconHtml + '</div>' +
+        '<div class="flex-grow-1 min-w-0">' +
+          '<div class="small fw-semibold text-ink text-truncate">' + escapeHtml(titleBn) + '</div>' +
+          '<div class="sphotik-search-entity-sub">' + subtitleText + '</div>' +
+        '</div>' +
+        '<i class="bi bi-chevron-right small text-muted-ink flex-shrink-0" aria-hidden="true"></i>' +
+      '</a>'
+    );
+  }
+
+  function renderResults(dropdown, query, payload) {
+    var authors = (payload && payload.authors) || [];
+    var publishers = (payload && payload.publishers) || [];
+    var categories = (payload && payload.categories) || [];
+    var results = (payload && payload.results) || [];
+
+    var totalFound = authors.length + publishers.length + categories.length + results.length;
+    if (totalFound === 0) {
       dropdown.innerHTML =
         '<div class="p-3 text-center small text-muted-ink">' +
-          '<div class="mb-2">“' + escapeHtml(query) + '” নামে কোনো বই পাওয়া যায়নি।</div>' +
+          '<div class="mb-2">“' + escapeHtml(query) + '” নামে কোনো বই, লেখক বা প্রকাশনী পাওয়া যায়নি।</div>' +
           '<a href="/request/?title=' + encodeURIComponent(query) + '" class="text-brand fw-medium">' +
             'নতুন বইয়ের অনুরোধ করুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>' +
           '</a>' +
@@ -40,6 +59,39 @@
       dropdown.classList.remove('d-none');
       return;
     }
+
+    var entitiesHtml = '';
+
+    authors.forEach(function (a) {
+      var sub = '<span class="text-brand fw-medium">লেখক</span>' +
+        (a.books_count > 0 ? '<span class="text-muted-ink"> · ' + escapeHtml(a.books_count_bn) + ' টি বই</span>' : '');
+      entitiesHtml += renderEntityRow(
+        a.url,
+        '<span class="fw-semibold">' + escapeHtml(a.initial || 'ল') + '</span>',
+        a.name_bn,
+        sub
+      );
+    });
+
+    publishers.forEach(function (p) {
+      var sub = '<span class="text-brand fw-medium">প্রকাশনী</span>' +
+        (p.books_count > 0 ? '<span class="text-muted-ink"> · ' + escapeHtml(p.books_count_bn) + ' টি বই</span>' : '');
+      entitiesHtml += renderEntityRow(
+        p.url,
+        '<i class="bi bi-building" aria-hidden="true"></i>',
+        p.name_bn,
+        sub
+      );
+    });
+
+    categories.forEach(function (c) {
+      entitiesHtml += renderEntityRow(
+        c.url,
+        '<i class="bi bi-grid" aria-hidden="true"></i>',
+        c.name_bn,
+        '<span class="text-brand fw-medium">বিষয়</span>'
+      );
+    });
 
     var rowsHtml = results.map(function (item) {
       var avail = item.is_available;
@@ -68,7 +120,12 @@
         '<i class="bi bi-arrow-right" aria-hidden="true"></i>' +
       '</a>';
 
-    dropdown.innerHTML = rowsHtml + footerHtml;
+    dropdown.innerHTML =
+      '<div class="sphotik-search-scroll">' +
+        entitiesHtml +
+        rowsHtml +
+      '</div>' +
+      footerHtml;
     dropdown.classList.remove('d-none');
   }
 
@@ -96,7 +153,7 @@
           .then(function (r) { return r.json(); })
           .then(function (payload) {
             if (seq !== requestSeq) return;
-            renderResults(dropdown, query, payload.results || []);
+            renderResults(dropdown, query, payload || {});
           })
           .catch(function () {});
       }

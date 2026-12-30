@@ -210,7 +210,7 @@
         {% if has_pending_renewal %}
           <div class="sphotik-notice-amber small mb-3">
             <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
-            <strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে</strong> — লাইব্রেরি থেকে শীঘ্রই নতুন তারিখ জানিয়ে দেওয়া হবে।
+            <strong>সময় বাড়ানোর অনুরোধ (রিনিউ) গৃহীত হয়েছে।</strong> লাইব্রেরি থেকে শীঘ্রই নতুন তারিখ জানিয়ে দেওয়া হবে।
           </div>
         {% endif %}
 
@@ -523,8 +523,8 @@
             <label for="pickupAddressSelect" class="form-label">পিকআপ ঠিকানা</label>
             <select id="pickupAddressSelect" name="pickup_address_bn" class="form-select">
               {% for addr in addresses %}
-                <option value="{{ addr.label_bn }} — {{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}" {% if addr.is_default %}selected{% endif %}>
-                  {{ addr.label_bn }} — {{ addr.address_line_bn }}, {{ addr.area_bn }}
+                <option value="{{ addr.label_bn }}: {{ addr.address_line_bn }}, {{ addr.area_bn }}, {{ addr.district_bn }}" {% if addr.is_default %}selected{% endif %}>
+                  {{ addr.label_bn }}: {{ addr.address_line_bn }}, {{ addr.area_bn }}
                 </option>
               {% empty %}
                 <option value="{{ active_loan.delivery_address_summary }}">{{ active_loan.delivery_address_summary }}</option>

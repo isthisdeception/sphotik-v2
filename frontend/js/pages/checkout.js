@@ -159,7 +159,7 @@
     }
 
     if (addresses.length === 0) {
-      listEl.innerHTML = '<div class="small text-muted-ink">কোনো সংরক্ষিত ঠিকানা নেই — নিচে ডেলিভারি ঠিকানা লিখুন।</div>';
+      listEl.innerHTML = '<div class="small text-muted-ink">কোনো সংরক্ষিত ঠিকানা নেই। নিচে ডেলিভারি ঠিকানা লিখুন।</div>';
     } else {
       listEl.innerHTML = addresses.map(function (addr) {
         const selected = !checkoutState.useNewAddress && checkoutState.selectedAddressId === addr.id;
@@ -272,10 +272,10 @@
         const elOutTitle = document.getElementById('zoneOutsideTitle');
         const elOutPrice = document.getElementById('zoneOutsidePrice');
         const elOutNote = document.getElementById('zoneOutsideNote');
-        if (elInTitle) elInTitle.textContent = 'ঢাকার ভেতরে — ' + inPrice + ' (পাঠানো ' + inSend + ' + ফেরত ' + inRet + ')';
+        if (elInTitle) elInTitle.textContent = 'ঢাকার ভেতরে: ' + inPrice + ' (পাঠানো ' + inSend + ' + ফেরত ' + inRet + ')';
         if (elInPrice) elInPrice.textContent = inPrice;
         if (elInNote && cf.dhaka_inside_note_bn) elInNote.textContent = cf.dhaka_inside_note_bn;
-        if (elOutTitle) elOutTitle.textContent = 'ঢাকার বাইরে — ' + outPrice + ' (পাঠানো ' + outSend + ' + ফেরত ' + outRet + ')';
+        if (elOutTitle) elOutTitle.textContent = 'ঢাকার বাইরে: ' + outPrice + ' (পাঠানো ' + outSend + ' + ফেরত ' + outRet + ')';
         if (elOutPrice) elOutPrice.textContent = outPrice;
         if (elOutNote && cf.dhaka_outside_note_bn) elOutNote.textContent = cf.dhaka_outside_note_bn;
         renderOrderSummary(data, store, layout);
@@ -394,7 +394,7 @@
         '<div>' +
           '<div class="d-flex justify-content-between align-items-center mb-2">' +
             '<span class="small fw-semibold text-muted-ink">কেনার নতুন বই (স্থায়ী মালিকানা)</span>' +
-            '<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি — ৳0</span>' +
+            '<span class="sphotik-badge badge-sage" style="font-size: 0.68rem;">ডেলিভারি ফ্রি · ৳0</span>' +
           '</div>' +
           buyItems.map(function (item) {
             const b = item.book;
@@ -431,7 +431,7 @@
           : '') +
         (buyItems.length > 0
           ? '<div class="d-flex justify-content-between">' +
-              '<span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি — ৳0)</em></span>' +
+              '<span class="text-muted-ink">নতুন বইয়ের মূল্য <em class="text-brand fst-normal">(ডেলিভারি ফ্রি · ৳0)</em></span>' +
               '<span class="fw-medium">' + store.formatBDT(buySubtotal) + '</span>' +
             '</div>'
           : '') +

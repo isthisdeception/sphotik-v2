@@ -39,7 +39,7 @@
           {% else %}
             <p class="eyebrow-label mb-1">স্ফটিক পাঠাগার</p>
             <h1 class="h2 mb-1">লাইব্রেরি সংগ্রহ</h1>
-            <p class="small text-muted-ink mb-0">বাংলা, ইংরেজি অথবা বাংলিশ—যেভাবে ইচ্ছা বই ও লেখক খুঁজুন।</p>
+            <p class="small text-muted-ink mb-0">বাংলা, ইংরেজি অথবা বাংলিশ, যেভাবে ইচ্ছা বই ও লেখক খুঁজুন।</p>
           {% endif %}
         </div>
         <div class="col-lg-7">
@@ -51,7 +51,7 @@
               id="catalogSearchInput"
               value="{{ query }}"
               class="form-control"
-              placeholder="বই বা লেখকের নাম লিখুন — বাংলা বা ইংরেজিতে..."
+              placeholder="বই, লেখক বা প্রকাশনীর নাম লিখুন (বাংলা বা Banglish)..."
               aria-label="বই বা লেখকের নাম লিখুন"
               autocomplete="off"
               data-search-input
@@ -71,126 +71,199 @@
   <div class="row g-4 align-items-start">
     <!-- বাম সাইডবার ফিল্টার (ডেস্কটপ) -->
     <aside class="col-lg-3 d-none d-lg-block" aria-label="বই ফিল্টার">
-      <form method="get" action="{% url 'library:catalog' %}" class="sphotik-filter-panel" data-auto-filter-form>
+      <form method="get" action="{% url 'library:catalog' %}" class="sphotik-filter-card" data-auto-filter-form>
         {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
         {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
 
-        <div class="sphotik-filter-group">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h6 mb-0">বিষয়</h2>
-            <a href="{% url 'library:catalog' %}" class="small text-muted-ink text-decoration-none">রিসেট</a>
-          </div>
-          <input
-            type="search"
-            class="form-control form-control-sm mb-2"
-            placeholder="বিষয় খুঁজুন (বাংলা / Banglish)..."
-            aria-label="বিষয় খুঁজুন"
-            data-filter-search="desk-cat"
+        <div class="sphotik-filter-card-header">
+          <h2 class="h6 fw-bold mb-0">ফিল্টার</h2>
+          {% if has_active_filters %}
+            <a href="{% url 'library:catalog' %}" class="small text-brand fw-medium text-decoration-none">রিসেট</a>
+          {% endif %}
+        </div>
+
+        <!-- 1. বিষয় -->
+        <div class="sphotik-filter-acc-item">
+          <button
+            type="button"
+            class="sphotik-filter-acc-btn"
+            data-bs-toggle="collapse"
+            data-bs-target="#deskAccCat"
+            aria-expanded="{% if selected_categories %}true{% else %}false{% endif %}"
+            aria-controls="deskAccCat"
           >
-          <div class="sphotik-filter-scroll" data-filter-list="desk-cat">
-            {% for cat in categories %}
-              <div class="form-check mb-2" data-filter-item data-search-terms="{{ cat.name_bn }} {{ cat.name_en }} {{ cat.slug }}">
+            <span class="d-inline-flex align-items-center gap-2">
+              <span>বিষয়</span>
+              {% if selected_categories %}
+                <span class="sphotik-filter-count-pill">{{ selected_categories|length|to_bn }}</span>
+              {% endif %}
+            </span>
+            <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+          </button>
+          <div id="deskAccCat" class="collapse {% if selected_categories %}show{% endif %}">
+            <div class="sphotik-filter-acc-body">
+              <div class="sphotik-filter-pill-search mb-3">
                 <input
-                  class="form-check-input"
-                  type="checkbox"
-                  name="category"
-                  value="{{ cat.slug }}"
-                  id="desk-cat-{{ cat.slug }}"
-                  {% if cat.slug in selected_categories %}checked{% endif %}
+                  type="search"
+                  class="sphotik-filter-pill-input"
+                  placeholder="বিষয় খুঁজুন..."
+                  aria-label="বিষয় খুঁজুন"
+                  data-filter-search="desk-cat"
                 >
-                <label class="form-check-label small" for="desk-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+                <i class="bi bi-search sphotik-filter-pill-icon" aria-hidden="true"></i>
               </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="sphotik-filter-group">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h6 mb-0">লেখক</h2>
-            {% if selected_author_obj %}
-              <button type="button" class="btn btn-link btn-sm p-0 small text-muted-ink text-decoration-none" data-clear-radio="author">সব লেখক</button>
-            {% endif %}
-          </div>
-          <input
-            type="search"
-            class="form-control form-control-sm mb-2"
-            placeholder="লেখক খুঁজুন (বাংলা / Banglish)..."
-            aria-label="লেখক খুঁজুন"
-            data-filter-search="desk-author"
-          >
-          <div class="sphotik-filter-scroll" data-filter-list="desk-author">
-            <div class="form-check mb-2" data-filter-all>
-              <input class="form-check-input" type="radio" name="author" value="" id="desk-author-all" {% if not selected_author_obj %}checked{% endif %}>
-              <label class="form-check-label small" for="desk-author-all">সব লেখক</label>
-            </div>
-            {% for a in authors %}
-              <div class="form-check mb-2" data-filter-item data-search-terms="{{ a.name_bn }} {{ a.name_en }} {{ a.slug }}">
-                <input
-                  class="form-check-input"
-                  type="radio"
-                  name="author"
-                  value="{{ a.slug }}"
-                  id="desk-author-{{ a.slug }}"
-                  {% if selected_author_obj and selected_author_obj.slug == a.slug %}checked{% endif %}
-                >
-                <label class="form-check-label small" for="desk-author-{{ a.slug }}">{{ a.name_bn }}</label>
+              <div class="sphotik-filter-scroll" data-filter-list="desk-cat">
+                {% for cat in categories %}
+                  <div class="form-check mb-2" data-filter-item data-search-terms="{{ cat.name_bn }} {{ cat.name_en }} {{ cat.slug }}">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="category"
+                      value="{{ cat.slug }}"
+                      id="desk-cat-{{ cat.slug }}"
+                      {% if cat.slug in selected_categories %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="desk-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+                  </div>
+                {% endfor %}
               </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="sphotik-filter-group">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h6 mb-0">প্রকাশনী</h2>
-            {% if selected_publisher_obj %}
-              <button type="button" class="btn btn-link btn-sm p-0 small text-muted-ink text-decoration-none" data-clear-radio="publisher">সব প্রকাশনী</button>
-            {% endif %}
-          </div>
-          <input
-            type="search"
-            class="form-control form-control-sm mb-2"
-            placeholder="প্রকাশনী খুঁজুন (বাংলা / Banglish)..."
-            aria-label="প্রকাশনী খুঁজুন"
-            data-filter-search="desk-pub"
-          >
-          <div class="sphotik-filter-scroll" data-filter-list="desk-pub">
-            <div class="form-check mb-2" data-filter-all>
-              <input class="form-check-input" type="radio" name="publisher" value="" id="desk-pub-all" {% if not selected_publisher_obj %}checked{% endif %}>
-              <label class="form-check-label small" for="desk-pub-all">সব প্রকাশনী</label>
-            </div>
-            {% for p in publishers %}
-              <div class="form-check mb-2" data-filter-item data-search-terms="{{ p.name_bn }} {{ p.name_en }} {{ p.slug }}">
-                <input
-                  class="form-check-input"
-                  type="radio"
-                  name="publisher"
-                  value="{{ p.slug }}"
-                  id="desk-pub-{{ p.slug }}"
-                  {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}checked{% endif %}
-                >
-                <label class="form-check-label small" for="desk-pub-{{ p.slug }}">{{ p.name_bn }}</label>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="sphotik-filter-group">
-          <h2 class="h6 mb-2">প্রাপ্যতা</h2>
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="available" value="1" id="desk-avail" {% if available_only %}checked{% endif %}>
-            <label class="form-check-label small" for="desk-avail">এখনই ধার নেওয়া যাবে</label>
-          </div>
-        </div>
-
-        {% if BOOK_PURCHASE_ENABLED %}
-          <div class="sphotik-filter-group">
-            <h2 class="h6 mb-2">ক্রয় সুবিধা</h2>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="buyable" value="1" id="desk-buyable" {% if buyable_only %}checked{% endif %}>
-              <label class="form-check-label small" for="desk-buyable">নতুন কপি কেনা যাবে</label>
             </div>
           </div>
-        {% endif %}
+        </div>
+
+        <!-- 2. লেখক -->
+        <div class="sphotik-filter-acc-item">
+          <button
+            type="button"
+            class="sphotik-filter-acc-btn"
+            data-bs-toggle="collapse"
+            data-bs-target="#deskAccAuthor"
+            aria-expanded="{% if selected_author_obj %}true{% else %}false{% endif %}"
+            aria-controls="deskAccAuthor"
+          >
+            <span class="d-inline-flex align-items-center gap-2">
+              <span>লেখক</span>
+              {% if selected_author_obj %}
+                <span class="sphotik-filter-count-pill">1</span>
+              {% endif %}
+            </span>
+            <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+          </button>
+          <div id="deskAccAuthor" class="collapse {% if selected_author_obj %}show{% endif %}">
+            <div class="sphotik-filter-acc-body">
+              <div class="sphotik-filter-pill-search mb-3">
+                <input
+                  type="search"
+                  class="sphotik-filter-pill-input"
+                  placeholder="লেখক খুঁজুন..."
+                  aria-label="লেখক খুঁজুন"
+                  data-filter-search="desk-author"
+                >
+                <i class="bi bi-search sphotik-filter-pill-icon" aria-hidden="true"></i>
+              </div>
+              <div class="sphotik-filter-scroll" data-filter-list="desk-author">
+                <div class="form-check mb-2" data-filter-all>
+                  <input class="form-check-input" type="radio" name="author" value="" id="desk-author-all" {% if not selected_author_obj %}checked{% endif %}>
+                  <label class="form-check-label small" for="desk-author-all">সব লেখক</label>
+                </div>
+                {% for a in authors %}
+                  <div class="form-check mb-2" data-filter-item data-search-terms="{{ a.name_bn }} {{ a.name_en }} {{ a.slug }}">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="author"
+                      value="{{ a.slug }}"
+                      id="desk-author-{{ a.slug }}"
+                      {% if selected_author_obj and selected_author_obj.slug == a.slug %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="desk-author-{{ a.slug }}">{{ a.name_bn }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. প্রকাশনী -->
+        <div class="sphotik-filter-acc-item">
+          <button
+            type="button"
+            class="sphotik-filter-acc-btn"
+            data-bs-toggle="collapse"
+            data-bs-target="#deskAccPub"
+            aria-expanded="{% if selected_publisher_obj %}true{% else %}false{% endif %}"
+            aria-controls="deskAccPub"
+          >
+            <span class="d-inline-flex align-items-center gap-2">
+              <span>প্রকাশনী</span>
+              {% if selected_publisher_obj %}
+                <span class="sphotik-filter-count-pill">1</span>
+              {% endif %}
+            </span>
+            <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+          </button>
+          <div id="deskAccPub" class="collapse {% if selected_publisher_obj %}show{% endif %}">
+            <div class="sphotik-filter-acc-body">
+              <div class="sphotik-filter-pill-search mb-3">
+                <input
+                  type="search"
+                  class="sphotik-filter-pill-input"
+                  placeholder="প্রকাশনী খুঁজুন..."
+                  aria-label="প্রকাশনী খুঁজুন"
+                  data-filter-search="desk-pub"
+                >
+                <i class="bi bi-search sphotik-filter-pill-icon" aria-hidden="true"></i>
+              </div>
+              <div class="sphotik-filter-scroll" data-filter-list="desk-pub">
+                <div class="form-check mb-2" data-filter-all>
+                  <input class="form-check-input" type="radio" name="publisher" value="" id="desk-pub-all" {% if not selected_publisher_obj %}checked{% endif %}>
+                  <label class="form-check-label small" for="desk-pub-all">সব প্রকাশনী</label>
+                </div>
+                {% for p in publishers %}
+                  <div class="form-check mb-2" data-filter-item data-search-terms="{{ p.name_bn }} {{ p.name_en }} {{ p.slug }}">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="publisher"
+                      value="{{ p.slug }}"
+                      id="desk-pub-{{ p.slug }}"
+                      {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="desk-pub-{{ p.slug }}">{{ p.name_bn }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. প্রাপ্যতা -->
+        <div class="sphotik-filter-acc-item">
+          <button
+            type="button"
+            class="sphotik-filter-acc-btn"
+            data-bs-toggle="collapse"
+            data-bs-target="#deskAccAvail"
+            aria-expanded="{% if available_only %}true{% else %}false{% endif %}"
+            aria-controls="deskAccAvail"
+          >
+            <span class="d-inline-flex align-items-center gap-2">
+              <span>প্রাপ্যতা</span>
+              {% if available_only %}
+                <span class="sphotik-filter-count-pill">1</span>
+              {% endif %}
+            </span>
+            <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+          </button>
+          <div id="deskAccAvail" class="collapse {% if available_only %}show{% endif %}">
+            <div class="sphotik-filter-acc-body">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="available" value="1" id="desk-avail" {% if available_only %}checked{% endif %}>
+                <label class="form-check-label small" for="desk-avail">এখনই ধার নেওয়া যাবে</label>
+              </div>
+            </div>
+          </div>
+        </div>
       </form>
     </aside>
 
@@ -208,7 +281,6 @@
             <i class="bi bi-sliders" aria-hidden="true"></i>
             <span>ফিল্টার</span>
           </button>
-          <div class="small fw-medium text-muted-ink">মোট {{ total_books_count|to_bn }} টি বই পাওয়া গেছে</div>
         </div>
 
         <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
@@ -219,7 +291,7 @@
           {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
           {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
 
-          <label for="catalogSortSelect" class="small text-muted-ink mb-0 text-nowrap">সাজান:</label>
+          <label for="catalogSortSelect" class="small text-muted-ink mb-0 text-nowrap">Sort:</label>
           <select id="catalogSortSelect" name="sort" class="form-select form-select-sm" style="width: auto; min-width: 175px;">
             <option value="newest" {% if sort == 'newest' %}selected{% endif %}>নতুন যোগ হয়েছে</option>
             <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>মূল্য: কম থেকে বেশি</option>
@@ -323,97 +395,172 @@
     <h2 class="offcanvas-title h5 mb-0" id="catalogFilterOffcanvasLabel">বই ফিল্টার করুন</h2>
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="বন্ধ করুন"></button>
   </div>
-  <div class="offcanvas-body">
+  <div class="offcanvas-body p-0">
     <form method="get" action="{% url 'library:catalog' %}">
       {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
       {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
 
-      <div class="sphotik-filter-group">
-        <h3 class="h6 mb-2">বিষয়</h3>
-        <input
-          type="search"
-          class="form-control form-control-sm mb-2"
-          placeholder="বিষয় খুঁজুন (বাংলা / Banglish)..."
-          aria-label="বিষয় খুঁজুন"
-          data-filter-search="mob-cat"
+      <div class="sphotik-filter-acc-item">
+        <button
+          type="button"
+          class="sphotik-filter-acc-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#mobAccCat"
+          aria-expanded="{% if selected_categories %}true{% else %}false{% endif %}"
+          aria-controls="mobAccCat"
         >
-        <div class="sphotik-filter-scroll" data-filter-list="mob-cat">
-          {% for cat in categories %}
-            <div class="form-check mb-2" data-filter-item data-search-terms="{{ cat.name_bn }} {{ cat.name_en }} {{ cat.slug }}">
-              <input class="form-check-input" type="checkbox" name="category" value="{{ cat.slug }}" id="mob-cat-{{ cat.slug }}" {% if cat.slug in selected_categories %}checked{% endif %}>
-              <label class="form-check-label small" for="mob-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+          <span class="d-inline-flex align-items-center gap-2">
+            <span>বিষয়</span>
+            {% if selected_categories %}
+              <span class="sphotik-filter-count-pill">{{ selected_categories|length|to_bn }}</span>
+            {% endif %}
+          </span>
+          <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+        </button>
+        <div id="mobAccCat" class="collapse {% if selected_categories %}show{% endif %}">
+          <div class="sphotik-filter-acc-body">
+            <div class="sphotik-filter-pill-search mb-3">
+              <input
+                type="search"
+                class="sphotik-filter-pill-input"
+                placeholder="বিষয় খুঁজুন..."
+                aria-label="বিষয় খুঁজুন"
+                data-filter-search="mob-cat"
+              >
+              <i class="bi bi-search sphotik-filter-pill-icon" aria-hidden="true"></i>
             </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="sphotik-filter-group">
-        <h3 class="h6 mb-2">লেখক</h3>
-        <input
-          type="search"
-          class="form-control form-control-sm mb-2"
-          placeholder="লেখক খুঁজুন (বাংলা / Banglish)..."
-          aria-label="লেখক খুঁজুন"
-          data-filter-search="mob-author"
-        >
-        <div class="sphotik-filter-scroll" data-filter-list="mob-author">
-          <div class="form-check mb-2" data-filter-all>
-            <input class="form-check-input" type="radio" name="author" value="" id="mob-author-all" {% if not selected_author_obj %}checked{% endif %}>
-            <label class="form-check-label small" for="mob-author-all">সব লেখক</label>
-          </div>
-          {% for a in authors %}
-            <div class="form-check mb-2" data-filter-item data-search-terms="{{ a.name_bn }} {{ a.name_en }} {{ a.slug }}">
-              <input class="form-check-input" type="radio" name="author" value="{{ a.slug }}" id="mob-author-{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}checked{% endif %}>
-              <label class="form-check-label small" for="mob-author-{{ a.slug }}">{{ a.name_bn }}</label>
+            <div class="sphotik-filter-scroll" data-filter-list="mob-cat">
+              {% for cat in categories %}
+                <div class="form-check mb-2" data-filter-item data-search-terms="{{ cat.name_bn }} {{ cat.name_en }} {{ cat.slug }}">
+                  <input class="form-check-input" type="checkbox" name="category" value="{{ cat.slug }}" id="mob-cat-{{ cat.slug }}" {% if cat.slug in selected_categories %}checked{% endif %}>
+                  <label class="form-check-label small" for="mob-cat-{{ cat.slug }}">{{ cat.name_bn }}</label>
+                </div>
+              {% endfor %}
             </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="sphotik-filter-group">
-        <h3 class="h6 mb-2">প্রকাশনী</h3>
-        <input
-          type="search"
-          class="form-control form-control-sm mb-2"
-          placeholder="প্রকাশনী খুঁজুন (বাংলা / Banglish)..."
-          aria-label="প্রকাশনী খুঁজুন"
-          data-filter-search="mob-pub"
-        >
-        <div class="sphotik-filter-scroll" data-filter-list="mob-pub">
-          <div class="form-check mb-2" data-filter-all>
-            <input class="form-check-input" type="radio" name="publisher" value="" id="mob-pub-all" {% if not selected_publisher_obj %}checked{% endif %}>
-            <label class="form-check-label small" for="mob-pub-all">সব প্রকাশনী</label>
-          </div>
-          {% for p in publishers %}
-            <div class="form-check mb-2" data-filter-item data-search-terms="{{ p.name_bn }} {{ p.name_en }} {{ p.slug }}">
-              <input class="form-check-input" type="radio" name="publisher" value="{{ p.slug }}" id="mob-pub-{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}checked{% endif %}>
-              <label class="form-check-label small" for="mob-pub-{{ p.slug }}">{{ p.name_bn }}</label>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="sphotik-filter-group">
-        <h3 class="h6 mb-2">প্রাপ্যতা</h3>
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" name="available" value="1" id="mob-avail" {% if available_only %}checked{% endif %}>
-          <label class="form-check-label small" for="mob-avail">এখনই ধার নেওয়া যাবে</label>
-        </div>
-      </div>
-
-      {% if BOOK_PURCHASE_ENABLED %}
-        <div class="sphotik-filter-group">
-          <h3 class="h6 mb-2">ক্রয় সুবিধা</h3>
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="buyable" value="1" id="mob-buyable" {% if buyable_only %}checked{% endif %}>
-            <label class="form-check-label small" for="mob-buyable">নতুন কপি কেনা যাবে</label>
           </div>
         </div>
-      {% endif %}
+      </div>
 
-      <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-sphotik btn-sm flex-grow-1">ফিল্টার প্রয়োগ করুন</button>
-        <a href="{% url 'library:catalog' %}" class="btn btn-ghost btn-sm">রিসেট</a>
+      <div class="sphotik-filter-acc-item">
+        <button
+          type="button"
+          class="sphotik-filter-acc-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#mobAccAuthor"
+          aria-expanded="{% if selected_author_obj %}true{% else %}false{% endif %}"
+          aria-controls="mobAccAuthor"
+        >
+          <span class="d-inline-flex align-items-center gap-2">
+            <span>লেখক</span>
+            {% if selected_author_obj %}
+              <span class="sphotik-filter-count-pill">1</span>
+            {% endif %}
+          </span>
+          <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+        </button>
+        <div id="mobAccAuthor" class="collapse {% if selected_author_obj %}show{% endif %}">
+          <div class="sphotik-filter-acc-body">
+            <div class="sphotik-filter-pill-search mb-3">
+              <input
+                type="search"
+                class="sphotik-filter-pill-input"
+                placeholder="লেখক খুঁজুন..."
+                aria-label="লেখক খুঁজুন"
+                data-filter-search="mob-author"
+              >
+              <i class="bi bi-search sphotik-filter-pill-icon" aria-hidden="true"></i>
+            </div>
+            <div class="sphotik-filter-scroll" data-filter-list="mob-author">
+              <div class="form-check mb-2" data-filter-all>
+                <input class="form-check-input" type="radio" name="author" value="" id="mob-author-all" {% if not selected_author_obj %}checked{% endif %}>
+                <label class="form-check-label small" for="mob-author-all">সব লেখক</label>
+              </div>
+              {% for a in authors %}
+                <div class="form-check mb-2" data-filter-item data-search-terms="{{ a.name_bn }} {{ a.name_en }} {{ a.slug }}">
+                  <input class="form-check-input" type="radio" name="author" value="{{ a.slug }}" id="mob-author-{{ a.slug }}" {% if selected_author_obj and selected_author_obj.slug == a.slug %}checked{% endif %}>
+                  <label class="form-check-label small" for="mob-author-{{ a.slug }}">{{ a.name_bn }}</label>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sphotik-filter-acc-item">
+        <button
+          type="button"
+          class="sphotik-filter-acc-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#mobAccPub"
+          aria-expanded="{% if selected_publisher_obj %}true{% else %}false{% endif %}"
+          aria-controls="mobAccPub"
+        >
+          <span class="d-inline-flex align-items-center gap-2">
+            <span>প্রকাশনী</span>
+            {% if selected_publisher_obj %}
+              <span class="sphotik-filter-count-pill">1</span>
+            {% endif %}
+          </span>
+          <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+        </button>
+        <div id="mobAccPub" class="collapse {% if selected_publisher_obj %}show{% endif %}">
+          <div class="sphotik-filter-acc-body">
+            <div class="sphotik-filter-pill-search mb-3">
+              <input
+                type="search"
+                class="sphotik-filter-pill-input"
+                placeholder="প্রকাশনী খুঁজুন..."
+                aria-label="প্রকাশনী খুঁজুন"
+                data-filter-search="mob-pub"
+              >
+              <i class="bi bi-search sphotik-filter-pill-icon" aria-hidden="true"></i>
+            </div>
+            <div class="sphotik-filter-scroll" data-filter-list="mob-pub">
+              <div class="form-check mb-2" data-filter-all>
+                <input class="form-check-input" type="radio" name="publisher" value="" id="mob-pub-all" {% if not selected_publisher_obj %}checked{% endif %}>
+                <label class="form-check-label small" for="mob-pub-all">সব প্রকাশনী</label>
+              </div>
+              {% for p in publishers %}
+                <div class="form-check mb-2" data-filter-item data-search-terms="{{ p.name_bn }} {{ p.name_en }} {{ p.slug }}">
+                  <input class="form-check-input" type="radio" name="publisher" value="{{ p.slug }}" id="mob-pub-{{ p.slug }}" {% if selected_publisher_obj and selected_publisher_obj.slug == p.slug %}checked{% endif %}>
+                  <label class="form-check-label small" for="mob-pub-{{ p.slug }}">{{ p.name_bn }}</label>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sphotik-filter-acc-item">
+        <button
+          type="button"
+          class="sphotik-filter-acc-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#mobAccAvail"
+          aria-expanded="{% if available_only %}true{% else %}false{% endif %}"
+          aria-controls="mobAccAvail"
+        >
+          <span class="d-inline-flex align-items-center gap-2">
+            <span>প্রাপ্যতা</span>
+            {% if available_only %}
+              <span class="sphotik-filter-count-pill">1</span>
+            {% endif %}
+          </span>
+          <i class="bi bi-chevron-down sphotik-filter-acc-chevron" aria-hidden="true"></i>
+        </button>
+        <div id="mobAccAvail" class="collapse {% if available_only %}show{% endif %}">
+          <div class="sphotik-filter-acc-body">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="available" value="1" id="mob-avail" {% if available_only %}checked{% endif %}>
+              <label class="form-check-label small" for="mob-avail">এখনই ধার নেওয়া যাবে</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 p-3 border-top">
+        <button type="submit" class="btn btn-sphotik btn-sm btn-pill flex-grow-1">ফিল্টার প্রয়োগ করুন</button>
+        <a href="{% url 'library:catalog' %}" class="btn btn-ghost btn-sm btn-pill">রিসেট</a>
       </div>
     </form>
   </div>

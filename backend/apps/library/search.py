@@ -6,10 +6,10 @@ Server-side port of the frontend phonetic normalization & ranked search algorith
 import re
 from typing import Iterable, List, Optional
 
-from django.db.models import Q
+from django.db.models import Count, Q
 
 from apps.core.slugs import transliterate_bn_to_ascii
-from apps.library.models import Book
+from apps.library.models import Author, Book, Category, Publisher
 
 _BN_TO_EN_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 _PUNCT_RE = re.compile(r'[.,/#!$%^&*;:{}=\-_`~()\'"।?!]+')
@@ -311,3 +311,104 @@ def search_books(
         books.sort(key=lambda b: -b.id)
 
     return books[:limit] if limit else books
+
+
+def _score_entity_match(name_bn: str, name_en: str, slug: str, raw_query: str) -> int:
+    q = normalize_text(raw_query)
+    if not q:
+        return 0
+    q_ph = normalize_latin_phonetic(q)
+    q_sk = consonant_skeleton(q)
+
+    bn = normalize_text(name_bn)
+    score = 0
+    if bn == q:
+        score = max(score, 120)
+    elif bn.startswith(q):
+        score = max(score, 95)
+    elif q in bn:
+        score = max(score, 75)
+
+    variants = []
+    if name_en:
+        variants.append(name_en)
+    if slug:
+        variants.append(slug.replace('-', ' '))
+    if name_bn:
+        variants.append(_bn_to_banglish(name_bn))
+
+    for raw_v in variants:
+        v = normalize_text(raw_v)
+        v_ph = normalize_latin_phonetic(v)
+        v_sk = consonant_skeleton(v)
+        if v == q:
+            score = max(score, 115)
+        elif v.startswith(q):
+            score = max(score, 90)
+        elif q in v:
+            score = max(score, 72)
+        elif q_ph and v_ph.startswith(q_ph):
+            score = max(score, 82)
+        elif q_ph and q_ph in v_ph:
+            score = max(score, 65)
+        elif q_sk and len(q_sk) >= 3 and q_sk in v_sk:
+            score = max(score, 55)
+
+    if score == 0:
+        tokens = [t for t in q.split(' ') if t]
+        if tokens:
+            hay_raw = ' '.join(normalize_text(x) for x in [name_bn, *variants] if x)
+            hay_ph = normalize_latin_phonetic(hay_raw)
+            hay_sk = consonant_skeleton(hay_raw)
+            hay_words = [w for w in hay_ph.split(' ') if w]
+            matched = 0
+            for tok in tokens:
+                t_ph = normalize_latin_phonetic(tok)
+                t_sk = consonant_skeleton(tok)
+                if tok in hay_raw or (t_ph and t_ph in hay_ph) or (t_sk and len(t_sk) >= 3 and t_sk in hay_sk):
+                    matched += 1
+                elif t_ph and len(t_ph) >= 4 and any(len(w) >= 4 and bounded_edit_distance(t_ph, w) <= 1 for w in hay_words):
+                    matched += 1
+            if matched == len(tokens):
+                score = 45
+
+    return score
+
+
+def search_authors(query: str, limit: int = 3) -> List[Author]:
+    trimmed = (query or '').strip()
+    if not trimmed:
+        return []
+    ranked = []
+    for author in Author.objects.annotate(_books_count=Count('books')).all():
+        s = _score_entity_match(author.name_bn, author.name_en, author.slug, trimmed)
+        if s > 0:
+            ranked.append((s, author._books_count, author))
+    ranked.sort(key=lambda item: (-item[0], -item[1], item[2].id))
+    return [item[2] for item in ranked[:limit]]
+
+
+def search_publishers(query: str, limit: int = 3) -> List[Publisher]:
+    trimmed = (query or '').strip()
+    if not trimmed:
+        return []
+    ranked = []
+    for pub in Publisher.objects.annotate(_books_count=Count('books')).all():
+        s = _score_entity_match(pub.name_bn, pub.name_en, pub.slug, trimmed)
+        if s > 0:
+            ranked.append((s, pub._books_count, pub))
+    ranked.sort(key=lambda item: (-item[0], -item[1], item[2].id))
+    return [item[2] for item in ranked[:limit]]
+
+
+def search_categories(query: str, limit: int = 2) -> List[Category]:
+    trimmed = (query or '').strip()
+    if not trimmed:
+        return []
+    ranked = []
+    for cat in Category.objects.annotate(_books_count=Count('books')).all():
+        s = _score_entity_match(cat.name_bn, cat.name_en, cat.slug, trimmed)
+        if s > 0:
+            ranked.append((s, cat._books_count, cat))
+    ranked.sort(key=lambda item: (-item[0], -item[1], item[2].id))
+    return [item[2] for item in ranked[:limit]]

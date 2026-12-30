@@ -118,7 +118,7 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
         return ValidationResult(
             ok=False,
             code='UNAVAILABLE',
-            message_bn='এই বইটির কোনো কপি বর্তমানে লাইব্রেরিতে নেই — এখন ধারে আছে।',
+            message_bn='এই বইটির কোনো কপি বর্তমানে লাইব্রেরিতে নেই, এখন ধারে আছে।',
         )
 
     cart = get_or_create_cart(user)

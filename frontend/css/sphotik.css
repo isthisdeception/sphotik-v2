@@ -460,6 +460,46 @@ a:hover {
   flex-shrink: 0;
 }
 
+.sphotik-search-scroll {
+  max-height: 410px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sphotik-search-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sphotik-search-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.sphotik-search-entity-item {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.sphotik-search-entity-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--sage-tint);
+  color: var(--brand);
+  border: 1px solid var(--sage-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.sphotik-search-entity-sub {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
 .sphotik-search-footer {
   display: flex;
   align-items: center;
@@ -1025,10 +1065,120 @@ a:hover {
 }
 
 .sphotik-filter-scroll {
-  max-height: 235px;
+  max-height: 225px;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-right: 0.35rem;
   scrollbar-width: thin;
+}
+
+/* Collapsible Editorial Filter Card (Catalog Sidebar & Mobile Drawer) */
+.sphotik-filter-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.sphotik-filter-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-filter-acc-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.sphotik-filter-acc-item:last-child {
+  border-bottom: 0;
+}
+
+.sphotik-filter-acc-btn {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0.88rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sphotik-filter-acc-btn:hover {
+  background-color: var(--bg-paper);
+  color: var(--brand);
+}
+
+.sphotik-filter-acc-chevron {
+  font-size: 0.82rem;
+  color: var(--muted);
+  transition: transform 0.2s ease, color 0.15s ease;
+}
+
+.sphotik-filter-acc-btn[aria-expanded="true"] .sphotik-filter-acc-chevron {
+  transform: rotate(180deg);
+  color: var(--brand);
+}
+
+.sphotik-filter-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--sage-tint);
+  color: var(--brand);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sphotik-filter-acc-body {
+  padding: 0.1rem 1.15rem 0.95rem;
+}
+
+.sphotik-filter-pill-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sphotik-filter-pill-input {
+  width: 100%;
+  height: 36px;
+  padding: 0.35rem 2.25rem 0.35rem 0.9rem;
+  font-size: 0.84rem;
+  color: var(--ink);
+  background-color: var(--surface-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  outline: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sphotik-filter-pill-input::placeholder {
+  color: var(--muted);
+}
+
+.sphotik-filter-pill-input:focus {
+  background-color: var(--surface);
+  border-color: var(--brand);
+}
+
+.sphotik-filter-pill-icon {
+  position: absolute;
+  right: 0.8rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  pointer-events: none;
 }
 
 .sphotik-filter-scroll::-webkit-scrollbar,
