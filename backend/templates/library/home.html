@@ -92,11 +92,8 @@
 
   <!-- 3. নির্বাচিত সংগ্রহ (10টি বই — ডেস্কটপে প্রতি রো-তে 5টি) -->
   <section class="mb-5" aria-labelledby="featuredHeading">
-    <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4 pb-2 border-bottom">
-      <div>
-        <p class="eyebrow-label mb-1">পাঠাগারের সংগ্রহ</p>
-        <h2 id="featuredHeading" class="h3 mb-0">নির্বাচিত সংগ্রহ</h2>
-      </div>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 pb-2 border-bottom">
+      <h2 id="featuredHeading" class="h3 mb-0">নির্বাচিত সংগ্রহ</h2>
       <a href="{% url 'library:catalog' %}" class="small fw-medium text-brand d-inline-flex align-items-center gap-1">
         <span>সব বই দেখুন</span>
         <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -110,41 +107,38 @@
     </div>
   </section>
 
-  <!-- 4. কীভাবে কাজ করে (3 ধাপের এডিটোরিয়াল স্ট্রিপ) -->
+  <!-- 4. কীভাবে কাজ করে (মিনিমাল 3 ধাপ) -->
   <section class="mb-5" aria-labelledby="howItWorksHeading">
-    <div class="mb-3">
-      <p class="eyebrow-label mb-1">সহজ প্রক্রিয়া</p>
-      <h2 id="howItWorksHeading" class="h3 mb-0">কীভাবে কাজ করে</h2>
-    </div>
+    <h2 id="howItWorksHeading" class="h3 mb-3">কীভাবে কাজ করে</h2>
 
-    <div class="sphotik-card overflow-hidden">
+    <div class="sphotik-steps-surface">
       <div class="row g-0">
         <div class="col-md-4 sphotik-step-col">
           <div class="sphotik-step-num">01</div>
-          <h3 class="h5 mb-2">সদস্য হোন</h3>
+          <h3 class="h4 mb-2">সদস্য হোন</h3>
           <p class="small text-muted-ink mb-0">
-            পুরোনো বই প্রদান বা ৳300–৳3,000 লাইব্রেরি উন্নয়ন তহবিল (3 বছর মেয়াদ)। যত টাকার অবদান রাখবেন, ঠিক তত মূল্যের বই একসাথে ধার নিতে পারবেন।
+            আপনার কাছে থাকা পুরোনো বই লাইব্রেরিতে ডোনেট করে সদস্য হোন। বই নেই? চাইলে টাকা দিয়েও সদস্য হতে পারবেন।
           </p>
         </div>
         <div class="col-md-4 sphotik-step-col">
           <div class="sphotik-step-num">02</div>
           {% if BOOK_PURCHASE_ENABLED %}
-            <h3 class="h5 mb-2">বই ধার নিন (বা নতুন কিনুন)</h3>
+            <h3 class="h4 mb-2">বই ধার নিন বা কিনুন</h3>
             <p class="small text-muted-ink mb-0">
-              কুরিয়ার চার্জে 30 দিনের জন্য বই ধার নিন। চাইলে সাথে ডিসকাউন্টে নতুন কপি নিন, অতিরিক্ত ডেলিভারি চার্জ ৳0।
+              একসাথে সর্বোচ্চ 5টি বই 30 দিনের জন্য ধার নিন, কোনো টাকা ছাড়াই। কোনো বই ভালো লাগলে আমাদের কাছ থেকে নতুন কপিও কিনতে পারবেন, ধারের বইয়ের সাথেই আলাদা ডেলিভারি চার্জ ছাড়াই পৌঁছে যাবে।
             </p>
           {% else %}
-            <h3 class="h5 mb-2">বই ধার নিন</h3>
+            <h3 class="h4 mb-2">বই ধার নিন</h3>
             <p class="small text-muted-ink mb-0">
-              কুরিয়ার চার্জে 30 দিনের জন্য আপনার পছন্দের বই ধার নিন।
+              একসাথে সর্বোচ্চ 5টি বই 30 দিনের জন্য ধার নিন, কোনো টাকা ছাড়াই।
             </p>
           {% endif %}
         </div>
         <div class="col-md-4 sphotik-step-col">
           <div class="sphotik-step-num">03</div>
-          <h3 class="h5 mb-2">পড়ুন ও ফেরত দিন</h3>
+          <h3 class="h4 mb-2">পড়ুন ও ফেরত দিন</h3>
           <p class="small text-muted-ink mb-0">
-            পড়া শেষে প্রোফাইল থেকে এক ক্লিকে ফেরত পিকআপ অনুরোধ করুন, অথবা লাইব্রেরিকে জানিয়ে সময় বাড়ান।
+            পড়া শেষে বইগুলো ফেরত দিন এবং আবার নতুন বই ধার নিন। কুরিয়ার নিয়ে কোনো চিন্তা নেই, আমরাই বই পৌঁছে দেব এবং ফেরত নিয়ে আসব।
           </p>
         </div>
       </div>
@@ -152,32 +146,26 @@
   </section>
 
   <!-- 5. নীরব দ্বৈত অ্যাকশন স্ট্রিপ -->
-  <section aria-label="দাতা তালিকা ও নিয়মাবলি">
-    <div class="sphotik-card overflow-hidden">
+  <section aria-label="বই ডোনেশন তালিকা ও নিয়মাবলি">
+    <div class="sphotik-steps-surface">
       <div class="row g-0">
         <div class="col-md-6 sphotik-split-col p-4 p-md-5 d-flex flex-column justify-content-between">
           <div>
-            <p class="eyebrow-label mb-1">পাঠকের অবদান</p>
-            <h2 class="h4 mb-2">দাতা তালিকা দেখুন</h2>
+            <h2 class="h4 mb-2">বই ডোনেশন তালিকা দেখুন</h2>
             <p class="small text-muted-ink mb-4">
-              {% if donor_count > 0 %}
-                এখন পর্যন্ত {{ donor_count|to_bn }} জন দাতা মোট {{ donated_books_count|to_bn }} টি বই স্ফটিক পাঠাগারে যুক্ত করেছেন।
-              {% else %}
-                দেশের নানা প্রান্তের পাঠকদের দেওয়া বইয়ে সমৃদ্ধ হচ্ছে স্ফটিক পাঠাগার।
-              {% endif %}
+              এখন পর্যন্ত লাইব্রেরিতে যারা বই ডোনেট করেছেন, তাদের তালিকা এখানে দেখতে পারবেন।
             </p>
           </div>
           <div>
             <a href="/donate/" class="btn btn-sphotik-outline btn-sm btn-pill">
-              দাতা তালিকা দেখুন <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+              বই ডোনেশন তালিকা <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
             </a>
           </div>
         </div>
 
         <div class="col-md-6 sphotik-split-col p-4 p-md-5 d-flex flex-column justify-content-between">
           <div>
-            <p class="eyebrow-label mb-1">স্বচ্ছ নীতিমালা</p>
-            <h2 class="h4 mb-2">সম্পূর্ণ নিয়মাবলি পড়ুন</h2>
+            <h2 class="h4 mb-2">লাইব্রেরিতে সদস্য হওয়ার নিয়মাবলি পড়ুন</h2>
             <p class="small text-muted-ink mb-4">
               সদস্যপদের মেয়াদ, ধারের সীমা, কুরিয়ার চার্জ, সময় বাড়ানো এবং বইয়ের যত্ন, সব নিয়ম এক পাতায় স্পষ্টভাবে লেখা আছে।
             </p>

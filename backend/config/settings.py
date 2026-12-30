@@ -29,6 +29,19 @@ CSRF_TRUSTED_ORIGINS = [
     if o.strip()
 ]
 
+if DEBUG and not os.getenv('DJANGO_ALLOWED_HOSTS'):
+    ALLOWED_HOSTS = ['*']
+
+if DEBUG and not os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS'):
+    try:
+        import socket
+        for _ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            _origin = f'http://{_ip}:8000'
+            if _origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(_origin)
+    except Exception:
+        pass
+
 # --------------------------------------------------------------------------
 # Applications
 # --------------------------------------------------------------------------

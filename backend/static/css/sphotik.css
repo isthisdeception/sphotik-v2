@@ -1680,24 +1680,33 @@ a:hover {
   color: #FFFFFF;
 }
 
+.sphotik-steps-surface {
+  background-color: var(--surface);
+  border: 1px solid rgba(17, 24, 21, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px -20px rgba(17, 24, 21, 0.07), 0 1px 3px rgba(17, 24, 21, 0.025);
+}
+
 .sphotik-step-num {
   font-family: var(--font-serif-bn);
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.75rem;
+  font-weight: 700;
   color: var(--brand);
+  letter-spacing: 0.02em;
   line-height: 1;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.7rem;
 }
 
 .sphotik-step-col {
-  padding: 1.75rem 1.5rem;
+  padding: 1.6rem 1.6rem;
 }
 
 @media (min-width: 768px) {
 
   .sphotik-step-col+.sphotik-step-col,
   .sphotik-split-col+.sphotik-split-col {
-    border-left: 1px solid var(--border);
+    border-left: 1px solid rgba(17, 24, 21, 0.07);
   }
 }
 
@@ -1705,7 +1714,7 @@ a:hover {
 
   .sphotik-step-col+.sphotik-step-col,
   .sphotik-split-col+.sphotik-split-col {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid rgba(17, 24, 21, 0.07);
   }
 }
 
