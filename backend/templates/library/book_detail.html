@@ -61,7 +61,7 @@
 
         <!-- মিনিমাল অ্যাকশন বার -->
         <div class="book-minimal-actions mb-4">
-          <div class="book-cta-row {% if not BOOK_PURCHASE_ENABLED or not book.can_buy_new %}is-single{% endif %} mb-2">
+          <div class="book-cta-row {% if not BOOK_PURCHASE_ENABLED or not book.is_buyable_in_stock %}is-single{% endif %} mb-2">
             {% if not book.is_available %}
             <button type="button" class="btn btn-ghost book-cta-btn" disabled>সব কপি ধারে আছে</button>
             {% elif request.user.is_authenticated and request.user.is_active_member %}
@@ -74,7 +74,7 @@
             </a>
             {% endif %}
 
-            {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
+            {% if BOOK_PURCHASE_ENABLED and book.is_buyable_in_stock %}
             <button type="button" class="btn btn-sphotik-outline book-cta-btn" data-buy-book-id="{{ book.id }}"
               aria-label="নতুন কপি কিনুন">
               {% if book.effective_discount_percent > 0 %}
@@ -90,7 +90,7 @@
           </div>
 
           <div class="small text-muted-ink">
-            {% if BOOK_PURCHASE_ENABLED and book.can_buy_new %}
+            {% if BOOK_PURCHASE_ENABLED and book.is_buyable_in_stock %}
             লাইব্রেরি সদস্যরা বই ধার নেওয়ার পাশাপাশি নতুন কপি কিনলে একসাথেই পাঠানো হবে, অতিরিক্ত ডেলিভারি চার্জ ৳0।
             {% else %}
             30 দিন মেয়াদ · নবায়নযোগ্য
@@ -155,13 +155,18 @@
               <tr>
                 <th>নতুন কপি</th>
                 <td>
-                  {% if book.can_buy_new %}
+                  {% if book.is_buyable_in_stock %}
                   <span class="d-inline-flex flex-wrap align-items-center gap-1">
                     <span class="text-brand">
                       <span class="status-dot status-dot-available me-1"></span>
                       অর্ডার করা যাবে
                     </span>
                     <span class="text-muted-ink small">· একদম ফ্রেশ কপি পাঠানো হবে</span>
+                  </span>
+                  {% elif book.can_buy_new %}
+                  <span style="color: var(--amber-text);">
+                    <span class="status-dot status-dot-loaned me-1"></span>
+                    স্টকে নেই
                   </span>
                   {% else %}
                   <span class="text-muted-ink">বর্তমানে নেই</span>

@@ -134,15 +134,17 @@ def place_order(user, payload: dict) -> LoanOrder:
         if not mfs_sender or not mfs_trx:
             raise ValidationError('অগ্রিম মোবাইল ব্যাংকিংয়ের জন্য প্রেরকের নম্বর ও Transaction ID লিখুন।')
 
-    # 3. Lock all borrowed Book rows (ordered by pk to avoid deadlocks) & re-validate stock/caps
-    locked_books = {}
-    if borrow_entries:
-        borrow_book_ids = sorted({entry.book_id for entry in borrow_entries})
-        locked_books = {
-            b.id: b
-            for b in Book.objects.select_for_update().filter(id__in=borrow_book_ids).order_by('id')
-        }
+    # 3. Lock all borrowed & purchased Book rows (ordered by pk to avoid deadlocks) & re-validate stock/caps
+    all_book_ids = sorted(
+        {entry.book_id for entry in borrow_entries}
+        | {book.id for book, _ in buy_entries}
+    )
+    locked_books = {
+        b.id: b
+        for b in Book.objects.select_for_update().filter(id__in=all_book_ids).order_by('id')
+    } if all_book_ids else {}
 
+    if borrow_entries:
         total_borrow_mrp = 0
         for entry in borrow_entries:
             locked_book = locked_books.get(entry.book_id)
@@ -165,8 +167,16 @@ def place_order(user, payload: dict) -> LoanOrder:
             )
 
     for book, qty in buy_entries:
-        if not book.can_buy_new:
-            raise ValidationError(f'“{book.title_bn}” বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।')
+        locked_book = locked_books.get(book.id, book)
+        if not locked_book.can_buy_new:
+            raise ValidationError(f'“{locked_book.title_bn}” বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।')
+        if locked_book.new_copy_stock is not None:
+            if locked_book.new_copy_stock <= 0:
+                raise ValidationError(f'দুঃখিত, “{locked_book.title_bn}” বইটির নতুন কপি বর্তমানে স্টকে নেই।')
+            if qty > locked_book.new_copy_stock:
+                raise ValidationError(
+                    f'“{locked_book.title_bn}” বইটির নতুন কপি স্টকে মাত্র {to_bn(locked_book.new_copy_stock)} টি আছে।'
+                )
 
     # 4. Compute exact fees (live backend-configured courier & service fees)
     has_borrow = len(borrow_entries) > 0
@@ -221,15 +231,19 @@ def place_order(user, payload: dict) -> LoanOrder:
         )
 
     for book, qty in buy_entries:
+        locked_book = locked_books.get(book.id, book)
+        if locked_book.new_copy_stock is not None:
+            locked_book.new_copy_stock = max(0, locked_book.new_copy_stock - qty)
+            locked_book.save(update_fields=['new_copy_stock'])
         PurchasedBookItem.objects.create(
             order=order,
             user=user,
-            book=book,
-            title_bn_snapshot=book.title_bn,
-            author_bn_snapshot=book.author_bn,
-            unit_sale_price_bdt=book.sale_price,
+            book=locked_book,
+            title_bn_snapshot=locked_book.title_bn,
+            author_bn_snapshot=locked_book.author_bn,
+            unit_sale_price_bdt=locked_book.sale_price,
             quantity=qty,
-            subtotal_bdt=book.sale_price * qty,
+            subtotal_bdt=locked_book.sale_price * qty,
             delivery_fee_bdt=0,
         )
 

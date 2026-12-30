@@ -165,10 +165,11 @@ def validate_add_borrow(user, book: Book) -> ValidationResult:
     return ValidationResult(ok=True, code='OK')
 
 
-def validate_add_buy(user, book: Book) -> ValidationResult:
+def validate_add_buy(user, book: Book, requested_qty: int = 1) -> ValidationResult:
     """
     Anyone (guest, non-member, or active member) can buy a new copy as long as
-    the global book purchase module is enabled and the book is marked for sale.
+    the global book purchase module is enabled, the book is marked for sale, and
+    physical new-copy stock (if tracked) is sufficient.
     """
     from apps.core.models import is_book_purchase_enabled
 
@@ -185,5 +186,19 @@ def validate_add_buy(user, book: Book) -> ValidationResult:
             code='NOT_FOR_SALE',
             message_bn='এই বইটির নতুন কপি বর্তমানে বিক্রয়ের জন্য উপলব্ধ নয়।',
         )
+
+    if book.new_copy_stock is not None:
+        if book.new_copy_stock <= 0:
+            return ValidationResult(
+                ok=False,
+                code='OUT_OF_STOCK',
+                message_bn='দুঃখিত, এই বইটির নতুন কপি বর্তমানে স্টকে নেই।',
+            )
+        if requested_qty > book.new_copy_stock:
+            return ValidationResult(
+                ok=False,
+                code='INSUFFICIENT_STOCK',
+                message_bn=f'এই বইটির নতুন কপি স্টকে মাত্র {to_bn(book.new_copy_stock)} টি আছে।',
+            )
 
     return ValidationResult(ok=True, code='OK')

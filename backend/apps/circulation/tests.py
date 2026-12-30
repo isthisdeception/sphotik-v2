@@ -467,3 +467,50 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(admin_client.post(changelist_url, {'_advance_order': f'{normal_order.pk}:completed'}).status_code, 302)
         normal_order.refresh_from_db()
         self.assertEqual(normal_order.status, LoanOrder.Status.COMPLETED)
+
+    def test_separate_new_copy_selling_stock_and_library_stock(self):
+        active = User.objects.get(email='rafiul@sphotik.com')
+        self.client.force_login(active)
+
+        guru = Book.objects.get(slug='jodyopi-amar-guru')
+        orig_lib_total = guru.total_copies
+        orig_lib_avail = guru.available_copies
+
+        # Set independent physical selling stock = 2
+        guru.new_copy_stock = 2
+        guru.save(update_fields=['new_copy_stock'])
+
+        # 1. Trying to add 3 new copies is blocked cleanly
+        r_over = self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id, 'quantity': 3})
+        self.assertEqual(r_over.status_code, 400)
+        self.assertEqual(r_over.json()['code'], 'INSUFFICIENT_STOCK')
+
+        # 2. Adding 2 new copies succeeds & checkout atomically decrements new_copy_stock to 0
+        #    without touching Library Stock (total_copies / available_copies)
+        r_ok = self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id, 'quantity': 2})
+        self.assertEqual(r_ok.status_code, 200)
+
+        addr = DeliveryAddress.objects.filter(user=active).first()
+        r_co = self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        self.assertEqual(r_co.status_code, 302)
+
+        guru.refresh_from_db()
+        self.assertEqual(guru.new_copy_stock, 0)
+        self.assertFalse(guru.is_buyable_in_stock)
+        # Library copies remain completely untouched!
+        self.assertEqual(guru.total_copies, orig_lib_total)
+        self.assertEqual(guru.available_copies, orig_lib_avail)
+
+        # 3. Now out of stock: cart blocks new copy & book detail shows 'স্টকে নেই'
+        r_oos = self._post_json('circulation:api_cart_buy_add', {'book_id': guru.id, 'quantity': 1})
+        self.assertEqual(r_oos.status_code, 400)
+        self.assertEqual(r_oos.json()['code'], 'OUT_OF_STOCK')
+
+        detail_resp = self.client.get(reverse('library:book_detail', kwargs={'slug': guru.slug}))
+        self.assertContains(detail_resp, 'স্টকে নেই')
+        self.assertNotContains(detail_resp, 'নতুন কপি কিনুন')

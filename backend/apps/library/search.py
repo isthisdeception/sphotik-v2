@@ -6,6 +6,8 @@ Server-side port of the frontend phonetic normalization & ranked search algorith
 import re
 from typing import Iterable, List, Optional
 
+from django.db.models import Q
+
 from apps.library.models import Book
 
 _BN_TO_EN_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
@@ -202,7 +204,7 @@ def search_books(
     if available_only:
         qs = qs.filter(available_copies__gt=0)
     if buyable_only:
-        qs = qs.filter(can_buy_new=True)
+        qs = qs.filter(can_buy_new=True).filter(Q(new_copy_stock__isnull=True) | Q(new_copy_stock__gt=0))
 
     books = list(qs)
     trimmed = (query or '').strip()

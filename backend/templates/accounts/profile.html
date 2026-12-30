@@ -235,7 +235,7 @@
                   <div class="small text-muted-ink">{{ entry.author_bn_snapshot }} · মূল দাম {{ entry.mrp_snapshot|format_bdt }}</div>
                 </div>
               </div>
-              {% if BOOK_PURCHASE_ENABLED and entry.book and entry.book.can_buy_new %}
+              {% if BOOK_PURCHASE_ENABLED and entry.book and entry.book.is_buyable_in_stock %}
                 <button type="button" class="btn btn-sphotik-outline btn-sm" data-buy-book-id="{{ entry.book.id }}">
                   নতুন কপি কিনুন ({{ entry.book.sale_price|format_bdt }})
                 </button>

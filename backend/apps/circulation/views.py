@@ -290,7 +290,18 @@ def api_cart_buy_add(request):
         qty = 1
 
     book = get_object_or_404(Book, pk=book_id)
-    check = validate_add_buy(request.user, book)
+    max_allowed_qty = min(5, book.new_copy_stock) if book.new_copy_stock is not None else 5
+
+    if request.user.is_authenticated:
+        _merge_guest_buy_cart_into_user(request)
+        cart = get_or_create_cart(request.user)
+        existing_item = CartBuyItem.objects.filter(cart=cart, book=book).first()
+        desired_qty = (existing_item.quantity if existing_item else 0) + qty
+    else:
+        mapping = _get_guest_buy_map(request)
+        desired_qty = mapping.get(book.id, 0) + qty
+
+    check = validate_add_buy(request.user, book, requested_qty=desired_qty)
     if not check.ok:
         return JsonResponse(
             {'ok': False, 'code': check.code, 'message_bn': check.message_bn, 'cart': serialize_cart(request)},
@@ -299,16 +310,15 @@ def api_cart_buy_add(request):
 
     has_borrow_in_cart = False
     if request.user.is_authenticated:
-        _merge_guest_buy_cart_into_user(request)
-        cart = get_or_create_cart(request.user)
-        item, created = CartBuyItem.objects.get_or_create(cart=cart, book=book, defaults={'quantity': qty})
+        item, created = CartBuyItem.objects.get_or_create(
+            cart=cart, book=book, defaults={'quantity': min(max_allowed_qty, qty)}
+        )
         if not created:
-            item.quantity = min(5, item.quantity + qty)
+            item.quantity = min(max_allowed_qty, item.quantity + qty)
             item.save(update_fields=['quantity'])
         has_borrow_in_cart = cart.borrow_items.exists()
     else:
-        mapping = _get_guest_buy_map(request)
-        mapping[book.id] = min(5, mapping.get(book.id, 0) + qty)
+        mapping[book.id] = min(max_allowed_qty, mapping.get(book.id, 0) + qty)
         _save_guest_buy_map(request, mapping)
 
     msg = (
@@ -343,22 +353,25 @@ def api_cart_buy_update(request):
     if request.user.is_authenticated:
         _merge_guest_buy_cart_into_user(request)
         cart = get_or_create_cart(request.user)
-        item = CartBuyItem.objects.filter(cart=cart, book_id=book_id_int).first()
+        item = CartBuyItem.objects.select_related('book').filter(cart=cart, book_id=book_id_int).first()
         if item:
+            max_qty = min(5, item.book.new_copy_stock) if item.book.new_copy_stock is not None else 5
             new_qty = item.quantity + delta
-            if new_qty <= 0:
+            if new_qty <= 0 or max_qty <= 0:
                 item.delete()
             else:
-                item.quantity = min(5, new_qty)
+                item.quantity = min(max_qty, new_qty)
                 item.save(update_fields=['quantity'])
     else:
         mapping = _get_guest_buy_map(request)
         if book_id_int in mapping:
+            book_obj = Book.objects.filter(pk=book_id_int).only('new_copy_stock').first()
+            max_qty = min(5, book_obj.new_copy_stock) if (book_obj and book_obj.new_copy_stock is not None) else 5
             new_qty = mapping[book_id_int] + delta
-            if new_qty <= 0:
+            if new_qty <= 0 or max_qty <= 0:
                 mapping.pop(book_id_int, None)
             else:
-                mapping[book_id_int] = min(5, new_qty)
+                mapping[book_id_int] = min(max_qty, new_qty)
             _save_guest_buy_map(request, mapping)
 
     return JsonResponse({'ok': True, 'cart': serialize_cart(request)})

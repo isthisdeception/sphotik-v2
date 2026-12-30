@@ -122,9 +122,10 @@ class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
         'available_copies',
         'loaned_copies_display',
         'can_buy_new',
+        'new_copy_stock',
         'is_featured',
     )
-    list_editable = ('total_copies', 'available_copies', 'can_buy_new', 'is_featured')
+    list_editable = ('total_copies', 'available_copies', 'can_buy_new', 'new_copy_stock', 'is_featured')
     list_filter = ('category', 'author', 'publisher', 'can_buy_new', 'is_featured', 'cover_palette')
     search_fields = ('title_bn', 'author__name_bn', 'author_bn', 'publisher__name_bn', 'publisher_bn', 'slug')
     autocomplete_fields = ('author', 'publisher')
@@ -141,19 +142,24 @@ class BookAdmin(BilingualChoicesAdminMixin, admin.ModelAdmin):
                 'summary_bn',
             ),
         }),
-        ('Edition & Stock', {
+        ('Edition', {
             'fields': (
                 ('pages', 'year', 'language_bn'),
-                ('total_copies', 'available_copies', 'loaned_copies_display'),
-                ('is_featured', 'can_buy_new'),
+                'is_featured',
             ),
-            'description': '"Loaned out (ধারে আছে)" is auto-calculated as Total copies − Available copies.',
         }),
-        ('Pricing & Discount (দাম ও ছাড়)', {
+        ('Library Stock (লাইব্রেরি স্টক — ধারের জন্য)', {
             'fields': (
+                ('total_copies', 'available_copies', 'loaned_copies_display'),
+            ),
+            'description': 'Library borrowing copies only. "Loaned out (ধারে আছে)" is auto-calculated as Total − In stock.',
+        }),
+        ('New Copy Selling & Stock (নতুন কপি বিক্রয় ও স্টক)', {
+            'fields': (
+                ('can_buy_new', 'new_copy_stock'),
                 ('mrp', 'sale_discount_percent', 'effective_discount_preview'),
             ),
-            'description': 'Leave "Book custom discount (%)" blank to automatically use the Publisher discount. Enter a value to override for this book only.',
+            'description': 'Completely separate from Library Stock. Leave "New copies in stock" blank to source on order (unlimited), or enter a number to track & auto-decrement your own selling stock. Leave "Book custom discount (%)" blank to inherit Publisher discount.',
         }),
         ('Cover & System', {
             'fields': ('cover_image', 'cover_palette', 'slug', 'created_at'),

@@ -202,9 +202,16 @@ class Book(models.Model):
         help_text='Optional: leave blank to automatically use the Publisher discount. Set a number (0–90) to override for this book only.',
     )
     can_buy_new = models.BooleanField('Can buy new copy', default=True)
+    new_copy_stock = models.PositiveIntegerField(
+        'New copies in stock',
+        null=True,
+        blank=True,
+        default=None,
+        help_text='Optional: leave blank if sourced on order (unlimited). Set a number (e.g. 10) to track & auto-decrement physical selling stock; 0 = out of stock.',
+    )
 
-    total_copies = models.PositiveSmallIntegerField('Total copies', default=2)
-    available_copies = models.PositiveSmallIntegerField('Available copies', default=2)
+    total_copies = models.PositiveSmallIntegerField('Library total copies', default=2)
+    available_copies = models.PositiveSmallIntegerField('Library in stock', default=2)
 
     cover_palette = models.CharField(
         'Fallback cover palette',
@@ -296,6 +303,14 @@ class Book(models.Model):
     @property
     def loaned_copies(self) -> int:
         return max(0, int(self.total_copies or 0) - int(self.available_copies or 0))
+
+    @property
+    def is_buyable_in_stock(self) -> bool:
+        if not self.can_buy_new:
+            return False
+        if self.new_copy_stock is not None and self.new_copy_stock <= 0:
+            return False
+        return True
 
     def get_cover_url(self) -> str:
         if self.cover_image:
