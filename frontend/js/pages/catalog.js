@@ -472,7 +472,6 @@
           : '<span class="sphotik-page-btn is-disabled" aria-disabled="true"><span class="d-none d-sm-inline">পরবর্তী</span><i class="bi bi-chevron-right" aria-hidden="true"></i></span>';
 
         paginationWrap.innerHTML =
-          '<div class="small text-muted-ink">দেখানো হচ্ছে ' + (startIdx + 1) + '–' + endIdx + ' (মোট ' + totalBooks + ' টি বই)</div>' +
           '<ul class="sphotik-pagination mb-0">' +
             '<li>' + prevBtn + '</li>' +
             pageButtons +

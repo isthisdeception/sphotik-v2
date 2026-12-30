@@ -323,10 +323,7 @@
 
         {% if page_obj.paginator.num_pages > 1 %}
           <!-- ক্যাটালগ পেজিনেশন -->
-          <nav class="sphotik-pagination-wrap mt-4 pt-2" aria-label="ক্যাটালগ পৃষ্ঠা নেভিগেশন">
-            <div class="small text-muted-ink">
-              দেখানো হচ্ছে {{ page_obj.start_index }}–{{ page_obj.end_index }} (মোট {{ page_obj.paginator.count }} টি বই)
-            </div>
+          <nav class="sphotik-pagination-wrap justify-content-center mt-4 pt-2" aria-label="ক্যাটালগ পৃষ্ঠা নেভিগেশন">
             <ul class="sphotik-pagination mb-0">
               <li>
                 {% if page_obj.has_previous %}

@@ -219,7 +219,9 @@ class LibraryStep3Tests(TestCase):
         r2 = self.client.get(reverse('library:catalog'), {'page': 2})
         self.assertEqual(r2.status_code, 200)
         self.assertEqual(len(r2.context['books']), 4)
-        self.assertContains(r2, 'দেখানো হচ্ছে 17–20 (মোট 20 টি বই)')
+        self.assertEqual(r2.context['page_obj'].start_index(), 17)
+        self.assertEqual(r2.context['page_obj'].end_index(), 20)
+        self.assertNotContains(r2, 'দেখানো হচ্ছে')
 
         # Preserves active filters (e.g. available=1 -> 18 books -> 16 + 2)
         r_avail = self.client.get(reverse('library:catalog'), {'available': '1'})
