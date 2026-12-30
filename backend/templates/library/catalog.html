@@ -6,66 +6,95 @@
 {% block content %}
 <div class="container sphotik-container py-4 py-md-5">
 
-  <!-- পেজ শিরোনাম ও প্রধান অনুসন্ধান ঘর -->
-  <section class="mb-4 pb-4 border-bottom">
-    <form method="get" action="{% url 'library:catalog' %}" id="catalogTopSearchForm">
-      {% for slug in selected_categories %}
-        <input type="hidden" name="category" value="{{ slug }}">
-      {% endfor %}
-      {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
-      {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
-      {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
-      {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
-      {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-
-      <div class="row g-3 align-items-end">
-        <div class="col-lg-5">
-          {% if selected_author_obj %}
-            <p class="eyebrow-label mb-1">লেখকের বই</p>
-            <h1 class="h2 mb-1">{{ selected_author_obj.name_bn }}</h1>
-            {% if selected_author_obj.bio_bn %}
-              <p class="small text-muted-ink mb-0">{{ selected_author_obj.bio_bn }}</p>
-            {% else %}
-              <p class="small text-muted-ink mb-0">এই লেখকের স্ফটিক পাঠাগারে থাকা সব বই নিচে দেখানো হয়েছে।</p>
-            {% endif %}
-          {% elif selected_publisher_obj %}
-            <p class="eyebrow-label mb-1">প্রকাশনীর বই</p>
-            <h1 class="h2 mb-1">{{ selected_publisher_obj.name_bn }}</h1>
-            {% if BOOK_PURCHASE_ENABLED and selected_publisher_obj.default_discount_percent > 0 %}
-              <p class="small text-brand fw-medium mb-0">এই প্রকাশনীর নতুন কপিতে {{ selected_publisher_obj.default_discount_percent|to_bn }}% ছাড়</p>
-            {% else %}
-              <p class="small text-muted-ink mb-0">এই প্রকাশনীর স্ফটিক পাঠাগারে থাকা সব বই নিচে দেখানো হয়েছে।</p>
-            {% endif %}
+  <!-- পেজ শিরোনাম, মোবাইল সার্চ ও Sort বার -->
+  <section class="mb-4 pb-3 border-bottom">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-lg-between gap-3">
+      <div>
+        {% if selected_author_obj %}
+          <p class="eyebrow-label mb-1">লেখকের বই</p>
+          <h1 class="h2 mb-1">{{ selected_author_obj.name_bn }}</h1>
+          {% if selected_author_obj.bio_bn %}
+            <p class="small text-muted-ink mb-0">{{ selected_author_obj.bio_bn }}</p>
           {% else %}
-            <p class="eyebrow-label mb-1">স্ফটিক পাঠাগার</p>
-            <h1 class="h2 mb-1">লাইব্রেরি সংগ্রহ</h1>
-            <p class="small text-muted-ink mb-0">বাংলা, ইংরেজি অথবা বাংলিশ, যেভাবে ইচ্ছা বই ও লেখক খুঁজুন।</p>
+            <p class="small text-muted-ink mb-0">এই লেখকের স্ফটিক পাঠাগারে থাকা সব বই নিচে দেখানো হয়েছে।</p>
           {% endif %}
-        </div>
-        <div class="col-lg-7">
-          <div class="sphotik-catalog-search" data-search-box="catalog" data-no-placeholder-anim>
-            <i class="bi bi-search sphotik-catalog-search-icon" aria-hidden="true"></i>
-            <input
-              type="search"
-              name="q"
-              id="catalogSearchInput"
-              value="{{ query }}"
-              class="form-control"
-              placeholder="বই, লেখক বা প্রকাশনীর নাম লিখুন (বাংলা বা Banglish)..."
-              aria-label="বই বা লেখকের নাম লিখুন"
-              autocomplete="off"
-              data-search-input
-            >
-            {% if query %}
-              <a href="{% url 'library:catalog' %}" class="sphotik-catalog-clear-btn" aria-label="অনুসন্ধান মুছুন">
-                <i class="bi bi-x-lg small" aria-hidden="true"></i>
-              </a>
-            {% endif %}
-            <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
-          </div>
-        </div>
+        {% elif selected_publisher_obj %}
+          <p class="eyebrow-label mb-1">প্রকাশনীর বই</p>
+          <h1 class="h2 mb-1">{{ selected_publisher_obj.name_bn }}</h1>
+          {% if BOOK_PURCHASE_ENABLED and selected_publisher_obj.default_discount_percent > 0 %}
+            <p class="small text-brand fw-medium mb-0">এই প্রকাশনীর নতুন কপিতে {{ selected_publisher_obj.default_discount_percent|to_bn }}% ছাড়</p>
+          {% else %}
+            <p class="small text-muted-ink mb-0">এই প্রকাশনীর স্ফটিক পাঠাগারে থাকা সব বই নিচে দেখানো হয়েছে।</p>
+          {% endif %}
+        {% else %}
+          <p class="eyebrow-label mb-1">স্ফটিক পাঠাগার</p>
+          <h1 class="h2 mb-0">লাইব্রেরি সংগ্রহ</h1>
+        {% endif %}
       </div>
-    </form>
+
+      <!-- মোবাইল অনুসন্ধান ঘর (ডেস্কটপে হেডারের মেইন সার্চ বার ব্যবহৃত হয়) -->
+      <form method="get" action="{% url 'library:catalog' %}" id="catalogTopSearchForm" class="d-lg-none">
+        {% for slug in selected_categories %}
+          <input type="hidden" name="category" value="{{ slug }}">
+        {% endfor %}
+        {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
+        {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
+        {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
+        {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
+        {% if sort and sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+
+        <div class="sphotik-catalog-search" data-search-box="catalog" data-no-placeholder-anim>
+          <i class="bi bi-search sphotik-catalog-search-icon" aria-hidden="true"></i>
+          <input
+            type="search"
+            name="q"
+            id="catalogSearchInput"
+            value="{{ query }}"
+            class="form-control"
+            placeholder="বই, লেখক বা প্রকাশনীর নাম লিখুন (বাংলা বা Banglish)..."
+            aria-label="বই বা লেখকের নাম লিখুন"
+            autocomplete="off"
+            data-search-input
+          >
+          {% if query %}
+            <a href="{% url 'library:catalog' %}" class="sphotik-catalog-clear-btn" aria-label="অনুসন্ধান মুছুন">
+              <i class="bi bi-x-lg small" aria-hidden="true"></i>
+            </a>
+          {% endif %}
+          <div class="sphotik-search-dropdown d-none" data-search-dropdown role="listbox" aria-label="অনুসন্ধানের ফলাফল"></div>
+        </div>
+      </form>
+
+      <!-- ডান দিক (ডেস্কটপে Sort; মোবাইলে ফিল্টার + Sort) -->
+      <div class="d-flex align-items-center justify-content-between justify-content-lg-end gap-2 flex-wrap flex-shrink-0">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm d-lg-none"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#catalogFilterOffcanvas"
+          aria-controls="catalogFilterOffcanvas"
+        >
+          <i class="bi bi-sliders" aria-hidden="true"></i>
+          <span>ফিল্টার</span>
+        </button>
+
+        <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% for slug in selected_categories %}<input type="hidden" name="category" value="{{ slug }}">{% endfor %}
+          {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
+          {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
+          {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
+          {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
+
+          <label for="catalogSortSelect" class="small text-muted-ink mb-0 text-nowrap">Sort:</label>
+          <select id="catalogSortSelect" name="sort" class="form-select form-select-sm" style="width: auto; min-width: 175px;">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>নতুন যোগ হয়েছে</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>মূল্য: কম থেকে বেশি</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>মূল্য: বেশি থেকে কম</option>
+          </select>
+        </form>
+      </div>
+    </div>
   </section>
 
   <div class="row g-4 align-items-start">
@@ -267,39 +296,8 @@
       </form>
     </aside>
 
-    <!-- ডান দিক: ফলাফল বার ও বইয়ের গ্রিড -->
+    <!-- ডান দিক: বইয়ের গ্রিড -->
     <div class="col-lg-9">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm d-lg-none"
-            data-bs-toggle="offcanvas"
-            data-bs-target="#catalogFilterOffcanvas"
-            aria-controls="catalogFilterOffcanvas"
-          >
-            <i class="bi bi-sliders" aria-hidden="true"></i>
-            <span>ফিল্টার</span>
-          </button>
-        </div>
-
-        <form method="get" action="{% url 'library:catalog' %}" class="d-flex align-items-center gap-2" data-auto-filter-form>
-          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
-          {% for slug in selected_categories %}<input type="hidden" name="category" value="{{ slug }}">{% endfor %}
-          {% if selected_author_obj %}<input type="hidden" name="author" value="{{ selected_author_obj.slug }}">{% endif %}
-          {% if selected_publisher_obj %}<input type="hidden" name="publisher" value="{{ selected_publisher_obj.slug }}">{% endif %}
-          {% if available_only %}<input type="hidden" name="available" value="1">{% endif %}
-          {% if buyable_only %}<input type="hidden" name="buyable" value="1">{% endif %}
-
-          <label for="catalogSortSelect" class="small text-muted-ink mb-0 text-nowrap">Sort:</label>
-          <select id="catalogSortSelect" name="sort" class="form-select form-select-sm" style="width: auto; min-width: 175px;">
-            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>নতুন যোগ হয়েছে</option>
-            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>মূল্য: কম থেকে বেশি</option>
-            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>মূল্য: বেশি থেকে কম</option>
-          </select>
-        </form>
-      </div>
-
       {% if has_active_filters %}
         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
           {% if query %}<span class="sphotik-badge badge-sage">অনুসন্ধান: “{{ query }}”</span>{% endif %}
