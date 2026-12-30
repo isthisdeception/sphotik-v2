@@ -3049,6 +3049,36 @@ a:hover {
   color: var(--muted);
 }
 
+/* Return Parcel Courier ID Highlight Box */
+.sphotik-return-id-box {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: #F3F7F4;
+  border: 1px solid rgba(21, 65, 49, 0.22);
+}
+
+.sphotik-return-id-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sphotik-return-id-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+  margin-top: 0.15rem;
+}
+
+.sphotik-return-id-note {
+  font-size: 0.9rem;
+  color: var(--ink);
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(21, 65, 49, 0.2);
+}
+
 @media (max-width: 575.98px) {
   .sphotik-id-card {
     flex-direction: column;

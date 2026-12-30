@@ -193,7 +193,7 @@ def place_order(user, payload: dict) -> LoanOrder:
     total_payable = service_fee + courier_fee + buy_subtotal
 
     # 5. Create LoanOrder, snapshots & decrement stock atomically
-    loan_days = rules.get('LOAN_DAYS', 30)
+    # Note: 30-day due_date starts automatically 5 days after dispatch (Reading Active), not at order confirmation
     order = LoanOrder.objects.create(
         user=user,
         is_member_order=is_active_member,
@@ -215,7 +215,7 @@ def place_order(user, payload: dict) -> LoanOrder:
         buy_subtotal_bdt=buy_subtotal,
         total_payable_bdt=total_payable,
         status=LoanOrder.Status.RECEIVED,
-        due_date=(timezone.localdate() + timedelta(days=loan_days)) if has_borrow else None,
+        due_date=None,
     )
 
     for entry in borrow_entries:
@@ -254,9 +254,54 @@ def place_order(user, payload: dict) -> LoanOrder:
     return order
 
 
+AUTO_READING_DELAY_DAYS = 5
+
+
+def sync_auto_reading_orders(user=None) -> int:
+    """
+    Automatically transition DISPATCHED loan orders into Step 3 (Reading Active / DELIVERED)
+    exactly 5 days after `dispatched_at`, starting the 30-day reading period from that day.
+    """
+    delay_days = settings.SPHOTIK_RULES.get('AUTO_READING_DELAY_DAYS', AUTO_READING_DELAY_DAYS)
+    loan_days = settings.SPHOTIK_RULES.get('LOAN_DAYS', 30)
+    cutoff = timezone.now() - timedelta(days=delay_days)
+
+    qs = LoanOrder.objects.filter(
+        status=LoanOrder.Status.DISPATCHED,
+        dispatched_at__isnull=False,
+        dispatched_at__lte=cutoff,
+        borrowed_books__isnull=False,
+    ).distinct()
+    if user is not None and getattr(user, 'pk', None):
+        qs = qs.filter(user=user)
+
+    updated = 0
+    for order_id in qs.values_list('pk', flat=True):
+        with transaction.atomic():
+            locked = LoanOrder.objects.select_for_update().get(pk=order_id)
+            if (
+                locked.status != LoanOrder.Status.DISPATCHED
+                or not locked.dispatched_at
+                or locked.dispatched_at > cutoff
+            ):
+                continue
+            reading_start_dt = locked.dispatched_at + timedelta(days=delay_days)
+            reading_start_date = timezone.localtime(reading_start_dt).date()
+            locked.status = LoanOrder.Status.DELIVERED
+            locked.delivered_at = reading_start_dt
+            locked.due_date = reading_start_date + timedelta(days=loan_days)
+            locked.save(update_fields=['status', 'delivered_at', 'due_date'])
+            updated += 1
+    return updated
+
+
 @transaction.atomic
 def mark_order_dispatched(order: LoanOrder, tracking_info: str = '') -> LoanOrder:
-    """Transition a received loan order to dispatched (Stage 2 of 6-stage journey)."""
+    """
+    Transition a confirmed loan order to Dispatched (Step 2 of 5).
+    5 days after dispatched_at, sync_auto_reading_orders() automatically activates
+    Step 3 (Reading Active) and begins the 30-day reading window.
+    """
     locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
     if locked.status == LoanOrder.Status.COMPLETED:
         return locked
@@ -273,7 +318,7 @@ def mark_order_dispatched(order: LoanOrder, tracking_info: str = '') -> LoanOrde
 
 @transaction.atomic
 def mark_order_delivered(order: LoanOrder) -> LoanOrder:
-    """Mark order delivered to reader and start the 30-day reading countdown (Stage 3)."""
+    """Activate Reading (Step 3 of 5) immediately and start the 30-day reading countdown."""
     locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
     if locked.status == LoanOrder.Status.COMPLETED:
         return locked
@@ -289,8 +334,24 @@ def mark_order_delivered(order: LoanOrder) -> LoanOrder:
 
 
 @transaction.atomic
-def assign_return_courier(order: LoanOrder, return_courier_info: str = '') -> LoanOrder:
-    """Assign return pickup courier after member requests return (Stage 5 of 6-stage journey)."""
+def extend_order_due_date(order: LoanOrder, extra_days: int) -> LoanOrder:
+    """Directly extend a loan order's due_date by extra_days (e.g. after admin calls member)."""
+    locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
+    if locked.status == LoanOrder.Status.COMPLETED or extra_days <= 0:
+        return locked
+    base_date = locked.due_date or timezone.localdate()
+    locked.due_date = base_date + timedelta(days=int(extra_days))
+    locked.save(update_fields=['due_date'])
+    return locked
+
+
+@transaction.atomic
+def assign_return_courier(
+    order: LoanOrder,
+    return_courier_id: str = '',
+    return_courier_info: str = '',
+) -> LoanOrder:
+    """Assign return pickup courier & parcel ID after member requests return (Step 4 of 5)."""
     locked = LoanOrder.objects.select_for_update().get(pk=order.pk)
     if locked.status == LoanOrder.Status.COMPLETED:
         return locked
@@ -299,12 +360,20 @@ def assign_return_courier(order: LoanOrder, return_courier_info: str = '') -> Lo
     if not locked.return_requested_at:
         locked.return_requested_at = now
     locked.return_courier_assigned_at = now
+    if return_courier_id:
+        locked.return_courier_id = return_courier_id.strip()
     if return_courier_info:
-        locked.return_courier_info = return_courier_info
+        locked.return_courier_info = return_courier_info.strip()
+    elif locked.return_courier_id and not locked.return_courier_info:
+        locked.return_courier_info = f'ফেরত কুরিয়ার আইডি: {locked.return_courier_id}'
     elif not locked.return_courier_info:
         locked.return_courier_info = f'ফেরত কুরিয়ার নির্ধারিত হয়েছে · {locked.order_code}'
     locked.save(update_fields=[
-        'status', 'return_requested_at', 'return_courier_assigned_at', 'return_courier_info',
+        'status',
+        'return_requested_at',
+        'return_courier_assigned_at',
+        'return_courier_id',
+        'return_courier_info',
     ])
 
     from apps.circulation.models import ReturnPickupRequest

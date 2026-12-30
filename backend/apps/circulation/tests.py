@@ -264,30 +264,49 @@ class CirculationCartStep7Tests(TestCase):
         self.assertEqual(ren.status, LoanRenewalRequest.Status.APPROVED)
         self.assertEqual(order.due_date, base_due + timedelta(days=15))
 
-        # Stage 4 -> Stage 5: Return request + Assign Return Courier
+        # Stage 4: Return request + Assign Return Courier ID
         ReturnPickupRequest.objects.create(
             order=order, preferred_date=timezone.localdate(), pickup_address_bn='ঢাকা',
         )
-        assign_return_courier(order, return_courier_info='Pathao Pickup #PT-909')
+        assign_return_courier(order, return_courier_id='PT-909', return_courier_info='Pathao Pickup #PT-909')
         order.refresh_from_db()
-        self.assertEqual(order.step_index, 5)
+        self.assertEqual(order.step_index, 4)
+        self.assertEqual(order.return_courier_id, 'PT-909')
         self.assertEqual(order.status, LoanOrder.Status.RETURN_COURIER_ASSIGNED)
         self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.SCHEDULED)
 
-        # Test unified Django Admin changelist, filters, change view, and one-click advance to Stage 6
+        # Member sees the return courier ID & parcel instruction on their profile
+        self.client.force_login(active)
+        prof_resp = self.client.get(reverse('accounts:profile'))
+        self.assertContains(prof_resp, 'PT-909')
+        self.assertContains(prof_resp, 'পার্সেলের গায়ে')
+
+        # Test unified Django Admin changelist, filters, change view, and one-click advance to Step 5
         admin_user = User.objects.get(username='admin')
         self.client.force_login(admin_user)
         changelist_url = reverse('admin:circulation_loanorder_changelist')
 
-        for query in ('', '?stage=return_courier_assigned', '?time_range=today', '?attention=returning', '?order_type=loan_and_purchase'):
+        for query in (
+            '',
+            '?stage=return_courier_assigned',
+            '?time_range=today',
+            '?attention=returning',
+            '?attention=active',
+            '?renewal=approved',
+            '?due_status=overdue',
+            '?due_status=due_3d',
+            '?due_status=needs_call',
+            '?order_type=loan_and_purchase',
+        ):
             resp = self.client.get(changelist_url + query)
             self.assertEqual(resp.status_code, 200)
-            self.assertContains(resp, order.order_code)
+            if query in ('', '?stage=return_courier_assigned', '?time_range=today', '?attention=returning', '?attention=active', '?renewal=approved', '?order_type=loan_and_purchase'):
+                self.assertContains(resp, order.order_code)
 
         change_url = reverse('admin:circulation_loanorder_change', args=[order.pk])
         self.assertEqual(self.client.get(change_url).status_code, 200)
 
-        # One-click advance button on changelist -> Stage 6 (Returned to Library + restore stock)
+        # One-click advance button on changelist -> Step 5 (Returned to Library + restore stock)
         adv_resp = self.client.post(changelist_url, {'_advance_order': f'{order.pk}:completed'})
         self.assertEqual(adv_resp.status_code, 302)
 
@@ -295,9 +314,62 @@ class CirculationCartStep7Tests(TestCase):
         complete_order_and_restore_stock(order)
         order.refresh_from_db()
         guru.refresh_from_db()
-        self.assertEqual(order.step_index, 6)
+        self.assertEqual(order.step_index, 5)
         self.assertEqual(guru.available_copies, orig_avail)
         self.assertEqual(order.return_pickup.status, ReturnPickupRequest.Status.PICKED_UP)
+
+    def test_auto_reading_after_5_days_and_admin_manual_due_extension(self):
+        from apps.circulation.services import (
+            extend_order_due_date,
+            mark_order_dispatched,
+            sync_auto_reading_orders,
+        )
+
+        active = User.objects.get(email='rafiul@sphotik.com')
+        self.client.force_login(active)
+        guru = Book.objects.get(slug='jodyopi-amar-guru')
+        addr = DeliveryAddress.objects.filter(user=active).first()
+
+        self._post_json('circulation:api_cart_borrow_add', {'book_id': guru.id})
+        self.client.post(reverse('circulation:checkout'), {
+            'use_new_address': '0',
+            'saved_address_id': str(addr.id),
+            'courier_zone': 'dhaka_inside',
+            'payment_method': 'cod',
+        })
+        order = LoanOrder.objects.get(user=active)
+        # Step 1: Order Confirmed -> 30-day due_date has NOT started yet
+        self.assertEqual(order.step_index, 1)
+        self.assertIsNone(order.due_date)
+
+        # Step 2: Dispatched -> still no due_date for the first 4 days
+        mark_order_dispatched(order)
+        order.refresh_from_db()
+        self.assertEqual(order.step_index, 2)
+        self.assertIsNone(order.due_date)
+
+        four_days_ago = timezone.now() - timedelta(days=4)
+        LoanOrder.objects.filter(pk=order.pk).update(dispatched_at=four_days_ago)
+        self.assertEqual(sync_auto_reading_orders(user=active), 0)
+        order.refresh_from_db()
+        self.assertEqual(order.status, LoanOrder.Status.DISPATCHED)
+
+        # Exactly 5 days after dispatch -> automatically becomes Step 3 (Reading Active) + 30-day due_date
+        five_days_ago = timezone.now() - timedelta(days=5, minutes=1)
+        LoanOrder.objects.filter(pk=order.pk).update(dispatched_at=five_days_ago)
+        prof_resp = self.client.get(reverse('accounts:profile'))
+        self.assertEqual(prof_resp.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, LoanOrder.Status.DELIVERED)
+        self.assertEqual(order.step_index, 3)
+        expected_start_date = timezone.localtime(five_days_ago + timedelta(days=5)).date()
+        self.assertEqual(order.due_date, expected_start_date + timedelta(days=30))
+
+        # Admin extends due date directly (without member submitting a renewal request)
+        base_due = order.due_date
+        extend_order_due_date(order, 10)
+        order.refresh_from_db()
+        self.assertEqual(order.due_date, base_due + timedelta(days=10))
 
     def test_cannot_borrow_new_books_until_active_loan_returned(self):
         from apps.circulation.services import (

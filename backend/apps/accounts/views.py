@@ -317,10 +317,12 @@ def password_reset_confirm_view(request, uidb64, token):
 @login_required
 def profile_view(request):
     from apps.circulation.models import LoanOrder, LoanOrderBook, PurchasedBookItem
+    from apps.circulation.services import sync_auto_reading_orders
     from apps.library.models import SavedBook
     from apps.memberships.models import MembershipApplication
 
     user = request.user
+    sync_auto_reading_orders(user=user)
     active_tab = request.GET.get('tab') or 'history'
     if active_tab not in ('history', 'saved', 'account'):
         active_tab = 'history'
@@ -367,13 +369,15 @@ def profile_view(request):
         (2, 'বই পাঠানো হয়েছে'),
         (3, 'আপনার হাতে'),
         (4, 'ফেরত অনুরোধ'),
-        (5, 'ফেরত কুরিয়ার'),
-        (6, 'লাইব্রেরিতে ফেরত'),
+        (5, 'লাইব্রেরিতে ফেরত'),
     ]
+
+    active_loan_step = active_loan.step_index if active_loan else 0
 
     return render(request, 'accounts/profile.html', {
         'active_tab': active_tab,
         'active_loan': active_loan,
+        'active_loan_step': active_loan_step,
         'return_pickup': return_pickup,
         'has_pending_renewal': has_pending_renewal,
         'loan_steps': loan_steps,

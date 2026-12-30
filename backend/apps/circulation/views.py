@@ -541,14 +541,10 @@ def request_return_pickup_view(request, order_code):
         messages.info(request, 'এই অর্ডারটি ইতিমধ্যেই সম্পন্ন হয়েছে।')
         return redirect('accounts:profile')
 
-    preferred_date = (request.POST.get('preferred_date') or '').strip()
-    time_slot = (request.POST.get('time_slot_bn') or 'সকাল 10টা – দুপুর 2টা').strip()
+    preferred_date = (request.POST.get('preferred_date') or '').strip() or timezone.localdate().isoformat()
+    time_slot = (request.POST.get('time_slot_bn') or '').strip()
     pickup_address = (request.POST.get('pickup_address_bn') or order.delivery_address_summary).strip()
     note = (request.POST.get('note_bn') or '').strip()
-
-    if not preferred_date:
-        messages.warning(request, 'অনুগ্রহ করে পছন্দের পিকআপ তারিখ নির্বাচন করুন।')
-        return redirect('accounts:profile')
 
     ReturnPickupRequest.objects.update_or_create(
         order=order,

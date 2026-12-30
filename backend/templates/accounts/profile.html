@@ -136,14 +136,8 @@
     {% if request.user.is_active_member and active_loan %}
       <section class="mb-4">
         <div class="sphotik-card p-3 p-md-4">
-            <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-2 pb-3 mb-3 border-bottom">
-              <div>
-                <p class="eyebrow-label mb-1">বর্তমানে ধার নেওয়া বই · {{ active_loan.order_code|to_bn }}</p>
-                <h2 class="h5 mb-1">{{ active_loan.get_status_display }}</h2>
-                {% if active_loan.courier_tracking_info %}
-                  <div class="small text-muted-ink">{{ active_loan.courier_tracking_info }}</div>
-                {% endif %}
-              </div>
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+              <h2 class="h4 mb-0">বর্তমানে ধার নেওয়া বই</h2>
               {% if active_loan.due_date %}
                 <div class="text-sm-end">
                   <span class="sphotik-badge badge-amber">
@@ -161,12 +155,12 @@
               {% endif %}
             </div>
 
-            <!-- প্রগ্রেস স্টেপার -->
+            <!-- ৫ ধাপের প্রগ্রেস স্টেপার -->
             <div class="loan-stepper loan-stepper-track mb-3 pb-2">
               {% for idx, label in loan_steps %}
-                <div class="loan-step {% if idx < active_loan.step_index %}is-done{% elif idx == active_loan.step_index %}is-current{% endif %}">
+                <div class="loan-step {% if idx < active_loan_step %}is-done{% elif idx == active_loan_step %}is-current{% endif %}">
                   <span class="loan-step-dot">
-                    {% if idx < active_loan.step_index %}
+                    {% if idx < active_loan_step %}
                       <i class="bi bi-check2" aria-hidden="true"></i>
                     {% else %}
                       {{ idx|to_bn }}
@@ -177,7 +171,26 @@
               {% endfor %}
             </div>
 
-            {% if active_loan.status == 'return_courier_assigned' %}
+            {% if active_loan.return_courier_id %}
+              <div class="sphotik-return-id-box mb-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <div class="sphotik-return-id-label">ফেরত পার্সেলের কুরিয়ার আইডি</div>
+                    <div class="sphotik-return-id-code">{{ active_loan.return_courier_id }}</div>
+                  </div>
+                  <button type="button" class="btn btn-sphotik-outline btn-sm btn-pill px-3" data-copy-text="{{ active_loan.return_courier_id }}">
+                    <i class="bi bi-copy me-1" aria-hidden="true"></i>কপি করুন
+                  </button>
+                </div>
+                <div class="sphotik-return-id-note mt-2">
+                  <i class="bi bi-pencil-square me-1 text-brand" aria-hidden="true"></i>
+                  বই ফেরত দেওয়ার পার্সেলের গায়ে এই কুরিয়ার আইডিটি স্পষ্ট করে লিখে দিন।
+                </div>
+                {% if active_loan.return_courier_info and active_loan.return_courier_id not in active_loan.return_courier_info %}
+                  <div class="small text-muted-ink mt-1">{{ active_loan.return_courier_info }}</div>
+                {% endif %}
+              </div>
+            {% elif active_loan.status == 'return_courier_assigned' %}
               <div class="sphotik-notice small mb-3">
                 <i class="bi bi-truck me-1" aria-hidden="true"></i>
                 <strong>ফেরত কুরিয়ার নির্ধারিত হয়েছে</strong>
@@ -187,7 +200,7 @@
               <div class="sphotik-notice small mb-3">
                 <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
                 <strong>ফেরত পিকআপ অনুরোধ গৃহীত</strong>
-                · {{ return_pickup.preferred_date|format_date_bn }} ({{ return_pickup.time_slot_bn }})
+                {% if return_pickup.pickup_address_bn %}· {{ return_pickup.pickup_address_bn }}{% endif %}
               </div>
             {% endif %}
 
@@ -201,7 +214,7 @@
             <!-- বর্তমানে হাতে থাকা বইয়ের তালিকা -->
             <div class="border-top border-bottom mb-3">
               {% for entry in active_loan.borrowed_books.all %}
-                <div class="held-book-row flex-wrap">
+                <div class="held-book-row">
                   <div class="d-flex align-items-center gap-3 min-w-0">
                     <div class="cart-thumb">
                       {% if entry.book %}
@@ -212,25 +225,20 @@
                     </div>
                     <div class="min-w-0">
                       {% if entry.book %}
-                        <a href="{% url 'library:book_detail' entry.book.slug %}" class="fw-semibold text-ink d-block small">{{ entry.title_bn_snapshot }}</a>
+                        <a href="{% url 'library:book_detail' entry.book.slug %}" class="sphotik-history-title d-block">{{ entry.title_bn_snapshot }}</a>
                       {% else %}
-                        <div class="fw-semibold text-ink small">{{ entry.title_bn_snapshot }}</div>
+                        <div class="sphotik-history-title">{{ entry.title_bn_snapshot }}</div>
                       {% endif %}
-                      <div class="small text-muted-ink" style="font-size: 0.78rem;">{{ entry.author_bn_snapshot }} · {{ entry.mrp_snapshot|format_bdt }}</div>
+                      <div class="sphotik-history-meta">{{ entry.author_bn_snapshot }} · {{ entry.mrp_snapshot|format_bdt }}</div>
                     </div>
                   </div>
-                  {% if BOOK_PURCHASE_ENABLED and entry.book and entry.book.is_buyable_in_stock %}
-                    <button type="button" class="btn btn-sphotik-outline btn-sm" data-buy-book-id="{{ entry.book.id }}">
-                      নতুন কপি ({{ entry.book.sale_price|format_bdt }})
-                    </button>
-                  {% endif %}
                 </div>
               {% endfor %}
             </div>
 
             <!-- অ্যাকশন বার -->
             <div class="d-flex flex-wrap gap-2">
-              {% if return_pickup %}
+              {% if return_pickup or active_loan.return_courier_id or active_loan.status == 'return_requested' or active_loan.status == 'return_courier_assigned' %}
                 <button type="button" class="btn btn-sphotik btn-sm btn-pill" disabled>
                   <i class="bi bi-check2" aria-hidden="true"></i> ফেরত অনুরোধ গৃহীত
                 </button>
@@ -590,22 +598,11 @@
         <div class="modal-header">
           <div>
             <h2 class="modal-title h5 mb-0" id="returnPickupModalLabel">বই ফেরত দেওয়ার অনুরোধ</h2>
-            <div class="small text-muted-ink">পিকআপের জন্য সুবিধাজনক তারিখ ও ঠিকানা নিশ্চিত করুন</div>
+            <div class="small text-muted-ink">পিকআপের জন্য ঠিকানা নিশ্চিত করুন</div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
         </div>
         <div class="modal-body">
-          <div class="mb-3">
-            <label for="pickupDateInput" class="form-label">পছন্দের পিকআপ তারিখ</label>
-            <input id="pickupDateInput" name="preferred_date" type="date" class="form-control" value="{{ default_pickup_date }}" required>
-          </div>
-          <div class="mb-3">
-            <label for="pickupSlotSelect" class="form-label">পিকআপ সময়</label>
-            <select id="pickupSlotSelect" name="time_slot_bn" class="form-select">
-              <option value="সকাল 10টা – দুপুর 2টা">সকাল 10টা – দুপুর 2টা</option>
-              <option value="দুপুর 2টা – সন্ধ্যা 6টা">দুপুর 2টা – সন্ধ্যা 6টা</option>
-            </select>
-          </div>
           <div class="mb-3">
             <label for="pickupAddressSelect" class="form-label">পিকআপ ঠিকানা</label>
             <select id="pickupAddressSelect" name="pickup_address_bn" class="form-select">
@@ -1130,6 +1127,27 @@
         addrBtn.textContent = open ? 'ফর্ম বন্ধ করুন' : '+ নতুন ঠিকানা';
       });
     }
+
+    // Copy return courier ID button
+    document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy-text') || '';
+        if (!text) return;
+        function done() {
+          if (window.showToast) window.showToast('কুরিয়ার আইডি কপি করা হয়েছে।', 'success');
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          ta.remove();
+        }
+      });
+    });
 
     // Unsave book directly from Saved tab
     document.querySelectorAll('[data-unsave-url]').forEach(function (btn) {
