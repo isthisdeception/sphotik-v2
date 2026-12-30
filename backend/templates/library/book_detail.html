@@ -181,12 +181,60 @@
         <!-- বইটি সম্পর্কে -->
         <div class="pt-3 border-top">
           <h2 class="h5 mb-2">বইটি সম্পর্কে</h2>
-          <p class="text-muted-ink mb-0">{{ book.summary_bn|default:'এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।' }}
-          </p>
+          {% if book.summary_bn %}
+            {% with summary_words=book.summary_bn|wordcount %}
+              {% if summary_words > 25 or book.summary_bn|length > 160 %}
+                <p class="text-muted-ink mb-2">{{ book.summary_bn|truncatewords:25 }}</p>
+                <button
+                  type="button"
+                  class="btn btn-link p-0 small fw-semibold text-brand text-decoration-none d-inline-flex align-items-center gap-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#bookSummaryModal"
+                >
+                  <span>আরও পড়ুন</span>
+                  <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </button>
+              {% else %}
+                <div class="text-muted-ink mb-0">{{ book.summary_bn|linebreaks }}</div>
+              {% endif %}
+            {% endwith %}
+          {% else %}
+            <p class="text-muted-ink mb-0">এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।</p>
+          {% endif %}
         </div>
       </div>
     </div>
   </section>
+
+  {% if book.summary_bn %}
+    {% with summary_words=book.summary_bn|wordcount %}
+      {% if summary_words > 25 or book.summary_bn|length > 160 %}
+        <!-- বইটি সম্পর্কে সম্পূর্ণ বিবরণ মডাল -->
+        <div class="modal fade" id="bookSummaryModal" tabindex="-1" aria-labelledby="bookSummaryModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+              <div class="modal-header border-bottom">
+                <div>
+                  <p class="eyebrow-label mb-1">বইটি সম্পর্কে</p>
+                  <h2 class="modal-title h5 mb-0" id="bookSummaryModalLabel">{{ book.title_bn }}</h2>
+                  <div class="small text-muted-ink mt-1">
+                    {% if book.author %}{{ book.author.name_bn }}{% else %}{{ book.author_bn }}{% endif %}
+                  </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>
+              </div>
+              <div class="modal-body text-ink" style="line-height: 1.85;">
+                {{ book.summary_bn|linebreaks }}
+              </div>
+              <div class="modal-footer border-top">
+                <button type="button" class="btn btn-ghost btn-sm btn-pill px-3" data-bs-dismiss="modal">বন্ধ করুন</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
 
   <!-- একই বিষয়ের আরও বই -->
   {% if related_books %}

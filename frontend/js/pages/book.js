@@ -86,6 +86,37 @@
       ? '<span class="d-inline-flex flex-wrap align-items-center gap-1"><span class="text-brand"><span class="status-dot status-dot-available me-1"></span>অর্ডার করা যাবে</span><span class="text-muted-ink small">· একদম ফ্রেশ কপি পাঠানো হবে</span></span>'
       : '<span class="text-muted-ink">বর্তমানে নেই</span>';
 
+    const summaryRaw = String(book.summary_bn || '').trim();
+    const summaryWords = summaryRaw ? summaryRaw.split(/\s+/) : [];
+    const isLongSummary = summaryWords.length > 25 || summaryRaw.length > 160;
+    const summaryPreviewHtml = isLongSummary
+      ? '<p class="text-muted-ink mb-2">' + layout.escapeHtml(summaryWords.slice(0, 25).join(' ')) + '…</p>' +
+        '<button type="button" class="btn btn-link p-0 small fw-semibold text-brand text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#bookSummaryModal">' +
+        '<span>আরও পড়ুন</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>' +
+        '</button>'
+      : '<p class="text-muted-ink mb-0">' + layout.escapeHtml(summaryRaw || 'এই বইটির সংক্ষিপ্ত বিবরণ শীঘ্রই যুক্ত করা হবে।') + '</p>';
+
+    const summaryModalHtml = isLongSummary
+      ? '<div class="modal fade" id="bookSummaryModal" tabindex="-1" aria-labelledby="bookSummaryModalLabel" aria-hidden="true">' +
+        '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">' +
+        '<div class="modal-content">' +
+        '<div class="modal-header border-bottom">' +
+        '<div>' +
+        '<p class="eyebrow-label mb-1">বইটি সম্পর্কে</p>' +
+        '<h2 class="modal-title h5 mb-0" id="bookSummaryModalLabel">' + layout.escapeHtml(book.title_bn) + '</h2>' +
+        '<div class="small text-muted-ink mt-1">' + layout.escapeHtml(book.author_bn) + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="বন্ধ করুন"></button>' +
+        '</div>' +
+        '<div class="modal-body text-ink" style="line-height: 1.85; white-space: pre-line;">' + layout.escapeHtml(summaryRaw) + '</div>' +
+        '<div class="modal-footer border-top">' +
+        '<button type="button" class="btn btn-ghost btn-sm btn-pill px-3" data-bs-dismiss="modal">বন্ধ করুন</button>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+        '</div>'
+      : '';
+
     detailEl.innerHTML =
       '<div class="row g-4 g-lg-5 align-items-start">' +
       '<!-- Left: Large Book Cover & Quiet Save Button -->' +
@@ -137,10 +168,11 @@
       '<!-- Synopsis -->' +
       '<div class="pt-3 border-top">' +
       '<h2 class="h5 mb-2">বইটি সম্পর্কে</h2>' +
-      '<p class="text-muted-ink mb-0">' + layout.escapeHtml(book.summary_bn) + '</p>' +
+      summaryPreviewHtml +
       '</div>' +
       '</div>' +
-      '</div>';
+      '</div>' +
+      summaryModalHtml;
 
     const saveBtn = document.getElementById('saveBookBtn');
     if (saveBtn) {

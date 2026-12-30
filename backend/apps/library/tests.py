@@ -244,3 +244,29 @@ class LibraryStep3Tests(TestCase):
         resp = self.client.get(reverse('library:book_detail', kwargs={'slug': book.slug}))
         self.assertEqual(resp.status_code, 200)
         self.assertNotContains(resp, '<th>প্রকাশকাল</th>')
+
+    def test_long_book_summary_truncates_with_see_more_modal(self):
+        cat = Category.objects.first()
+        short_book = Book.objects.create(
+            title_bn='ছোট বিবরণ বই',
+            author_bn='টেস্ট লেখক',
+            category=cat,
+            mrp=250,
+            summary_bn='একটি সংক্ষিপ্ত ও সুন্দর বিবরণ।',
+        )
+        r_short = self.client.get(reverse('library:book_detail', kwargs={'slug': short_book.slug}))
+        self.assertContains(r_short, 'একটি সংক্ষিপ্ত ও সুন্দর বিবরণ।')
+        self.assertNotContains(r_short, 'id="bookSummaryModal"')
+
+        long_text = ' '.join([f'শব্দ{i}' for i in range(1, 65)])
+        long_book = Book.objects.create(
+            title_bn='বড় বিবরণ বই',
+            author_bn='টেস্ট লেখক',
+            category=cat,
+            mrp=350,
+            summary_bn=long_text,
+        )
+        r_long = self.client.get(reverse('library:book_detail', kwargs={'slug': long_book.slug}))
+        self.assertContains(r_long, 'আরও পড়ুন')
+        self.assertContains(r_long, 'id="bookSummaryModal"')
+        self.assertContains(r_long, 'শব্দ64')
